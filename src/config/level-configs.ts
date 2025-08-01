@@ -143,7 +143,7 @@ export interface LevelConfig {
 export const levels: LevelConfig[] = [
   {
     music: "level1",
-    colorScheme: "sunset",
+    colorScheme: "neon",
     patterns: [
       {
         pattern: "random",
@@ -158,7 +158,7 @@ export const levels: LevelConfig[] = [
         radius: { min: 10, max: 60 },
         vx: () => (Math.random() - 0.5) * 100,
         vy: () => (Math.random() - 0.5) * 100,
-        color: () => getRandomColorFromScheme("sunset"),
+        color: () => getRandomColorFromScheme("neon"),
       },
     ],
   },

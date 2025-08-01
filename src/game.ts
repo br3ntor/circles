@@ -128,6 +128,7 @@ export class Game {
 
   // Main loop
   animate() {
+    cancelAnimationFrame(this.frameRequest);
     this.frameRequest = requestAnimationFrame(() => this.animate());
 
     const now = performance.now();
