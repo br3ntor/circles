@@ -39,6 +39,7 @@ export class Game {
   collisionManager: CollisionManager;
   soundManager: SoundManager;
   animatedMainMenuManager: AnimatedMainMenuManager;
+  isFrozen: boolean;
 
   constructor() {
     this.canvas = document.getElementById("canvas") as HTMLCanvasElement;
@@ -67,6 +68,7 @@ export class Game {
     this.uiManager.setTimer(this.timer);
     this.soundManager = SoundManager.getInstance();
     this.animatedMainMenuManager = new AnimatedMainMenuManager(this);
+    this.isFrozen = false;
   }
 
   public async init() {
@@ -130,7 +132,10 @@ export class Game {
 
     const now = performance.now();
     const deltaTime = (now - this.lastTime) / 1000;
-    if (!(this.stateMachine.currentState instanceof PausedState)) {
+    if (
+      !(this.stateMachine.currentState instanceof PausedState) &&
+      !this.isFrozen
+    ) {
       this.time += deltaTime;
     }
     this.lastTime = now;
@@ -162,6 +167,19 @@ export class Game {
         this.stateMachine.transitionTo(new PlayingState(this));
       }
     }
+  }
+
+  freeze() {
+    this.isFrozen = true;
+    this.soundManager.pauseAllSounds();
+  }
+
+  unfreeze() {
+    this.isFrozen = false;
+    if (!(this.stateMachine.currentState instanceof PausedState)) {
+      this.soundManager.resumeAllSounds();
+    }
+    this.lastTime = performance.now();
   }
 
   update(deltaTime: number, time: number) {

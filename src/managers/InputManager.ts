@@ -2,6 +2,7 @@ import { gameConfig } from "../config/game-config";
 import { Game } from "../game";
 import { MainMenuState } from "../fsm/MainMenuState";
 import { PausedState } from "../fsm/PausedState";
+import { PlayingState } from "../fsm/PlayingState";
 import { ReadyToStartState } from "../fsm/ReadyToStartState";
 import { animatedMainMenuLevels } from "../config/animated-main-menu-configs";
 
@@ -86,7 +87,15 @@ export function setupEventListeners(game: Game) {
 
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
-      game.pause();
+      if (game.stateMachine.currentState instanceof PlayingState) {
+        game.pause();
+      } else {
+        game.freeze();
+      }
+    } else {
+      if (game.isFrozen) {
+        game.unfreeze();
+      }
     }
   });
 }
