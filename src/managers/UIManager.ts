@@ -41,23 +41,36 @@ export class UIManager {
 
   public drawSoundIcon(ctx: CanvasRenderingContext2D): void {
     const colors = ThemeManager.getThemeColors();
+    const soundIconRect = gameConfig.ui.soundIcon;
+
     ctx.save();
     ctx.fillStyle = colors.primary;
     ctx.font = "30px Arial";
     ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
     const icon = this.soundManager.getMuted() ? "🔇" : "🔊";
-    ctx.fillText(icon, 20, 60);
+    ctx.fillText(
+      icon,
+      soundIconRect.x,
+      soundIconRect.y + soundIconRect.height / 2
+    );
     ctx.restore();
   }
 
   public drawThemeIcon(ctx: CanvasRenderingContext2D): void {
     const colors = ThemeManager.getThemeColors();
+    const themeIconRect = gameConfig.ui.themeIcon;
     ctx.save();
     ctx.fillStyle = colors.primary;
     ctx.font = "30px Arial";
     ctx.textAlign = "left";
-    const icon = ThemeManager.getCurrentTheme() === "dark" ? "☀️" : "🌙";
-    ctx.fillText(icon, 80, 60);
+    ctx.textBaseline = "middle";
+    const icon = ThemeManager.getCurrentTheme() === "dark" ? "🔆" : "🌙";
+    ctx.fillText(
+      icon,
+      themeIconRect.x,
+      themeIconRect.y + themeIconRect.height / 2
+    );
     ctx.restore();
   }
 
@@ -241,7 +254,7 @@ export class UIManager {
       "Circles",
       ctx.canvas.width / 2,
       ctx.canvas.height / 2 - 150,
-      "80px Arial",
+      "100px Arial",
       animatedGradient || colors.primary
     );
 
