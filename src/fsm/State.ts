@@ -11,4 +11,5 @@ export abstract class State {
   public exit(): void {}
   public abstract update(deltaTime: number, time: number): void;
   public draw(ctx: CanvasRenderingContext2D): void {}
+  public handleInput(event: MouseEvent | KeyboardEvent): void {}
 }

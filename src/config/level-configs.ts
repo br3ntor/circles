@@ -141,7 +141,7 @@ export interface LevelConfig {
 
 export const levels: LevelConfig[] = [
   {
-    // music: "level2",
+    music: "level1",
     patterns: [
       {
         pattern: "random",

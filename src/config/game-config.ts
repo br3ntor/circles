@@ -25,5 +25,6 @@ export const gameConfig = {
     finalScoreDetailFont:
       "32px Consolas, Monaco, 'Lucida Console', 'Courier New', monospace",
     finalScoreOverlayColor: "rgba(0, 0, 0, 0.7)",
+    soundIcon: { x: 20, y: 30, width: 40, height: 30 },
   },
 };

@@ -1,3 +1,4 @@
+import { gameConfig } from "../config/game-config";
 import { Game } from "../game";
 import { MainMenuState } from "../fsm/MainMenuState";
 import { ReadyToStartState } from "../fsm/ReadyToStartState";
@@ -25,13 +26,13 @@ export function setupEventListeners(game: Game) {
 
   function handleInput(event: MouseEvent | KeyboardEvent) {
     const currentState = game.stateMachine.currentState;
-    if (currentState && "handleInput" in currentState) {
-      (currentState as any).handleInput(event);
+    if (currentState) {
+      currentState.handleInput(event);
     }
   }
 
   addEventListener("click", (event) => {
-    const soundIconRect = { x: 20, y: 30, width: 40, height: 30 };
+    const soundIconRect = gameConfig.ui.soundIcon;
     const clickX = event.clientX;
     const clickY = event.clientY;
 
@@ -49,7 +50,6 @@ export function setupEventListeners(game: Game) {
       if (
         state instanceof MainMenuState ||
         state instanceof ReadyToStartState
-        // state instanceof PlayingState
       ) {
         game.soundManager.playMusic("level1");
       }
@@ -66,10 +66,7 @@ export function setupEventListeners(game: Game) {
    */
   addEventListener("contextmenu", (event: MouseEvent) => {
     event.preventDefault();
-    const currentState = game.stateMachine.currentState;
-    if (currentState instanceof ReadyToStartState) {
-      game.reset();
-    }
+    handleInput(event);
   });
 
   document.addEventListener("visibilitychange", () => {

@@ -27,6 +27,10 @@ export class ReadyToStartState extends State {
   }
 
   public handleInput(event: KeyboardEvent | MouseEvent) {
+    if (event.type === "contextmenu") {
+      this.game.reset();
+      return;
+    }
     if (
       event instanceof KeyboardEvent &&
       (event.key === " " || event.code === "Space")
