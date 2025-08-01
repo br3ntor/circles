@@ -24,6 +24,10 @@ export class LevelManager {
 
     this.game.particleManager.createPattern(levelConfig);
     this.createGuardians();
+
+    if (levelConfig.colorScheme) {
+      this.game.animatedMainMenuManager.setColorScheme(levelConfig.colorScheme);
+    }
   }
 
   createGuardians() {

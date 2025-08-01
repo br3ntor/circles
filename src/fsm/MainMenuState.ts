@@ -21,6 +21,7 @@ export class MainMenuState extends LevelState {
       const randomIndex = Math.floor(Math.random() * levels.length);
       const levelConfig = levels[randomIndex];
       this.game.particleManager.createPattern(levelConfig);
+      this.game.animatedMainMenuManager.setColorScheme(levelConfig.colorScheme);
     }
   }
 

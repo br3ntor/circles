@@ -11,6 +11,11 @@ export class AnimatedMainMenuManager {
 
   constructor(game: Game) {
     this.game = game;
+    this.setColorScheme(this.colorSchemeName);
+  }
+
+  public setColorScheme(schemeName: ColorSchemeName) {
+    this.colorSchemeName = schemeName;
     const scheme = getColorScheme(this.colorSchemeName);
     const repeatedScheme = Array(this.colorDensity).fill(scheme).flat();
     this.colors = [...repeatedScheme, scheme[0]];

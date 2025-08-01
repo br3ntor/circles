@@ -2,7 +2,7 @@ import { CollisionBehaviorMode } from "../particle-behaviors/CollisionBehavior";
 import { LightingBehaviorMode } from "../particle-behaviors/LightingBehavior";
 import { WallBehaviorMode } from "../particle-behaviors/WallBehavior";
 import { Range } from "../lib/utils";
-import { getRandomColorFromScheme } from "./color-schemes";
+import { ColorSchemeName, getRandomColorFromScheme } from "./color-schemes";
 
 export type Pattern =
   | "random"
@@ -137,11 +137,13 @@ export interface LevelConfig {
   globalBehaviors?: BehaviorConfig[];
   patterns: PatternInstanceConfig[];
   music?: string;
+  colorScheme: ColorSchemeName;
 }
 
 export const levels: LevelConfig[] = [
   {
     music: "level1",
+    colorScheme: "sunset",
     patterns: [
       {
         pattern: "random",

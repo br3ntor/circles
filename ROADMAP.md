@@ -22,6 +22,8 @@ This document outlines the future plans and desired features for the game.
 - [ ] **Advanced Obstacles**: Introduce more complex obstacles between the player and the goal.
 - [ ] **Static Guardians**: Guardians that can have behaviors like bouncing particles off, sucking them in and spitting them out, or teleporting them.
 
+- [ ] **Conditionally apply `wallOffset` in `RandomPattern`**: The `wallOffset` should not be applied when generating particles for the main menu.
+
 ## UI/UX Improvements
 
 - [x] **Start Screen**: Create a dedicated start screen for the game.
