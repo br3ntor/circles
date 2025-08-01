@@ -1,25 +1,32 @@
 import { Game } from "../game";
-import { State } from "./State";
+import { LevelState } from "./LevelState";
 import { MainMenuState } from "./MainMenuState";
 
-export class LeaderboardState extends State {
+export class LeaderboardState extends LevelState {
   constructor(game: Game) {
     super(game);
   }
 
-  enter(): void {}
+  enter(): void {
+    super.enter();
+  }
 
   draw(ctx: CanvasRenderingContext2D): void {
+    super.draw(ctx);
     this.game.animatedMainMenuManager.draw(ctx);
     this.game.uiManager.drawLeaderboard(ctx, this.getMockLeaderboard());
   }
 
   exit(): void {
-    // Optional: clean up any resources used by this state
+    super.exit();
   }
 
   update(deltaTime: number, time: number): void {
+    super.update(deltaTime, time);
     this.game.animatedMainMenuManager.update(deltaTime, time);
+    this.game.collisionManager.checkCollisions(
+      this.game.particleManager.getParticles()
+    );
   }
 
   handleInput(event: KeyboardEvent | MouseEvent) {

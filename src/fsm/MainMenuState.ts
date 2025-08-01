@@ -16,11 +16,13 @@ export class MainMenuState extends LevelState {
     super.enter();
     this.game.soundManager.playMusic("level1");
     this.game.timer.reset();
-    const randomIndex = Math.floor(
-      Math.random() * animatedMainMenuLevels.length
-    );
-    const levelConfig = animatedMainMenuLevels[randomIndex];
-    this.game.particleManager.createPattern(levelConfig);
+    if (this.game.particleManager.getParticles().length === 0) {
+      const randomIndex = Math.floor(
+        Math.random() * animatedMainMenuLevels.length
+      );
+      const levelConfig = animatedMainMenuLevels[randomIndex];
+      this.game.particleManager.createPattern(levelConfig);
+    }
   }
 
   draw(ctx: CanvasRenderingContext2D): void {

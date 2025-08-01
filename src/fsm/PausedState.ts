@@ -1,6 +1,5 @@
 import { Game } from "../game";
 import { MainMenuState } from "./MainMenuState";
-import { PlayingState } from "./PlayingState";
 import { State } from "./State";
 
 export class PausedState extends State {
