@@ -143,7 +143,7 @@ export interface LevelConfig {
 export const levels: LevelConfig[] = [
   {
     music: "level1",
-    colorScheme: "neon",
+    colorScheme: "gemstone",
     patterns: [
       {
         pattern: "random",
@@ -158,7 +158,27 @@ export const levels: LevelConfig[] = [
         radius: { min: 10, max: 60 },
         vx: () => (Math.random() - 0.5) * 100,
         vy: () => (Math.random() - 0.5) * 100,
-        color: () => getRandomColorFromScheme("neon"),
+        color: () => getRandomColorFromScheme("gemstone"),
+      },
+    ],
+  },
+  {
+    music: "level2",
+    colorScheme: "celestial",
+    patterns: [
+      {
+        pattern: "random",
+        patternConfig: {
+          density: 0.3,
+        },
+        behaviors: [
+          { type: "collision", mode: "resolve" },
+          { type: "lighting", mode: "lightUp" },
+          { type: "wall", mode: "collide" },
+        ],
+        radius: { min: 10, max: 30 },
+        vx: () => Math.random() * 100,
+        color: () => getRandomColorFromScheme("celestial"),
       },
     ],
   },

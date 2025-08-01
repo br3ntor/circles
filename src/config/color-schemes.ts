@@ -1,58 +1,79 @@
 export const colorSchemes = {
-  sunset: [
-    "hsl(35, 100%, 65%)",
-    "hsl(15, 100%, 65%)",
-    "hsl(350, 100%, 75%)",
-    "hsl(300, 80%, 70%)",
-  ],
-  ocean: [
-    "hsl(180, 100%, 50%)",
-    "hsl(200, 100%, 50%)",
-    "hsl(220, 100%, 60%)",
-    "hsl(160, 70%, 55%)",
-  ],
-  forest: [
-    "hsl(120, 60%, 35%)",
-    "hsl(120, 40%, 55%)",
-    "hsl(30, 40%, 40%)",
-    "hsl(90, 50%, 60%)",
-  ],
-  pastel: [
-    "hsl(0, 100%, 80%)",
-    "hsl(177, 70%, 80%)",
-    "hsl(190, 80%, 85%)",
-    "hsl(152, 60%, 85%)",
-    "hsl(45, 100%, 90%)",
-  ],
-  neon: [
-    "hsl(315, 100%, 75%)",
-    "hsl(180, 100%, 75%)",
-    "hsl(60, 100%, 70%)",
-    "hsl(270, 100%, 75%)",
-  ],
-  vintage: [
-    "hsl(30, 50%, 75%)",
-    "hsl(180, 25%, 70%)",
-    "hsl(45, 40%, 75%)",
-    "hsl(20, 30%, 65%)",
-  ],
-  monochrome: [
-    "hsl(0, 0%, 50%)",
-    "hsl(0, 0%, 60%)",
-    "hsl(0, 0%, 70%)",
-    "hsl(0, 0%, 80%)",
-  ],
-  earth: [
-    "hsl(25, 50%, 65%)",
-    "hsl(120, 25%, 60%)",
-    "hsl(40, 30%, 70%)",
-    "hsl(210, 20%, 70%)",
-  ],
+  // existing schemes...
   cosmic: [
     "hsl(240, 60%, 60%)",
     "hsl(270, 70%, 65%)",
     "hsl(300, 80%, 75%)",
     "hsl(180, 50%, 70%)",
+  ],
+  neon: [
+    "hsl(120, 100%, 75%)",
+    "hsl(60, 100%, 80%)",
+    "hsl(300, 100%, 80%)",
+    "hsl(180, 100%, 75%)",
+  ],
+  sunset: [
+    "hsl(15, 85%, 70%)",
+    "hsl(340, 90%, 75%)",
+    "hsl(45, 90%, 80%)",
+    "hsl(320, 80%, 70%)",
+  ],
+  aurora: [
+    "hsl(200, 80%, 75%)",
+    "hsl(140, 70%, 70%)",
+    "hsl(280, 85%, 75%)",
+    "hsl(30, 80%, 75%)",
+  ],
+  electric: [
+    "hsl(195, 100%, 70%)",
+    "hsl(85, 90%, 75%)",
+    "hsl(285, 95%, 75%)",
+    "hsl(345, 100%, 75%)",
+  ],
+  nocturne: [
+    "hsl(210, 100%, 65%)",
+    "hsl(280, 100%, 70%)",
+    "hsl(160, 100%, 60%)",
+    "hsl(20, 100%, 65%)",
+  ],
+  synthwave: [
+    "hsl(320, 100%, 70%)",
+    "hsl(260, 100%, 70%)",
+    "hsl(200, 100%, 65%)",
+    "hsl(50, 100%, 70%)",
+  ],
+  obsidian: [
+    "hsl(220, 90%, 70%)", // icy blue
+    "hsl(270, 95%, 75%)", // bright purple
+    "hsl(150, 85%, 65%)", // emerald green
+    "hsl(10, 90%, 70%)", // fiery red
+  ],
+  twilight: [
+    "hsl(250, 80%, 65%)", // deep indigo
+    "hsl(290, 85%, 70%)", // amethyst
+    "hsl(175, 90%, 65%)", // aqua
+    "hsl(40, 85%, 70%)", // amber
+  ],
+  /**
+   * @description A cool, ethereal palette with blues and purples,
+   * complemented by a subtle green and a hint of soft pink.
+   * Ideal for creating a calming yet vibrant feel on dark backgrounds.
+   */
+  celestial: [
+    "hsl(225, 70%, 75%)", // Sky Blue
+    "hsl(270, 60%, 80%)", // Lavender
+    "hsl(150, 50%, 70%)", // Mint Green
+    "hsl(330, 70%, 85%)", // Pale Rose
+  ],
+  /**
+   * @description A rich, jewel-toned scheme with deep, saturated colors
+   * that pop against dark backgrounds, offering a luxurious and bold aesthetic.
+   */
+  gemstone: [
+    "hsl(190, 95%, 65%)", // Sapphire
+    "hsl(290, 85%, 70%)", // Amethyst
+    "hsl(100, 70%, 60%)", // Peridot
+    "hsl(350, 80%, 70%)", // Ruby
   ],
 };
 
