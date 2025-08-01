@@ -16,7 +16,6 @@ const isDev = import.meta.env.DEV;
 const baseAssetsPath = isDev
   ? "/circles/sounds"
   : "https://westcoastnoobs.com/assets";
-console.log(baseAssetsPath);
 
 export class Game {
   canvas: HTMLCanvasElement;

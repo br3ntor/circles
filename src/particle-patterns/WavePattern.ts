@@ -1,7 +1,7 @@
 import { Particle, ParticleOptions } from "../game-objects/index.js";
 import { IPattern, PatternCreatorInput } from "./types.js";
 import { WavePatternConfig } from "../config/level-configs.js";
-import { resolve } from "../lib/utils.js";
+import { resolve, randInt } from "../lib/utils.js";
 
 export class WavePattern implements IPattern {
   create(
@@ -21,7 +21,13 @@ export class WavePattern implements IPattern {
         vx: resolve(options.vx),
         vy: resolve(options.vy),
         color: resolve(options.color),
-        radius: resolve(options.radius),
+        radius: (() => {
+          const r = resolve(options.radius);
+          if (typeof r === "object") {
+            return randInt(r.min, r.max);
+          }
+          return r;
+        })(),
         behaviors,
         angle: resolve(options.angle),
         centerPoint: resolve(options.centerPoint),

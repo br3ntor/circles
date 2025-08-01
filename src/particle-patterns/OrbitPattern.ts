@@ -1,5 +1,5 @@
 import { Particle, ParticleOptions } from "../game-objects/index.js";
-import { resolve } from "../lib/utils.js";
+import { resolve, randInt } from "../lib/utils.js";
 import { IPattern, PatternCreatorInput } from "./types.js";
 
 export class OrbitPattern implements IPattern {
@@ -21,7 +21,13 @@ export class OrbitPattern implements IPattern {
         vx: resolve(options.vx),
         vy: resolve(options.vy),
         color: resolve(options.color),
-        radius: resolve(options.radius),
+        radius: (() => {
+          const r = resolve(options.radius);
+          if (typeof r === "object") {
+            return randInt(r.min, r.max);
+          }
+          return r;
+        })(),
         behaviors,
         angle: resolve(options.angle),
         centerPoint: resolve(options.centerPoint),

@@ -45,7 +45,12 @@ export function setupEventListeners(game: Game) {
         game.initAudio();
       }
       game.soundManager.toggleMute();
-      if (game.stateMachine.currentState instanceof MainMenuState) {
+      const state = game.stateMachine.currentState;
+      if (
+        state instanceof MainMenuState ||
+        state instanceof ReadyToStartState
+        // state instanceof PlayingState
+      ) {
         game.soundManager.playMusic("level1");
       }
       return;

@@ -24,12 +24,12 @@ This document outlines the future plans and desired features for the game.
 
 ## UI/UX Improvements
 
-- [ ] **Start Screen**: Create a dedicated start screen for the game.
+- [x] **Start Screen**: Create a dedicated start screen for the game.
 - [ ] **Heads-Up Display (HUD)**:
   - [ ] Display the current level number.
   - [ ] Show the player's remaining lives.
 - [ ] **Level Transition Display**: Show the level number in the center of the screen during the transition animation.
-- [ ] **Configurable Color Schemes**: Implement a system for defining and switching between different color palettes for the game.
+- [x] **Configurable Color Schemes**: Implement a system for defining and switching between different color palettes for the game.
 
 ## Game Modes
 
@@ -48,7 +48,7 @@ This document outlines the future plans and desired features for the game.
 ## Code Refactoring
 
 - [x] **Split `game-objects.ts`**: Refactor the monolithic `src/game-objects.ts` file into smaller, more focused modules (e.g., `player.ts`, `particle.ts`, `guardian.ts`, etc.) to improve code navigation and maintainability.
-- [ ] **Review Collision Detection**: Investigate collision detection functions to ensure they follow a consistent and efficient pattern.
+- [x] **Review Collision Detection**: Investigate collision detection functions to ensure they follow a consistent and efficient pattern.
 
 ## Architectural & Systems Improvements (Future Considerations)
 
@@ -56,10 +56,10 @@ This document outlines the future plans and desired features for the game.
 - [ ] **Advanced Particle Lighting System**: Enhance the particle lighting system to be more configurable, allowing for different behaviors and animated light patterns.
 - [ ] **Centralized Event System (Event Bus)**: Implement an event bus to decouple systems. This allows objects to communicate through events (e.g., `PLAYER_DIED`, `LEVEL_COMPLETE`) without direct dependencies, making the codebase more modular and easier to extend.
 - [ ] **Robust Input Handler**: Develop a central `InputManager` to process raw browser inputs (keyboard, mouse) and translate them into game-specific actions, simplifying input handling throughout the application.
-- [ ] **Audio Manager**: Create a simple `AudioManager` to control loading and playback of sound effects and music, centralizing all audio-related functionality.
-  - [ ] Implement sound effects for key game events (e.g., particle collision, level complete, player death).
+- [x] **Audio Manager**: Create a simple `AudioManager` to control loading and playback of sound effects and music, centralizing all audio-related functionality.
+  - [x] Implement sound effects for key game events (e.g., particle collision, level complete, player death).
 - [ ] **Decouple Particle Creation with Emitters**: Refactor the particle creation logic by introducing an "Emitter" or "Generator" system. Each pattern (e.g., spiral, wave) will have its own Emitter class responsible for generating particle positions and initial properties. This will decouple the `ParticleSystem` from the specific creation logic, making the architecture more modular, flexible, and easier to extend with new patterns.
   - [ ] Emitters could be attached to game objects like guardians, allowing them to "shoot" particles.
 - [ ] **Runtime Debug Panel**: Create a debug panel to modify patterns and behaviors at runtime.
 - [ ] **Dynamic Behavior Chaining**: Allow behaviors to be chained or stacked dynamically at runtime for more complex interactions.
-- [ ] **Dynamic Particle Density**: Create a function to generate a number of particles based on a given ball density formula, allowing levels to adapt to varying screen sizes.
+- [x] **Dynamic Particle Density**: Create a function to generate a number of particles based on a given ball density formula, allowing levels to adapt to varying screen sizes.

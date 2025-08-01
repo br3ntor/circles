@@ -1,6 +1,6 @@
 import { Particle, ParticleOptions } from "../game-objects/index.js";
 import { SpiralPatternConfig } from "../config/level-configs.js";
-import { resolve } from "../lib/utils.js";
+import { resolve, randInt } from "../lib/utils.js";
 import { IPattern, PatternCreatorInput } from "./types.js";
 
 export class SpiralPattern implements IPattern {
@@ -22,7 +22,13 @@ export class SpiralPattern implements IPattern {
         vx: resolve(options.vx),
         vy: resolve(options.vy),
         color: resolve(options.color),
-        radius: resolve(options.radius),
+        radius: (() => {
+          const r = resolve(options.radius);
+          if (typeof r === "object") {
+            return randInt(r.min, r.max);
+          }
+          return r;
+        })(),
         behaviors,
         angle,
         distance,
