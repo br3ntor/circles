@@ -101,6 +101,11 @@ export class Game {
       "level-complete",
       `${baseAssetsPath}/cow_moo_1.ogg`
     );
+
+    await this.soundManager.loadSound(
+      "menu-select",
+      `${baseAssetsPath}/wpn_select.wav`
+    );
   }
 
   initAudio(): void {

@@ -130,7 +130,7 @@ export class UIManager {
       "YOU DIED",
       canvas.width / 2,
       canvas.height / 2,
-      "100px 'Times New Roman'",
+      gameConfig.ui.gameOverFont,
       `rgba(255, 0, 0, ${fadeAlpha})`
     );
 
@@ -141,7 +141,7 @@ export class UIManager {
         "Click to restart",
         canvas.width / 2,
         canvas.height / 2 + 70,
-        "24px 'Times New Roman'",
+        gameConfig.ui.restartFont,
         colors.primary
       );
     }
@@ -164,7 +164,7 @@ export class UIManager {
       "YOU WIN",
       canvas.width / 2,
       canvas.height / 2 - 100,
-      "100px 'Times New Roman'",
+      gameConfig.ui.gameOverFont,
       `rgba(0, 255, 0, ${fadeAlpha})`
     );
 
@@ -173,7 +173,7 @@ export class UIManager {
       `Total Time: ${formattedTotalTime}`,
       canvas.width / 2,
       canvas.height / 2,
-      "24px 'Times New Roman'",
+      gameConfig.ui.finalScoreDetailFont,
       `rgba(222, 222, 222, ${fadeAlpha})`
     );
     this.drawText(
@@ -181,7 +181,7 @@ export class UIManager {
       `Final Score: ${score}`,
       canvas.width / 2,
       canvas.height / 2 + 50,
-      "24px 'Times New Roman'",
+      gameConfig.ui.finalScoreDetailFont,
       `rgba(222, 222, 222, ${fadeAlpha})`
     );
 
@@ -191,7 +191,7 @@ export class UIManager {
         "Click to return to main menu",
         canvas.width / 2,
         canvas.height / 2 + 100,
-        "24px 'Times New Roman'",
+        gameConfig.ui.restartFont,
         colors.primary
       );
     }
@@ -209,10 +209,10 @@ export class UIManager {
 
     this.drawText(
       ctx,
-      "Click the white circle or press space bar to start the game",
+      gameConfig.ui.startMessage,
       game.canvas.width / 2,
       game.canvas.height - 200,
-      "26px Arial",
+      gameConfig.ui.startFont,
       colors.primary
     );
   }
@@ -259,7 +259,7 @@ export class UIManager {
     );
 
     options.forEach((option, index) => {
-      const color = index === selectedOption ? "yellow" : colors.primary;
+      const color = index === selectedOption ? colors.primary : colors.muted;
       this.drawText(
         ctx,
         option,
@@ -291,7 +291,7 @@ export class UIManager {
     );
 
     options.forEach((option, index) => {
-      const color = index === selectedOption ? "yellow" : colors.primary;
+      const color = index === selectedOption ? colors.primary : colors.muted;
       this.drawText(
         ctx,
         option,
