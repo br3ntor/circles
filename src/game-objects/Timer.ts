@@ -3,12 +3,14 @@ export class Timer {
   startTime: number;
   endTime: number;
   duration: number;
+  pausedTime: number;
 
   constructor() {
     this.running = false;
     this.startTime = 0;
     this.endTime = 0;
     this.duration = 0;
+    this.pausedTime = 0;
   }
   start() {
     if (this.running) {
@@ -26,6 +28,18 @@ export class Timer {
     const seconds = (this.endTime - this.startTime) / 1000;
     this.duration += seconds;
   }
+  pause() {
+    if (this.running) {
+      this.running = false;
+      this.duration += (Date.now() - this.startTime) / 1000;
+    }
+  }
+  resume() {
+    if (!this.running) {
+      this.running = true;
+      this.startTime = Date.now();
+    }
+  }
   reset() {
     this.startTime = 0;
     this.endTime = 0;
@@ -33,9 +47,10 @@ export class Timer {
     this.duration = 0;
   }
   getElapsedTime() {
-    if (!this.running) {
-      return 0;
+    let elapsed = this.duration;
+    if (this.running) {
+      elapsed += (Date.now() - this.startTime) / 1000;
     }
-    return (Date.now() - this.startTime) / 1000;
+    return elapsed;
   }
 }

@@ -14,6 +14,8 @@ export class MainMenuState extends LevelState {
 
   enter(): void {
     super.enter();
+    this.game.soundManager.playMusic("level1");
+    this.game.timer.reset();
     const randomIndex = Math.floor(
       Math.random() * animatedMainMenuLevels.length
     );

@@ -237,6 +237,37 @@ export class UIManager {
       );
     });
   }
+  public drawPauseMenu(
+    ctx: CanvasRenderingContext2D,
+    options: string[],
+    selectedOption: number
+  ): void {
+    ctx.save();
+    ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
+    ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    ctx.restore();
+
+    this.drawText(
+      ctx,
+      "Paused",
+      ctx.canvas.width / 2,
+      ctx.canvas.height / 2 - 150,
+      "80px Arial",
+      "#DEDEDE"
+    );
+
+    options.forEach((option, index) => {
+      const color = index === selectedOption ? "yellow" : "#DEDEDE";
+      this.drawText(
+        ctx,
+        option,
+        ctx.canvas.width / 2,
+        ctx.canvas.height / 2 - 50 + index * 50,
+        "30px Arial",
+        color
+      );
+    });
+  }
 
   public drawLeaderboard(
     ctx: CanvasRenderingContext2D,

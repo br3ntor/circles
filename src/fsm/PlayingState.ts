@@ -10,6 +10,12 @@ export class PlayingState extends LevelState {
   public enter(): void {
     super.enter();
     this.game.timer.start();
+
+    const currentMusic = this.game.soundManager.getCurrentMusic();
+    if (currentMusic) {
+      this.game.soundManager.playMusic(currentMusic);
+    }
+
     this.game.collisionManager.addEventListener(
       "particle-goal-collision",
       this.handleParticleGoalCollision

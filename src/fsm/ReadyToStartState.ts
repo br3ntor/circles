@@ -35,14 +35,7 @@ export class ReadyToStartState extends State {
       event instanceof KeyboardEvent &&
       (event.key === " " || event.code === "Space")
     ) {
-      if (!this.game.soundManager.getStarted()) {
-        this.game.initAudio();
-      }
-      const levelMusic = this.game.levelManager.getCurrentLevelMusic();
-      if (levelMusic) {
-        this.game.soundManager.playMusic(levelMusic);
-      }
-      this.game.stateMachine.transitionTo(new PlayingState(this.game));
+      this.startGame();
     }
 
     if (event instanceof MouseEvent) {
@@ -54,15 +47,19 @@ export class ReadyToStartState extends State {
       );
 
       if (clickDistance < this.game.player.radius) {
-        if (!this.game.soundManager.getStarted()) {
-          this.game.initAudio();
-        }
-        const levelMusic = this.game.levelManager.getCurrentLevelMusic();
-        if (levelMusic) {
-          this.game.soundManager.playMusic(levelMusic);
-        }
-        this.game.stateMachine.transitionTo(new PlayingState(this.game));
+        this.startGame();
       }
     }
+  }
+
+  private startGame(): void {
+    if (!this.game.soundManager.getStarted()) {
+      this.game.initAudio();
+    }
+    const levelMusic = this.game.levelManager.getCurrentLevelMusic();
+    if (levelMusic) {
+      this.game.soundManager.playMusic(levelMusic);
+    }
+    this.game.stateMachine.transitionTo(new PlayingState(this.game));
   }
 }

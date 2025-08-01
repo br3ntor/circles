@@ -2,6 +2,8 @@ import { Goal, Guardian, Player } from "./game-objects";
 import { ParticleManager } from "./managers/ParticleManager";
 import { StateMachine } from "./fsm/StateMachine";
 import { LoadingState } from "./fsm/LoadingState";
+import { PausedState } from "./fsm/PausedState";
+import { PlayingState } from "./fsm/PlayingState";
 import { ReadyToStartState } from "./fsm/ReadyToStartState";
 import { LevelManager } from "./managers/LevelManager";
 import { Renderer } from "./managers/Renderer";
@@ -37,7 +39,6 @@ export class Game {
   collisionManager: CollisionManager;
   soundManager: SoundManager;
   animatedMainMenuManager: AnimatedMainMenuManager;
-  paused = false;
 
   constructor() {
     this.canvas = document.getElementById("canvas") as HTMLCanvasElement;
@@ -127,13 +128,11 @@ export class Game {
   animate() {
     this.frameRequest = requestAnimationFrame(() => this.animate());
 
-    if (this.paused) {
-      return;
-    }
-
     const now = performance.now();
     const deltaTime = (now - this.lastTime) / 1000;
-    this.time += deltaTime;
+    if (!(this.stateMachine.currentState instanceof PausedState)) {
+      this.time += deltaTime;
+    }
     this.lastTime = now;
 
     this.update(deltaTime, this.time);
@@ -141,14 +140,22 @@ export class Game {
   }
 
   pause() {
-    this.paused = true;
-    this.soundManager.pauseAllSounds();
+    if (this.stateMachine.currentState instanceof PlayingState) {
+      this.stateMachine.transitionTo(
+        new PausedState(this, this.stateMachine.currentState!)
+      );
+      this.soundManager.pauseAllSounds();
+      this.timer.pause();
+    }
   }
 
   resume() {
-    this.paused = false;
-    this.soundManager.resumeAllSounds();
-    this.lastTime = performance.now();
+    if (this.stateMachine.currentState instanceof PausedState) {
+      this.soundManager.resumeAllSounds();
+      this.stateMachine.currentState.selectOption();
+      this.timer.resume();
+      this.lastTime = performance.now();
+    }
   }
 
   update(deltaTime: number, time: number) {

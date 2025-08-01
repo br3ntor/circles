@@ -1,6 +1,7 @@
 import { gameConfig } from "../config/game-config";
 import { Game } from "../game";
 import { MainMenuState } from "../fsm/MainMenuState";
+import { PausedState } from "../fsm/PausedState";
 import { ReadyToStartState } from "../fsm/ReadyToStartState";
 import { animatedMainMenuLevels } from "../config/animated-main-menu-configs";
 
@@ -25,6 +26,9 @@ export function setupEventListeners(game: Game) {
   });
 
   function handleInput(event: MouseEvent | KeyboardEvent) {
+    if (!game.soundManager.getStarted()) {
+      game.initAudio();
+    }
     const currentState = game.stateMachine.currentState;
     if (currentState) {
       currentState.handleInput(event);
@@ -58,7 +62,18 @@ export function setupEventListeners(game: Game) {
 
     handleInput(event);
   });
-  addEventListener("keydown", handleInput);
+  addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      const currentState = game.stateMachine.currentState;
+      if (currentState instanceof PausedState) {
+        game.resume();
+      } else {
+        game.pause();
+      }
+    } else {
+      handleInput(event);
+    }
+  });
 
   /**
    * Right click event.
@@ -72,8 +87,6 @@ export function setupEventListeners(game: Game) {
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
       game.pause();
-    } else {
-      game.resume();
     }
   });
 }

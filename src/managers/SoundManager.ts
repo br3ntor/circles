@@ -42,6 +42,9 @@ export class SoundManager {
     this.resumeAudioContext();
     this.isMuted = !this.isMuted;
     this.gainNode.gain.value = this.isMuted ? 0 : 1;
+    if (!this.isMuted && this.currentMusic) {
+      this.playMusic(this.currentMusic);
+    }
   }
 
   public async loadSound(name: string, url: string): Promise<void> {
@@ -89,13 +92,17 @@ export class SoundManager {
   }
 
   public playMusic(name: string): void {
-    if (this.currentMusic === name) {
+    if (this.currentMusic === name && this.isPlaying(name)) {
       return;
     }
 
     this.stopMusic();
     this.playSound(name, true);
     this.currentMusic = name;
+  }
+
+  public getCurrentMusic(): string | null {
+    return this.currentMusic;
   }
 
   public stopMusic(): void {
