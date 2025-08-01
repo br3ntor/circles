@@ -1,4 +1,5 @@
 import { State } from "./State";
+import { MainMenuState } from "./MainMenuState";
 import { PlayingState } from "./PlayingState";
 import { distance } from "../lib/utils";
 
@@ -30,6 +31,9 @@ export class ReadyToStartState extends State {
     if (event.type === "contextmenu") {
       this.game.reset();
       return;
+    }
+    if (event instanceof KeyboardEvent && event.key === "Escape") {
+      this.game.stateMachine.transitionTo(new MainMenuState(this.game));
     }
     if (
       event instanceof KeyboardEvent &&

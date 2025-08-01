@@ -64,16 +64,25 @@ export function setupEventListeners(game: Game) {
     handleInput(event);
   });
   addEventListener("keydown", (event) => {
+    if (event.key === "m") {
+      game.soundManager.toggleMute();
+      return;
+    }
+
+    const currentState = game.stateMachine.currentState;
+
     if (event.key === "Escape") {
-      const currentState = game.stateMachine.currentState;
       if (currentState instanceof PausedState) {
         game.resume();
-      } else {
-        game.pause();
+        return;
       }
-    } else {
-      handleInput(event);
+      if (currentState instanceof PlayingState) {
+        game.pause();
+        return;
+      }
     }
+
+    handleInput(event);
   });
 
   /**
