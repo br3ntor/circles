@@ -85,7 +85,7 @@ export class PlayingState extends LevelState {
       ...this.game.guardians,
     ];
     this.game.collisionManager.checkCollisions(collidables, this.game.goal);
-    this.game.player.update(this.game.mouse);
+    this.game.player.update(this.game.mouse, deltaTime);
     this.game.guardians.forEach((guardian) =>
       guardian.update(deltaTime, this.game.time)
     );

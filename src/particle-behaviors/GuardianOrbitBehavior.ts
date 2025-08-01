@@ -16,7 +16,7 @@ export class GuardianOrbitBehavior implements IBehavior {
     const lastPosition = new Vector2(guardian.position.x, guardian.position.y);
 
     // Circular Motion
-    guardian.radians += guardian.circlVelocity;
+    guardian.radians += guardian.circlVelocity * deltaTime;
 
     // Update position based on current distanceFromCenter and initial radians
     guardian.position.x =

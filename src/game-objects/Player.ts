@@ -15,7 +15,7 @@ export class Player implements IGameObject {
   constructor(x: number, y: number, radius: number, color?: string) {
     this.id = `player-${Player.nextId++}`;
     this.position = new Vector2(x, y);
-    this.speed = 2;
+    this.speed = 1;
     this.radius = radius;
     this.color = color ?? "#DEDEDE";
   }
@@ -35,7 +35,7 @@ export class Player implements IGameObject {
     ctx.fill();
   }
 
-  update(mouse: { x: number; y: number }) {
+  update(mouse: { x: number; y: number }, deltaTime: number) {
     const target = new Vector2(mouse.x, mouse.y);
     const direction = target.add(this.position.multiply(-1));
 
@@ -46,9 +46,9 @@ export class Player implements IGameObject {
     }
 
     const normalizedDirection = direction.normalize();
-    const velocity = normalizedDirection.multiply(this.speed);
+    const velocity = normalizedDirection.multiply(this.speed * 100);
 
-    this.position = this.position.add(velocity);
+    this.position = this.position.add(velocity.multiply(deltaTime));
     this.constrainToBounds();
   }
 
