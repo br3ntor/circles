@@ -6,7 +6,7 @@ import { State } from "./State";
 export class PausedState extends State {
   private options = ["Resume", "Quit"];
   private selectedOption = 0;
-  private previousState: State | null = null;
+  public previousState: State | null = null;
 
   constructor(game: Game, previousState: State) {
     super(game);
@@ -49,11 +49,7 @@ export class PausedState extends State {
   public selectOption() {
     const option = this.options[this.selectedOption];
     if (option === "Resume") {
-      if (this.previousState) {
-        this.game.stateMachine.transitionTo(this.previousState);
-      } else {
-        this.game.stateMachine.transitionTo(new PlayingState(this.game));
-      }
+      this.game.resume();
     } else if (option === "Quit") {
       this.game.stateMachine.transitionTo(new MainMenuState(this.game));
     }

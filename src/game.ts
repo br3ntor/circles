@@ -150,11 +150,17 @@ export class Game {
   }
 
   resume() {
-    if (this.stateMachine.currentState instanceof PausedState) {
+    const currentState = this.stateMachine.currentState;
+    if (currentState instanceof PausedState) {
       this.soundManager.resumeAllSounds();
-      this.stateMachine.currentState.selectOption();
       this.timer.resume();
       this.lastTime = performance.now();
+
+      if (currentState.previousState) {
+        this.stateMachine.transitionTo(currentState.previousState);
+      } else {
+        this.stateMachine.transitionTo(new PlayingState(this));
+      }
     }
   }
 
