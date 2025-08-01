@@ -156,24 +156,24 @@ export const levels: LevelConfig[] = [
         radius: { min: 10, max: 60 },
         vx: () => (Math.random() - 0.5) * 100,
         vy: () => (Math.random() - 0.5) * 100,
-        color: () => getRandomColorFromScheme("cosmic"),
+        color: () => getRandomColorFromScheme("sunset"),
       },
     ],
   },
-  {
-    music: "level1",
-    patterns: [
-      {
-        pattern: "random",
-        patternConfig: {
-          density: 0.11,
-        },
-        behaviors: [],
-        particleCount: 1,
-        radius: { min: 10, max: 60 },
-      },
-    ],
-  },
+  // {
+  //   music: "level1",
+  //   patterns: [
+  //     {
+  //       pattern: "random",
+  //       patternConfig: {
+  //         density: 0.11,
+  //       },
+  //       behaviors: [],
+  //       particleCount: 1,
+  //       radius: { min: 10, max: 60 },
+  //     },
+  //   ],
+  // },
 
   // {
   //   music: "level2",

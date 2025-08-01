@@ -4,7 +4,7 @@ import { MainMenuState } from "../fsm/MainMenuState";
 import { PausedState } from "../fsm/PausedState";
 import { PlayingState } from "../fsm/PlayingState";
 import { ReadyToStartState } from "../fsm/ReadyToStartState";
-import { animatedMainMenuLevels } from "../config/animated-main-menu-configs";
+import { levels } from "../config/level-configs";
 
 export function setupEventListeners(game: Game) {
   // Updates mouse state
@@ -18,7 +18,7 @@ export function setupEventListeners(game: Game) {
     game.canvas.width = innerWidth;
     game.canvas.height = innerHeight;
     const currentState = game.stateMachine.currentState;
-    const levelConfig = animatedMainMenuLevels[game.levelManager.currentLevel];
+    const levelConfig = levels[game.levelManager.currentLevel];
     if (currentState instanceof MainMenuState) {
       game.particleManager.createPattern(levelConfig);
     } else {

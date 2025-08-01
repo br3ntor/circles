@@ -1,4 +1,5 @@
-import { animatedMainMenuLevels } from "../config/animated-main-menu-configs";
+// import { animatedMainMenuLevels } from "../config/animated-main-menu-configs";
+import { levels } from "../config/level-configs";
 import { Game } from "../game";
 import { LeaderboardState } from "./LeaderboardState";
 import { LevelState } from "./LevelState";
@@ -17,10 +18,8 @@ export class MainMenuState extends LevelState {
     this.game.soundManager.playMusic("level1");
     this.game.timer.reset();
     if (this.game.particleManager.getParticles().length === 0) {
-      const randomIndex = Math.floor(
-        Math.random() * animatedMainMenuLevels.length
-      );
-      const levelConfig = animatedMainMenuLevels[randomIndex];
+      const randomIndex = Math.floor(Math.random() * levels.length);
+      const levelConfig = levels[randomIndex];
       this.game.particleManager.createPattern(levelConfig);
     }
   }
