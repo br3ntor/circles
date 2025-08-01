@@ -22,5 +22,8 @@ export class Renderer {
     if (state) {
       state.draw(this.ctx);
     }
+
+    this.uiManager.drawSoundIcon(this.ctx);
+    this.uiManager.drawThemeIcon(this.ctx);
   }
 }

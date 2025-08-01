@@ -189,6 +189,5 @@ export class Game {
 
   draw() {
     this.renderer.draw();
-    this.uiManager.drawSoundIcon(this.ctx);
   }
 }

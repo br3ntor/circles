@@ -25,7 +25,6 @@ export class ReadyToStartState extends State {
     this.game.player.draw(ctx);
     this.game.guardians.forEach((g) => g.draw(ctx));
     this.game.uiManager.drawReadyUI(ctx, this.game);
-    this.game.uiManager.drawThemeIcon(ctx);
   }
 
   public handleInput(event: KeyboardEvent | MouseEvent) {
