@@ -2,6 +2,7 @@ import { ScoreManager } from "./ScoreManager";
 import { Timer } from "../game-objects/Timer";
 import { gameConfig } from "../config/game-config";
 import { SoundManager } from "./SoundManager";
+import ThemeManager from "./ThemeManager";
 
 export class UIManager {
   private static instance: UIManager;
@@ -29,8 +30,9 @@ export class UIManager {
   public drawTimer(ctx: CanvasRenderingContext2D): void {
     const elapsedTime = this.timer.getElapsedTime();
     const formattedTime = this.formatTime(elapsedTime);
+    const colors = ThemeManager.getThemeColors();
     ctx.save();
-    ctx.fillStyle = gameConfig.ui.primaryColor;
+    ctx.fillStyle = colors.primary;
     ctx.font = gameConfig.ui.timerFont;
     ctx.textAlign = "right";
     ctx.fillText(formattedTime, ctx.canvas.width - 20, 60);
@@ -38,12 +40,24 @@ export class UIManager {
   }
 
   public drawSoundIcon(ctx: CanvasRenderingContext2D): void {
+    const colors = ThemeManager.getThemeColors();
     ctx.save();
-    ctx.fillStyle = gameConfig.ui.primaryColor;
+    ctx.fillStyle = colors.primary;
     ctx.font = "30px Arial";
     ctx.textAlign = "left";
     const icon = this.soundManager.getMuted() ? "🔇" : "🔊";
     ctx.fillText(icon, 20, 60);
+    ctx.restore();
+  }
+
+  public drawThemeIcon(ctx: CanvasRenderingContext2D): void {
+    const colors = ThemeManager.getThemeColors();
+    ctx.save();
+    ctx.fillStyle = colors.primary;
+    ctx.font = "30px Arial";
+    ctx.textAlign = "left";
+    const icon = ThemeManager.getCurrentTheme() === "dark" ? "☀️" : "🌙";
+    ctx.fillText(icon, 80, 60);
     ctx.restore();
   }
 
@@ -74,7 +88,8 @@ export class UIManager {
     ctx.textAlign = "center";
     ctx.fillText("You Win!", ctx.canvas.width / 2, ctx.canvas.height / 2 - 100);
 
-    ctx.fillStyle = gameConfig.ui.primaryColor;
+    const colors = ThemeManager.getThemeColors();
+    ctx.fillStyle = colors.primary;
     ctx.font = gameConfig.ui.finalScoreDetailFont;
     ctx.fillText(
       `Total Time: ${formattedTotalTime}`,
@@ -107,13 +122,14 @@ export class UIManager {
     );
 
     if (fadeAlpha >= 0.8) {
+      const colors = ThemeManager.getThemeColors();
       this.drawText(
         ctx,
         "Click to restart",
         canvas.width / 2,
         canvas.height / 2 + 70,
         "24px 'Times New Roman'",
-        "#DEDEDE"
+        colors.primary
       );
     }
   }
@@ -122,6 +138,7 @@ export class UIManager {
     fadeAlpha: number,
     canvas: HTMLCanvasElement
   ) {
+    const colors = ThemeManager.getThemeColors();
     const score = this.scoreManager.calculateScore();
     const totalTime = this.scoreManager.getTotalTime();
     const formattedTotalTime = this.formatTime(totalTime);
@@ -162,17 +179,18 @@ export class UIManager {
         canvas.width / 2,
         canvas.height / 2 + 100,
         "24px 'Times New Roman'",
-        "#DEDEDE"
+        colors.primary
       );
     }
   }
   public drawReadyUI(ctx: CanvasRenderingContext2D, game: any) {
+    const colors = ThemeManager.getThemeColors();
     // Draw left start area barrier
     ctx.beginPath();
     ctx.moveTo(100, 0);
     ctx.lineTo(100, game.canvas.height);
     ctx.lineWidth = 10;
-    ctx.strokeStyle = "#DEDEDE";
+    ctx.strokeStyle = colors.wall;
     ctx.stroke();
     ctx.closePath();
 
@@ -182,7 +200,7 @@ export class UIManager {
       game.canvas.width / 2,
       game.canvas.height - 200,
       "26px Arial",
-      "#DEDEDE"
+      colors.primary
     );
   }
   private drawText(
@@ -200,13 +218,14 @@ export class UIManager {
   }
 
   public drawLoadingScreen(ctx: CanvasRenderingContext2D): void {
+    const colors = ThemeManager.getThemeColors();
     this.drawText(
       ctx,
       "Loading...",
       ctx.canvas.width / 2,
       ctx.canvas.height / 2,
       "50px Arial",
-      "#DEDEDE"
+      colors.primary
     );
   }
 
@@ -216,17 +235,18 @@ export class UIManager {
     selectedOption: number,
     animatedGradient?: CanvasGradient
   ): void {
+    const colors = ThemeManager.getThemeColors();
     this.drawText(
       ctx,
       "Circles",
       ctx.canvas.width / 2,
       ctx.canvas.height / 2 - 150,
       "80px Arial",
-      animatedGradient || "#DEDEDE"
+      animatedGradient || colors.primary
     );
 
     options.forEach((option, index) => {
-      const color = index === selectedOption ? "yellow" : "#DEDEDE";
+      const color = index === selectedOption ? "yellow" : colors.primary;
       this.drawText(
         ctx,
         option,
@@ -242,8 +262,9 @@ export class UIManager {
     options: string[],
     selectedOption: number
   ): void {
+    const colors = ThemeManager.getThemeColors();
     ctx.save();
-    ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
+    ctx.fillStyle = colors.pause;
     ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
     ctx.restore();
 
@@ -253,11 +274,11 @@ export class UIManager {
       ctx.canvas.width / 2,
       ctx.canvas.height / 2 - 150,
       "80px Arial",
-      "#DEDEDE"
+      colors.primary
     );
 
     options.forEach((option, index) => {
-      const color = index === selectedOption ? "yellow" : "#DEDEDE";
+      const color = index === selectedOption ? "yellow" : colors.primary;
       this.drawText(
         ctx,
         option,
@@ -273,13 +294,14 @@ export class UIManager {
     ctx: CanvasRenderingContext2D,
     leaderboard: { name: string; score: number }[]
   ): void {
+    const colors = ThemeManager.getThemeColors();
     this.drawText(
       ctx,
       "Leaderboard",
       ctx.canvas.width / 2,
       ctx.canvas.height / 2 - 150,
       "50px Arial",
-      "#DEDEDE"
+      colors.primary
     );
 
     leaderboard.forEach((entry, index) => {
@@ -289,7 +311,7 @@ export class UIManager {
         ctx.canvas.width / 2,
         ctx.canvas.height / 2 - 50 + index * 50,
         "30px Arial",
-        "#DEDEDE"
+        colors.primary
       );
     });
 
@@ -299,7 +321,7 @@ export class UIManager {
       ctx.canvas.width / 2,
       ctx.canvas.height - 100,
       "20px Arial",
-      "#DEDEDE"
+      colors.primary
     );
   }
 }

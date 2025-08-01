@@ -110,5 +110,6 @@ export class PlayingState extends LevelState {
     this.game.player.draw(ctx);
     this.game.guardians.forEach((g) => g.draw(ctx));
     this.game.uiManager.drawTimer(ctx);
+    this.game.uiManager.drawThemeIcon(ctx);
   }
 }

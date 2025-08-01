@@ -1,5 +1,6 @@
 import { gameConfig } from "../config/game-config";
 import { Game } from "../game";
+import ThemeManager from "./ThemeManager";
 import { MainMenuState } from "../fsm/MainMenuState";
 import { PausedState } from "../fsm/PausedState";
 import { PlayingState } from "../fsm/PlayingState";
@@ -58,6 +59,17 @@ export function setupEventListeners(game: Game) {
       ) {
         game.soundManager.playMusic("level1");
       }
+      return;
+    }
+
+    const themeIconRect = gameConfig.ui.themeIcon;
+    if (
+      clickX > themeIconRect.x &&
+      clickX < themeIconRect.x + themeIconRect.width &&
+      clickY > themeIconRect.y &&
+      clickY < themeIconRect.y + themeIconRect.height
+    ) {
+      ThemeManager.toggleTheme();
       return;
     }
 

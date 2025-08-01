@@ -1,7 +1,7 @@
 import { CollisionBehaviorMode } from "../particle-behaviors/CollisionBehavior";
 import { LightingBehaviorMode } from "../particle-behaviors/LightingBehavior";
 import { WallBehaviorMode } from "../particle-behaviors/WallBehavior";
-import { Range } from "../lib/utils";
+import { randInt, Range } from "../lib/utils";
 import { ColorSchemeName, getRandomColorFromScheme } from "./color-schemes";
 
 export type Pattern =
@@ -174,10 +174,10 @@ export const levels: LevelConfig[] = [
         behaviors: [
           { type: "collision", mode: "resolve" },
           { type: "lighting", mode: "lightUp" },
-          { type: "wall", mode: "collide" },
+          { type: "wall", mode: "teleport" },
         ],
         radius: { min: 10, max: 30 },
-        vx: () => Math.random() * 100,
+        vx: () => -randInt(120, 130),
         color: () => getRandomColorFromScheme("celestial"),
       },
     ],

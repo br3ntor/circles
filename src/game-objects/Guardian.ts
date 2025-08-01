@@ -1,5 +1,6 @@
 import { BehaviorManager } from "../managers/BehaviorManager.js";
 import { GuardianOrbitBehavior } from "../particle-behaviors/GuardianOrbitBehavior.js";
+import ThemeManager from "../managers/ThemeManager.js";
 import { Goal } from "./Goal.js";
 import { Particle } from "./Particle.js";
 import { Player } from "./Player.js";
@@ -43,6 +44,7 @@ export class Guardian implements IGameObject {
   }
 
   draw(ctx: CanvasRenderingContext2D) {
+    const colors = ThemeManager.getThemeColors();
     ctx.beginPath();
     ctx.arc(
       this.position.x,
@@ -53,14 +55,14 @@ export class Guardian implements IGameObject {
       false
     );
     ctx.lineWidth = 2;
-    ctx.fillStyle = this.color;
+    ctx.fillStyle = colors.wall;
 
     ctx.save();
     ctx.globalAlpha = this.opacity;
     ctx.fill();
     ctx.restore();
 
-    ctx.strokeStyle = this.color;
+    ctx.strokeStyle = colors.wall;
     ctx.stroke();
     ctx.closePath(); // Not sure if necessary
   }

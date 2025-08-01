@@ -3,6 +3,7 @@ import { distance } from "../lib/utils.js";
 import { Player } from "./Player.js";
 import { IGameObject } from "./types.js";
 import { Vector2 } from "./Vector2.js";
+import ThemeManager from "../managers/ThemeManager.js";
 
 export class Goal implements IGameObject {
   id: string;
@@ -25,6 +26,7 @@ export class Goal implements IGameObject {
   }
 
   draw(ctx: CanvasRenderingContext2D) {
+    const colors = ThemeManager.getThemeColors();
     ctx.save();
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -37,10 +39,10 @@ export class Goal implements IGameObject {
       false
     );
     if (this.fill === true) {
-      ctx.fillStyle = "#DEDEDE";
+      ctx.fillStyle = colors.goal;
       ctx.fill();
     } else {
-      ctx.strokeStyle = "#DEDEDE";
+      ctx.strokeStyle = colors.goal;
       ctx.stroke();
     }
     ctx.closePath();

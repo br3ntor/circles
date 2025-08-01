@@ -1,6 +1,7 @@
 import { distance } from "../lib/utils.js";
 import { Particle } from "./Particle.js";
 import { Vector2 } from "./Vector2.js";
+import ThemeManager from "../managers/ThemeManager.js";
 
 import { IGameObject } from "./types";
 
@@ -29,9 +30,10 @@ export class Player implements IGameObject {
   }
 
   draw(ctx: CanvasRenderingContext2D) {
+    const colors = ThemeManager.getThemeColors();
     ctx.beginPath();
     ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2, false);
-    ctx.fillStyle = this.color;
+    ctx.fillStyle = colors.player;
     ctx.fill();
   }
 

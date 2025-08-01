@@ -12,12 +12,32 @@ export const gameConfig = {
   transitions: {
     speed: 1500, // Pixels per second
   },
+  theme: {
+    defaultTheme: "dark",
+    light: {
+      background: "#FFFFFF",
+      player: "#1A1A1A",
+      wall: "#333333",
+      goal: "#1A1A1A",
+      primary: "#1A1A1A",
+      menu: "#E0E0E0",
+      pause: "rgba(255, 255, 255, 0.8)",
+    },
+    dark: {
+      background: "#0c0c0cff",
+      player: "#FFFFFF",
+      wall: "#CCCCCC",
+      goal: "#FFFFFF",
+      primary: "#DEDEDE",
+      menu: "#333333",
+      pause: "rgba(0, 0, 0, 0.5)",
+    },
+  },
   ui: {
     startMessage: "Click the white circle or press space bar to start the game",
     startFont: "26px Arial",
     gameOverFont: "100px 'Times New Roman'",
     restartFont: "24px 'Times New Roman'",
-    primaryColor: "#DEDEDE",
     timerFont:
       "64px Consolas, Monaco, 'Lucida Console', 'Courier New', monospace",
     finalScoreWinFont: "72px Arial",
@@ -26,5 +46,6 @@ export const gameConfig = {
       "32px Consolas, Monaco, 'Lucida Console', 'Courier New', monospace",
     finalScoreOverlayColor: "rgba(0, 0, 0, 0.7)",
     soundIcon: { x: 20, y: 30, width: 40, height: 30 },
+    themeIcon: { x: 80, y: 30, width: 40, height: 30 },
   },
 };
