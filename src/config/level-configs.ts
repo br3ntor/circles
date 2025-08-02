@@ -1,7 +1,7 @@
 import { CollisionBehaviorMode } from "../particle-behaviors/CollisionBehavior";
 import { LightingBehaviorMode } from "../particle-behaviors/LightingBehavior";
 import { WallBehaviorMode } from "../particle-behaviors/WallBehavior";
-import { randInt, Range } from "../lib/utils";
+import { Range } from "../lib/utils";
 import { ColorSchemeName, getRandomColorFromScheme } from "./color-schemes";
 
 export type Pattern =
@@ -40,7 +40,7 @@ export type OrbitBehaviorConfig = {
 };
 export type SpiralBehaviorConfig = {
   type: "spiral";
-  initialRadius: number;
+  // initialRadius: number;
   growthRate: number;
   rotationSpeed: number;
 };
@@ -143,46 +143,71 @@ export interface LevelConfig {
 export const levels: LevelConfig[] = [
   {
     music: "level1",
-    colorScheme: "gemstone",
+    colorScheme: "obsidian",
     patterns: [
       {
-        pattern: "random",
+        pattern: "spiral",
         patternConfig: {
-          density: 0.5,
+          spiralDensity: 5,
+          angleStep: 0.2,
         },
         behaviors: [
-          { type: "collision", mode: "resolve" },
-          { type: "lighting", mode: "lightUp" },
-          { type: "wall", mode: "collide" },
-        ],
-        radius: { min: 10, max: 60 },
-        vx: () => (Math.random() - 0.5) * 100,
-        vy: () => (Math.random() - 0.5) * 100,
-        color: () => getRandomColorFromScheme("gemstone"),
-      },
-    ],
-  },
-  {
-    music: "level2",
-    colorScheme: "celestial",
-    patterns: [
-      {
-        pattern: "random",
-        patternConfig: {
-          density: 0.2,
-        },
-        behaviors: [
-          { type: "collision", mode: "resolve" },
-          { type: "lighting", mode: "lightUp" },
+          {
+            type: "spiral",
+            growthRate: 15,
+            rotationSpeed: 0.5,
+          },
           { type: "wall", mode: "teleport" },
         ],
-        radius: { min: 10, max: 30 },
-        vx: () => -randInt(60, 70),
-        vy: () => (Math.random() - 0.5) * 50,
-        color: () => getRandomColorFromScheme("celestial"),
+        radius: 10,
+        // vx: () => (Math.random() - 0.5) * 100,
+        // vy: () => (Math.random() - 0.5) * 100,
+        color: () => getRandomColorFromScheme("obsidian"),
       },
     ],
   },
+  // {
+  //   music: "level1",
+  //   colorScheme: "gemstone",
+  //   patterns: [
+  //     {
+  //       pattern: "random",
+  //       patternConfig: {
+  //         density: 0.5,
+  //       },
+  //       behaviors: [
+  //         { type: "collision", mode: "resolve" },
+  //         { type: "lighting", mode: "lightUp" },
+  //         { type: "wall", mode: "collide" },
+  //       ],
+  //       radius: { min: 10, max: 60 },
+  //       vx: () => (Math.random() - 0.5) * 100,
+  //       vy: () => (Math.random() - 0.5) * 100,
+  //       color: () => getRandomColorFromScheme("gemstone"),
+  //     },
+  //   ],
+  // },
+  // {
+  //   music: "level2",
+  //   colorScheme: "celestial",
+  //   patterns: [
+  //     {
+  //       pattern: "random",
+  //       patternConfig: {
+  //         density: 0.2,
+  //       },
+  //       behaviors: [
+  //         { type: "collision", mode: "resolve" },
+  //         { type: "lighting", mode: "lightUp" },
+  //         { type: "wall", mode: "teleport" },
+  //       ],
+  //       radius: { min: 10, max: 30 },
+  //       vx: () => -randInt(60, 70),
+  //       vy: () => (Math.random() - 0.5) * 50,
+  //       color: () => getRandomColorFromScheme("celestial"),
+  //     },
+  //   ],
+  // },
   // {
   //   music: "level1",
   //   patterns: [

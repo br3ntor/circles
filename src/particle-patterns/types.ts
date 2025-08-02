@@ -12,6 +12,8 @@ export interface PatternCreatorInput {
   options: ConfigurableParticleOptions;
   canvas: HTMLCanvasElement;
   goal: Goal;
+  x?: number;
+  y?: number;
 }
 
 export interface IPattern {

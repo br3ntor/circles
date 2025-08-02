@@ -35,7 +35,7 @@ This document outlines the future plans and desired features for the game.
 
 ## Game Modes
 
-- [ ] **Survival Mode**: A time-based mode where the player must dodge an ever-increasing number of particles for as long as possible.
+- [ ] **Survival Mode**: A time-based mode where the player must dodge an ever-increasing number of particles for as long as possible. I was thinking more about this, could add zones for extra points, stay in the center most zone for points, concentric circles for point ranges. Oh another idea, points for dodgeing the particles, or bonus points if u dodge them and they are really close. Oh Slow motion, and zoom in when the partcile is going to pass by really close.
 - [ ] **Acceleration Mode**: A variation of the standard level-based game where the speed of all game elements (player, particles, etc.) increases with each completed level.
 
 ## Features

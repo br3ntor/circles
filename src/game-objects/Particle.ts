@@ -29,9 +29,8 @@ export class Particle implements IGameObject {
     this.color = options.color ?? "white";
     this.behaviorManager = new BehaviorManager();
     options.behaviors?.forEach((b) => this.behaviorManager.addBehavior(b));
-    this.angle = options.angle ?? Math.random() * 2 * Math.PI;
+    this.angle = Math.random() * 2 * Math.PI;
     this.centerPoint = options.centerPoint;
-    this.distance = options.distance;
     this.mass = options.mass ?? 1;
     this.opacity = options.opacity ?? 1;
     this.shouldRemove = false;

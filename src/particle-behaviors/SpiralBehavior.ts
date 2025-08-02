@@ -2,45 +2,42 @@ import { Particle, ParticleBehavior, Vector2 } from "../game-objects";
 
 export class SpiralBehavior implements ParticleBehavior {
   centerPoint: Vector2;
-  initialRadius: number;
   growthRate: number;
   rotationSpeed: number;
 
   constructor(
     centerPoint: Vector2,
-    initialRadius: number = 50,
     growthRate: number = 10,
     rotationSpeed: number = 2
   ) {
     this.centerPoint = centerPoint;
-    this.initialRadius = initialRadius;
     this.growthRate = growthRate;
     this.rotationSpeed = rotationSpeed;
   }
 
   update(particle: Particle, deltaTime: number): void {
-    // Initialize properties on the first run
-    if (particle.distance === undefined) {
-      particle.distance = this.initialRadius;
-    }
-    if (particle.angle === undefined) {
-      const dx = particle.position.x - this.centerPoint.x;
-      const dy = particle.position.y - this.centerPoint.y;
-      particle.angle = Math.atan2(dy, dx);
-    }
+    const dx = particle.position.x - this.centerPoint.x;
+    const dy = particle.position.y - this.centerPoint.y;
 
-    // Calculate current spiral properties
-    const r = particle.distance + particle.age * this.growthRate;
-    const theta = particle.angle + particle.age * this.rotationSpeed;
+    const currentRadius = Math.sqrt(dx * dx + dy * dy);
+    const currentAngle = Math.atan2(dy, dx);
 
-    // Calculate radial and tangential velocities
-    const vr = this.growthRate; // Velocity of radius growth
-    const vt = r * this.rotationSpeed; // Tangential velocity
+    // Calculate the new radius and angle for the next frame
+    const nextRadius = currentRadius + this.growthRate * deltaTime;
+    const nextAngle = currentAngle + this.rotationSpeed * deltaTime;
 
-    // Convert polar velocity to Cartesian velocity
-    const vx = vr * Math.cos(theta) - vt * Math.sin(theta);
-    const vy = vr * Math.sin(theta) + vt * Math.cos(theta);
+    // Calculate the particle's target position in the next frame
+    const nextPosition = new Vector2(
+      this.centerPoint.x + Math.cos(nextAngle) * nextRadius,
+      this.centerPoint.y + Math.sin(nextAngle) * nextRadius
+    );
 
-    particle.velocity = new Vector2(vx, vy);
+    // Calculate the required velocity to move from the current to the next position
+    const velocity = new Vector2(
+      (nextPosition.x - particle.position.x) / deltaTime,
+      (nextPosition.y - particle.position.y) / deltaTime
+    );
+
+    particle.velocity = velocity;
   }
 }

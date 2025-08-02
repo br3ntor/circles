@@ -155,7 +155,6 @@ export class ParticleManager {
         case "spiral":
           return new SpiralBehavior(
             center,
-            config.initialRadius,
             config.growthRate,
             config.rotationSpeed
           );

@@ -32,9 +32,7 @@ export interface ConfigurableParticleOptions {
   radius?: number | (() => number) | Range;
   color?: string | (() => string);
   behaviors?: ParticleBehavior[];
-  angle?: number;
   centerPoint?: Vector2;
-  distance?: number;
   mass?: number;
   opacity?: number;
 }
@@ -45,9 +43,7 @@ export interface ParticleOptions {
   radius?: number;
   color?: string;
   behaviors?: ParticleBehavior[];
-  angle?: number;
   centerPoint?: Vector2;
-  distance?: number;
   mass?: number;
   opacity?: number;
 }

@@ -29,9 +29,7 @@ export class WavePattern implements IPattern {
           return r;
         })(),
         behaviors,
-        angle: resolve(options.angle),
         centerPoint: resolve(options.centerPoint),
-        distance: resolve(options.distance),
         mass: resolve(options.mass),
         opacity: resolve(options.opacity),
       };
