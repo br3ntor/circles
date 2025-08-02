@@ -157,7 +157,7 @@ export const levels: LevelConfig[] = [
             growthRate: 15,
             rotationSpeed: 0.5,
           },
-          { type: "wall", mode: "teleport" },
+          // { type: "wall", mode: "teleport" },
         ],
         radius: 10,
         // vx: () => (Math.random() - 0.5) * 100,

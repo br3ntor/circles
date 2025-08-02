@@ -6,11 +6,11 @@ import { Vector2 } from "../game-objects/Vector2";
 import { getHSL } from "../lib/utils";
 
 export class GuardianOrbitBehavior implements IBehavior {
-  constructor(private goal: Goal) {}
+  constructor() {}
 
   update(gameObject: IGameObject, deltaTime: number, time: number): void {
     const guardian = gameObject as Guardian;
-    if (guardian.state === "returned") {
+    if (guardian.state === "returned" || !guardian.centerPoint) {
       return;
     }
     const lastPosition = new Vector2(guardian.position.x, guardian.position.y);
@@ -20,9 +20,11 @@ export class GuardianOrbitBehavior implements IBehavior {
 
     // Update position based on current distanceFromCenter and initial radians
     guardian.position.x =
-      this.goal.x + Math.cos(guardian.radians) * guardian.distanceFromCenter;
+      guardian.centerPoint.x +
+      Math.cos(guardian.radians) * guardian.distanceFromCenter;
     guardian.position.y =
-      this.goal.y + Math.sin(guardian.radians) * guardian.distanceFromCenter;
+      guardian.centerPoint.y +
+      Math.sin(guardian.radians) * guardian.distanceFromCenter;
 
     if (guardian.state === "returning") {
       // Inverse circular motion: return to startPosition

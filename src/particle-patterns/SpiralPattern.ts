@@ -5,17 +5,13 @@ import { IPattern, PatternCreatorInput } from "./types.js";
 
 export class SpiralPattern implements IPattern {
   create(
-    {
-      particleCount,
-      behaviors,
-      options,
-      x: centerX = window.innerWidth / 2,
-      y: centerY = window.innerHeight / 2,
-    }: PatternCreatorInput,
+    { particleCount, behaviors, options, canvas }: PatternCreatorInput,
     config: SpiralPatternConfig
   ): Particle[] {
     const particles: Particle[] = [];
     const { spiralDensity = 4, angleStep = (Math.PI * 2) / 50 } = config;
+    const centerX = options.centerPoint?.x ?? canvas.width / 2;
+    const centerY = options.centerPoint?.y ?? canvas.height / 2;
 
     for (let i = 0; i < particleCount; i++) {
       const angle = i * angleStep;

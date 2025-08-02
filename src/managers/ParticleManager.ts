@@ -127,11 +127,15 @@ export class ParticleManager {
           particleCount,
           ...options
         } = patternConfig;
+        const center = new Vector2(
+          this.canvas.width / 2,
+          this.canvas.height / 2
+        );
         const particles = patternCreator.create(
           {
             behaviors: allBehaviors,
             particleCount: patternConfig.particleCount ?? 100,
-            options,
+            options: { ...options, centerPoint: center },
             canvas: this.canvas,
             goal: this.goal,
           },
@@ -143,7 +147,6 @@ export class ParticleManager {
   }
 
   _createBehaviorsFromConfig(configs: BehaviorConfig[]): ParticleBehavior[] {
-    const center = new Vector2(this.canvas.width / 2, this.canvas.height / 2);
     return configs.map((config) => {
       switch (config.type) {
         case "wall":
@@ -151,13 +154,9 @@ export class ParticleManager {
         case "collision":
           return new CollisionBehavior(config.mode);
         case "orbit":
-          return new OrbitBehavior(center, config.radius, config.speed);
+          return new OrbitBehavior(config.radius, config.speed);
         case "spiral":
-          return new SpiralBehavior(
-            center,
-            config.growthRate,
-            config.rotationSpeed
-          );
+          return new SpiralBehavior(config.growthRate, config.rotationSpeed);
         case "wave":
           return new WaveBehavior(
             this.canvas,
