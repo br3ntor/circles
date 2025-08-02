@@ -270,6 +270,7 @@ export class UIManager {
       );
     });
   }
+
   public drawPauseMenu(
     ctx: CanvasRenderingContext2D,
     options: string[],

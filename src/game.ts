@@ -57,15 +57,16 @@ export class Game {
     this.guardians = [];
     this.stateMachine = new StateMachine();
     this.levelManager = new LevelManager(this);
+    this.timer = new Timer();
+    this.scoreManager = ScoreManager.getInstance();
+    this.uiManager = UIManager.getInstance();
+    this.uiManager.setTimer(this.timer);
     this.renderer = new Renderer(this);
     this.collisionManager = new CollisionManager(this.canvas);
     this.frameRequest = 0;
     this.time = 0;
     this.lastTime = performance.now();
-    this.timer = new Timer();
-    this.scoreManager = ScoreManager.getInstance();
-    this.uiManager = UIManager.getInstance();
-    this.uiManager.setTimer(this.timer);
+
     this.soundManager = SoundManager.getInstance();
     this.animatedMainMenuManager = new AnimatedMainMenuManager(this);
     this.isFrozen = false;

@@ -1,6 +1,7 @@
 import { gameConfig } from "../config/game-config";
 import { Game } from "../game";
 import { Vector2 } from "../game-objects";
+import ThemeManager from "./ThemeManager";
 
 export default class TransitionManager {
   private game: Game;
@@ -63,8 +64,9 @@ export default class TransitionManager {
     center: Vector2
   ) {
     // This creates a "mask" that covers everything *except* a circle
+    const colors = ThemeManager.getThemeColors();
     ctx.save();
-    ctx.fillStyle = "#DEDEDE"; // Use the canvas background color
+    ctx.fillStyle = colors.primary; // Use the canvas background color
 
     // 1. Draw a rectangle covering the whole screen
     ctx.beginPath();
