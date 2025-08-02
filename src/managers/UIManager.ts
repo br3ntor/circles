@@ -249,6 +249,16 @@ export class UIManager {
     animatedGradient?: CanvasGradient
   ): void {
     const colors = ThemeManager.getThemeColors();
+    const currentTheme = ThemeManager.getCurrentTheme();
+    ctx.save();
+    ctx.shadowColor =
+      currentTheme === "dark"
+        ? "rgba(255, 255, 255, 0.5)"
+        : "rgba(0, 0, 0, 0.5)";
+    // ctx.shadowBlur = 8;
+    ctx.shadowBlur = 6;
+    // ctx.shadowOffsetX = 2;
+    // ctx.shadowOffsetY = 2;
     this.drawText(
       ctx,
       "Circles",
@@ -257,6 +267,7 @@ export class UIManager {
       "100px Arial",
       animatedGradient || colors.primary
     );
+    ctx.restore();
 
     options.forEach((option, index) => {
       const color = index === selectedOption ? colors.primary : colors.muted;

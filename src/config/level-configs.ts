@@ -169,7 +169,7 @@ export const levels: LevelConfig[] = [
       {
         pattern: "random",
         patternConfig: {
-          density: 0.1,
+          density: 0.2,
         },
         behaviors: [
           { type: "collision", mode: "resolve" },
@@ -177,7 +177,8 @@ export const levels: LevelConfig[] = [
           { type: "wall", mode: "teleport" },
         ],
         radius: { min: 10, max: 30 },
-        vx: () => -randInt(80, 90),
+        vx: () => -randInt(60, 70),
+        vy: () => (Math.random() - 0.5) * 50,
         color: () => getRandomColorFromScheme("celestial"),
       },
     ],
