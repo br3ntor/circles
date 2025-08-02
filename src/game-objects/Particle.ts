@@ -35,7 +35,8 @@ export class Particle implements IGameObject {
     this.mass = options.mass ?? 1;
     this.opacity = options.opacity ?? 1;
     this.shouldRemove = false;
-    this.fillOpacity = 0.02;
+    // this.fillOpacity = 0.02;
+    this.fillOpacity = 0.3;
   }
 
   get x() {
@@ -50,8 +51,8 @@ export class Particle implements IGameObject {
     this.age += deltaTime;
 
     // Fade out the fill opacity
-    if (this.fillOpacity > 0.02) {
-      this.fillOpacity = Math.max(0.02, this.fillOpacity - 1 * deltaTime);
+    if (this.fillOpacity > 0.3) {
+      this.fillOpacity = Math.max(0.3, this.fillOpacity - 1 * deltaTime);
     }
 
     // Apply acceleration before behaviors

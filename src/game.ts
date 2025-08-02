@@ -156,7 +156,7 @@ export class Game {
       this.stateMachine.transitionTo(
         new PausedState(this, this.stateMachine.currentState!)
       );
-      this.soundManager.pauseAllSounds();
+      this.soundManager.pauseMusic();
       this.timer.pause();
     }
   }
@@ -164,7 +164,7 @@ export class Game {
   resume() {
     const currentState = this.stateMachine.currentState;
     if (currentState instanceof PausedState) {
-      this.soundManager.resumeAllSounds();
+      this.soundManager.resumeMusic();
       this.timer.resume();
       this.lastTime = performance.now();
 
@@ -178,13 +178,13 @@ export class Game {
 
   freeze() {
     this.isFrozen = true;
-    this.soundManager.pauseAllSounds();
+    this.soundManager.pauseMusic();
   }
 
   unfreeze() {
     this.isFrozen = false;
     if (!(this.stateMachine.currentState instanceof PausedState)) {
-      this.soundManager.resumeAllSounds();
+      this.soundManager.resumeMusic();
     }
     this.lastTime = performance.now();
   }

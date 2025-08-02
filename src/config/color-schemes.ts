@@ -75,6 +75,13 @@ export const colorSchemes = {
     "hsl(100, 70%, 60%)", // Peridot
     "hsl(350, 80%, 70%)", // Ruby
   ],
+  // TODO: Think about alternative colors for light theme
+  gemstoneLight: [
+    "hsl(190, 85%, 45%)", // Sapphire (darker for light bg)
+    "hsl(290, 75%, 50%)", // Amethyst (darker for light bg)
+    "hsl(100, 60%, 40%)", // Peridot (darker for light bg)
+    "hsl(350, 70%, 50%)", // Ruby (darker for light bg)
+  ],
 };
 
 export type ColorSchemeName = keyof typeof colorSchemes;

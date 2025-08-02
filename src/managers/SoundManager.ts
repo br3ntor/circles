@@ -7,6 +7,7 @@ export class SoundManager {
   private isMuted = true; // Start muted by default
   private isStarted = false;
   private currentMusic: string | null = null;
+  private pausedMusic: string | null = null;
 
   private constructor() {
     this.audioContext = new (window.AudioContext ||
@@ -109,6 +110,20 @@ export class SoundManager {
     if (this.currentMusic) {
       this.stopSound(this.currentMusic);
       this.currentMusic = null;
+    }
+  }
+
+  public pauseMusic(): void {
+    if (this.currentMusic) {
+      this.pausedMusic = this.currentMusic;
+      this.stopMusic();
+    }
+  }
+
+  public resumeMusic(): void {
+    if (this.pausedMusic) {
+      this.playMusic(this.pausedMusic);
+      this.pausedMusic = null;
     }
   }
 

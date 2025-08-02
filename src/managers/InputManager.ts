@@ -85,10 +85,9 @@ export function setupEventListeners(game: Game) {
 
     if (event.key === "Escape") {
       if (currentState instanceof PausedState) {
-        game.resume();
-        return;
-      }
-      if (currentState instanceof PlayingState) {
+        // Let the PausedState handle the escape key
+      } else if (currentState instanceof PlayingState) {
+        game.soundManager.playSound("menu-select");
         game.pause();
         return;
       }

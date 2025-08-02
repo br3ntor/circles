@@ -7,10 +7,20 @@ import { ReadyToStartState } from "./ReadyToStartState";
 
 export class MainMenuState extends LevelState {
   private options = ["Start Game", "Leaderboards"];
-  private selectedOption = 0;
+  private _selectedOption = 0;
 
   constructor(game: Game) {
     super(game);
+  }
+
+  private get selectedOption(): number {
+    return this._selectedOption;
+  }
+
+  private set selectedOption(value: number) {
+    if (this._selectedOption === value) return;
+    this._selectedOption = value;
+    this.game.soundManager.playSound("menu-select");
   }
 
   enter(): void {
@@ -57,6 +67,7 @@ export class MainMenuState extends LevelState {
       } else if (event.key === "ArrowDown") {
         this.selectedOption = (this.selectedOption + 1) % this.options.length;
       } else if (event.key === "Enter" || event.key === " ") {
+        this.game.soundManager.playSound("menu-select");
         this.selectOption();
       }
     }

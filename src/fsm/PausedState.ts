@@ -4,7 +4,7 @@ import { State } from "./State";
 
 export class PausedState extends State {
   private options = ["Resume", "Quit"];
-  private selectedOption = 0;
+  private _selectedOption = 0;
   public previousState: State | null = null;
 
   constructor(game: Game, previousState: State) {
@@ -12,8 +12,18 @@ export class PausedState extends State {
     this.previousState = previousState;
   }
 
+  private get selectedOption(): number {
+    return this._selectedOption;
+  }
+
+  private set selectedOption(value: number) {
+    if (this._selectedOption === value) return;
+    this._selectedOption = value;
+    this.game.soundManager.playSound("menu-select");
+  }
+
   enter(): void {
-    //
+    this.game.soundManager.playSound("menu-select");
   }
 
   draw(ctx: CanvasRenderingContext2D): void {
@@ -40,7 +50,11 @@ export class PausedState extends State {
       } else if (event.key === "ArrowDown") {
         this.selectedOption = (this.selectedOption + 1) % this.options.length;
       } else if (event.key === "Enter" || event.key === " ") {
+        this.game.soundManager.playSound("menu-select");
         this.selectOption();
+      } else if (event.key === "Escape") {
+        this.game.soundManager.playSound("menu-select");
+        this.game.resume();
       }
     }
   }
@@ -50,6 +64,7 @@ export class PausedState extends State {
     if (option === "Resume") {
       this.game.resume();
     } else if (option === "Quit") {
+      this.game.soundManager.playSound("menu-select");
       this.game.stateMachine.transitionTo(new MainMenuState(this.game));
     }
   }

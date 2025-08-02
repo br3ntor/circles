@@ -34,6 +34,7 @@ export class LeaderboardState extends LevelState {
       event instanceof KeyboardEvent &&
       (event.key === "Escape" || event.key === "Enter" || event.key === " ")
     ) {
+      this.game.soundManager.playSound("menu-select");
       this.game.stateMachine.transitionTo(new MainMenuState(this.game));
     }
   }
