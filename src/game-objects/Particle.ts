@@ -19,6 +19,7 @@ export class Particle implements IGameObject {
   age: number;
   shouldRemove: boolean;
   fillOpacity: number;
+  lifetime?: number;
   constructor(x: number, y: number, options: ParticleOptions = {}) {
     this.id = `particle-${Particle.nextId++}`;
     this.age = 0;
@@ -34,6 +35,7 @@ export class Particle implements IGameObject {
     this.mass = options.mass ?? 1;
     this.opacity = options.opacity ?? 1;
     this.shouldRemove = false;
+    this.lifetime = options.lifetime;
     // this.fillOpacity = 0.02;
     this.fillOpacity = 0.3;
   }

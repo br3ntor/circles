@@ -35,6 +35,7 @@ export interface ConfigurableParticleOptions {
   centerPoint?: Vector2;
   mass?: number;
   opacity?: number;
+  lifetime?: number;
 }
 
 export interface ParticleOptions {
@@ -46,4 +47,5 @@ export interface ParticleOptions {
   centerPoint?: Vector2;
   mass?: number;
   opacity?: number;
+  lifetime?: number;
 }

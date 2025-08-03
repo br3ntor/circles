@@ -109,14 +109,14 @@ export class ParticleManager {
 
   createPattern(config: LevelConfig): void {
     this.clearParticles();
-    const globalBehaviors = this._createBehaviorsFromConfig(
+    const globalBehaviors = this.createBehaviorsFromConfig(
       config.globalBehaviors ?? []
     );
 
     for (const patternConfig of config.patterns) {
       const patternCreator = this.patterns[patternConfig.pattern];
       if (patternCreator) {
-        const instanceBehaviors = this._createBehaviorsFromConfig(
+        const instanceBehaviors = this.createBehaviorsFromConfig(
           patternConfig.behaviors
         );
         const allBehaviors = [...globalBehaviors, ...instanceBehaviors];
@@ -146,7 +146,7 @@ export class ParticleManager {
     }
   }
 
-  _createBehaviorsFromConfig(configs: BehaviorConfig[]): ParticleBehavior[] {
+  createBehaviorsFromConfig(configs: BehaviorConfig[]): ParticleBehavior[] {
     return configs.map((config) => {
       switch (config.type) {
         case "wall":
@@ -170,7 +170,7 @@ export class ParticleManager {
         case "experimental":
           return new ExperimentalBehavior(config.turnSpeed);
         case "fadeOut":
-          return new FadeOutBehavior(config.lifespan);
+          return new FadeOutBehavior();
         case "lighting":
           return new LightingBehavior(config.mode);
         case "sinusoidal":

@@ -1,6 +1,8 @@
 import { Game } from "../game";
-import { Guardian, Player } from "../game-objects";
+import { Guardian, Player, Vector2 } from "../game-objects";
 import { levels } from "../config/level-configs";
+import { ContinuousSpiralEmitter } from "../particle-emitters/ContinuousSpiralEmitter";
+import { GunEmitter } from "../particle-emitters/GunEmitter";
 
 export class LevelManager {
   game: Game;
@@ -23,6 +25,7 @@ export class LevelManager {
     this.game.goal.fill = false;
 
     this.game.particleManager.createPattern(levelConfig);
+    this.createEmitters(levelConfig);
     this.createGuardians();
 
     if (levelConfig.colorScheme) {
@@ -44,6 +47,37 @@ export class LevelManager {
       const newGuardian = new Guardian(x, y, radius, this.game.goal, radians);
       this.game.guardians.push(newGuardian);
       angle += spaceBetween;
+    }
+  }
+
+  createEmitters(levelConfig: (typeof levels)[0]) {
+    if (!levelConfig.emitters) {
+      return;
+    }
+
+    for (const emitterConfig of levelConfig.emitters) {
+      let emitter;
+      switch (emitterConfig.type) {
+        case "ContinuousSpiral":
+          emitter = new ContinuousSpiralEmitter(
+            this.game.particleManager,
+            emitterConfig
+          );
+          break;
+        case "Gun":
+          // Default direction for now, can be configured later
+          const direction = new Vector2(1, 0);
+          emitter = new GunEmitter(
+            this.game.particleManager,
+            emitterConfig,
+            direction
+          );
+          break;
+        default:
+          console.error(`Unknown emitter type: ${(emitterConfig as any).type}`);
+          continue;
+      }
+      this.game.emitterManager.addEmitter(emitter);
     }
   }
 

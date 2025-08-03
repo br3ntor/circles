@@ -14,6 +14,7 @@ import { UIManager } from "./managers/UIManager";
 import { CollisionManager } from "./managers/CollisionManager";
 import { SoundManager } from "./managers/SoundManager";
 import { AnimatedMainMenuManager } from "./managers/AnimatedMainMenuManager";
+import { EmitterManager } from "./managers/EmitterManager";
 const isDev = import.meta.env.DEV;
 const baseAssetsPath = isDev
   ? "/circles/sounds"
@@ -40,6 +41,7 @@ export class Game {
   soundManager: SoundManager;
   animatedMainMenuManager: AnimatedMainMenuManager;
   isFrozen: boolean;
+  emitterManager: EmitterManager;
 
   constructor() {
     this.canvas = document.getElementById("canvas") as HTMLCanvasElement;
@@ -70,6 +72,7 @@ export class Game {
     this.soundManager = SoundManager.getInstance();
     this.animatedMainMenuManager = new AnimatedMainMenuManager(this);
     this.isFrozen = false;
+    this.emitterManager = new EmitterManager();
   }
 
   public async init() {
@@ -127,6 +130,7 @@ export class Game {
     );
 
     this.levelManager.reset();
+    this.emitterManager.clear();
     this.scoreManager.reset();
     this.timer.reset();
     this.stateMachine.transitionTo(new ReadyToStartState(this));

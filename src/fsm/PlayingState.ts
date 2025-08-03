@@ -79,6 +79,7 @@ export class PlayingState extends LevelState {
 
   public update(deltaTime: number, time: number): void {
     super.update(deltaTime, time);
+    this.game.emitterManager.update(deltaTime);
     const collidables = [
       this.game.player,
       ...this.game.particleManager.getParticles(),

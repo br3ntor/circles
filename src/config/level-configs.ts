@@ -2,6 +2,7 @@ import { CollisionBehaviorMode } from "../particle-behaviors/CollisionBehavior";
 import { LightingBehaviorMode } from "../particle-behaviors/LightingBehavior";
 import { WallBehaviorMode } from "../particle-behaviors/WallBehavior";
 import { Range } from "../lib/utils";
+import { EmitterConfig } from "../particle-emitters/types";
 import { ColorSchemeName, getRandomColorFromScheme } from "./color-schemes";
 
 export type Pattern =
@@ -136,6 +137,7 @@ export interface PatternInstanceConfig<P extends Pattern = Pattern> {
 export interface LevelConfig {
   globalBehaviors?: BehaviorConfig[];
   patterns: PatternInstanceConfig[];
+  emitters?: EmitterConfig[];
   music?: string;
   colorScheme: ColorSchemeName;
 }
@@ -144,23 +146,34 @@ export const levels: LevelConfig[] = [
   {
     music: "level1",
     colorScheme: "obsidian",
-    patterns: [
+    patterns: [],
+    emitters: [
       {
-        pattern: "spiral",
-        patternConfig: {
-          spiralDensity: 5,
-          angleStep: 0.2,
+        type: "ContinuousSpiral",
+        position: { x: window.innerWidth / 2, y: window.innerHeight / 2 },
+        rate: 20, // particles per second
+        particleOptions: {
+          behaviors: [
+            // { type: "spiral", growthRate: 10, rotationSpeed: 1 },
+            // { type: "wall", mode: "teleport" },
+          ],
+          size: 8,
+          color: () => getRandomColorFromScheme("obsidian"),
         },
-        behaviors: [
-          {
-            type: "spiral",
-            growthRate: 15,
-            rotationSpeed: 0.5,
-          },
-          { type: "wall", mode: "teleport" },
-        ],
-        radius: 10,
-        color: () => getRandomColorFromScheme("obsidian"),
+      },
+      {
+        type: "Gun",
+        position: { x: 50, y: window.innerHeight / 2 - 100 },
+        rate: 5, // particles per second
+        particleOptions: {
+          behaviors: [
+            // { type: "fadeOut", lifespan: 999 }, // Lifespan is required by config but unused by new behavior
+            // { type: "wall", mode: "collide" },
+          ],
+          size: 5,
+          color: "white",
+          lifetime: 3, // 3 seconds
+        },
       },
     ],
   },
