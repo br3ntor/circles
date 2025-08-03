@@ -135,7 +135,7 @@ export interface PatternInstanceConfig<P extends Pattern = Pattern> {
 }
 
 export interface LevelConfig {
-  globalBehaviors?: BehaviorConfig[];
+  globalPatternBehaviors?: BehaviorConfig[];
   patterns: PatternInstanceConfig[];
   emitters?: EmitterConfig[];
   music?: string;
@@ -164,7 +164,9 @@ export const levels: LevelConfig[] = [
       },
       {
         type: "Gun",
-        position: { x: 50, y: window.innerHeight / 2 - 100 },
+        position: { x: window.innerWidth - 50, y: window.innerHeight / 2 },
+        direction: { x: -1, y: 0 },
+        spread: 45, // 45 degrees
         rate: 5, // particles per second
         particleOptions: {
           behaviors: [

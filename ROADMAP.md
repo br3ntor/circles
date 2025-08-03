@@ -51,6 +51,7 @@ This document outlines the future plans and desired features for the game.
 
 - [x] **Split `game-objects.ts`**: Refactor the monolithic `src/game-objects.ts` file into smaller, more focused modules (e.g., `player.ts`, `particle.ts`, `guardian.ts`, etc.) to improve code navigation and maintainability.
 - [x] **Review Collision Detection**: Investigate collision detection functions to ensure they follow a consistent and efficient pattern.
+- [ ] **Make `globalPatternBehaviors` truly global**: The `globalPatternBehaviors` property in `LevelConfig` currently only applies to particles created by the older pattern system. This should be refactored to apply to all particles, including those created by emitters, to create a more consistent and predictable system.
 
 ## Architectural & Systems Improvements (Future Considerations)
 

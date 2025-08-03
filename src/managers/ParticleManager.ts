@@ -110,7 +110,7 @@ export class ParticleManager {
   createPattern(config: LevelConfig): void {
     this.clearParticles();
     const globalBehaviors = this.createBehaviorsFromConfig(
-      config.globalBehaviors ?? []
+      config.globalPatternBehaviors ?? []
     );
 
     for (const patternConfig of config.patterns) {

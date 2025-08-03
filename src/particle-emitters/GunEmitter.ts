@@ -11,6 +11,7 @@ export class GunEmitter implements Emitter {
   private particleManager: ParticleManager;
   private config: EmitterConfig;
   private direction: Vector2;
+  private spread: number; // in radians
 
   private emissionTimer: number = 0;
   private aliveTimer: number = 0;
@@ -19,13 +20,15 @@ export class GunEmitter implements Emitter {
   constructor(
     particleManager: ParticleManager,
     config: EmitterConfig,
-    direction: Vector2
+    direction: Vector2,
+    spread: number = 0 // angle in degrees
   ) {
     this.particleManager = particleManager;
     this.config = config;
     this.position = new Vector2(config.position.x, config.position.y);
     this.rate = config.rate;
     this.direction = direction.normalize();
+    this.spread = spread * (Math.PI / 180); // convert to radians
   }
 
   update(deltaTime: number): void {
@@ -63,7 +66,9 @@ export class GunEmitter implements Emitter {
     }
 
     const finalColor = typeof color === "function" ? color() : color;
-    const initialVelocity = this.direction.multiply(200); // Bullet speed
+    const randomAngle = (Math.random() - 0.5) * this.spread;
+    const finalDirection = this.direction.clone().rotate(randomAngle);
+    const initialVelocity = finalDirection.multiply(200); // Bullet speed
 
     const particle = new Particle(this.position.x, this.position.y, {
       ...restOptions,

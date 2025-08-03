@@ -65,12 +65,15 @@ export class LevelManager {
           );
           break;
         case "Gun":
-          // Default direction for now, can be configured later
-          const direction = new Vector2(1, 0);
+          const direction = new Vector2(
+            emitterConfig.direction.x,
+            emitterConfig.direction.y
+          );
           emitter = new GunEmitter(
             this.game.particleManager,
             emitterConfig,
-            direction
+            direction,
+            emitterConfig.spread
           );
           break;
         default:
