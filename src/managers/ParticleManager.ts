@@ -170,7 +170,7 @@ export class ParticleManager {
         case "experimental":
           return new ExperimentalBehavior(config.turnSpeed);
         case "fadeOut":
-          return new FadeOutBehavior();
+          return new FadeOutBehavior(config.fadeDuration);
         case "lighting":
           return new LightingBehavior(config.mode);
         case "sinusoidal":

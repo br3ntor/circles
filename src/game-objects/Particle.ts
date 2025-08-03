@@ -51,9 +51,13 @@ export class Particle implements IGameObject {
   update(deltaTime: number, time: number): void {
     this.age += deltaTime;
 
-    // Fade out the fill opacity
-    if (this.fillOpacity > 0.3) {
-      this.fillOpacity = Math.max(0.3, this.fillOpacity - 1 * deltaTime);
+    // Handle lifetime
+    if (typeof this.lifetime === "number") {
+      this.lifetime -= deltaTime;
+      if (this.lifetime <= 0) {
+        this.shouldRemove = true;
+        return; // No further updates if the particle is to be removed
+      }
     }
 
     // Apply acceleration before behaviors

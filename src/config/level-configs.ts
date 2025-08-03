@@ -59,7 +59,7 @@ export type RandomMovementBehaviorConfig = {
 };
 export type FadeOutBehaviorConfig = {
   type: "fadeOut";
-  lifespan: number;
+  fadeDuration?: number;
 };
 
 export type LightingBehaviorConfig = {
@@ -143,6 +143,36 @@ export interface LevelConfig {
 }
 
 export const levels: LevelConfig[] = [
+  // Level 1
+  // Two big bouncy balls and many small balls
+  // {
+  //   colorScheme: "aurora",
+  //   globalPatternBehaviors: [
+  //     { type: "collision", mode: "resolve" },
+  //     { type: "lighting", mode: "lightUp" },
+  //   ],
+  //   patterns: [
+  //     {
+  //       pattern: "random",
+  //       behaviors: [{ type: "wall", mode: "collide" }],
+  //       particleCount: 2,
+  //       radius: 100,
+  //       color: () => getRandomColorFromScheme("aurora"),
+  //       vx: () => (Math.random() < 0.5 ? 50 : 250),
+  //       vy: () => (Math.random() < 0.5 ? 250 : 50),
+  //     },
+  //     {
+  //       pattern: "random",
+  //       behaviors: [{ type: "wall", mode: "teleport" }],
+  //       particleCount: 20,
+  //       radius: 20,
+  //       color: () => getRandomColorFromScheme("aurora"),
+  //       vx: () => (Math.random() - 0.5) * 100,
+  //       vy: () => (Math.random() - 0.5) * 250,
+  //     },
+  //   ],
+  // },
+  // Level 2
   {
     music: "level1",
     colorScheme: "obsidian",
@@ -150,34 +180,43 @@ export const levels: LevelConfig[] = [
     emitters: [
       {
         type: "ContinuousPoint",
-        position: { x: window.innerWidth / 2, y: window.innerHeight / 2 },
-        rate: 20, // particles per second
+        position: {
+          x: window.innerWidth / 2 + 300,
+          y: window.innerHeight / 2 + 200,
+        },
+        rate: 1, // particles per second
         particleOptions: {
           behaviors: [
-            { type: "randomMovement", intensity: 50, turnSpeed: 5 },
-            // { type: "spiral", growthRate: 10, rotationSpeed: 1 },
-            // { type: "wall", mode: "teleport" },
+            // { type: "spiral", growthRate: 5, rotationSpeed: 1 },
+            {
+              type: "wave",
+              amplitude: 200,
+              frequency: 0.01,
+              speed: 200,
+            },
+            { type: "fadeOut", fadeDuration: 2 },
           ],
-          size: 8,
+          size: 20,
           color: () => getRandomColorFromScheme("obsidian"),
+          lifetime: 5,
         },
       },
-      {
-        type: "Gun",
-        position: { x: window.innerWidth - 50, y: window.innerHeight / 2 },
-        direction: { x: -1, y: 0 },
-        spread: 45, // 45 degrees
-        rate: 5, // particles per second
-        particleOptions: {
-          behaviors: [
-            // { type: "fadeOut", lifespan: 999 }, // Lifespan is required by config but unused by new behavior
-            // { type: "wall", mode: "collide" },
-          ],
-          size: 5,
-          color: "white",
-          lifetime: 3, // 3 seconds
-        },
-      },
+      // {
+      //   type: "Gun",
+      //   position: { x: window.innerWidth - 50, y: window.innerHeight / 2 },
+      //   direction: { x: -1, y: 0 },
+      //   spread: 65, // 45 degrees
+      //   rate: 0.8, // particles per second
+      //   particleOptions: {
+      //     behaviors: [
+      //       { type: "fadeOut", lifespan: 999 }, // Lifespan is required by config but unused by new behavior
+      //       { type: "wall", mode: "collide" },
+      //     ],
+      //     size: 50,
+      //     color: "white",
+      //     lifetime: 3, // 3 seconds
+      //   },
+      // },
     ],
   },
   // {
