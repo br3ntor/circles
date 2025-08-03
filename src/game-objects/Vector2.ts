@@ -51,4 +51,11 @@ export class Vector2 {
   angle() {
     return Math.atan2(this.y, this.x);
   }
+  clone() {
+    return new Vector2(this.x, this.y);
+  }
+
+  equals(other: Vector2) {
+    return this.x === other.x && this.y === other.y;
+  }
 }

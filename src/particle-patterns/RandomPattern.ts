@@ -211,7 +211,7 @@ export class RandomPattern implements IPattern {
       color: resolve(options.color),
       radius,
       behaviors,
-      centerPoint: resolve(options.centerPoint),
+      centerPoint: resolve(options.centerPoint)?.clone(),
       mass: resolve(options.mass),
       opacity: resolve(options.opacity),
     };

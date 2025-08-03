@@ -32,7 +32,7 @@ export class SpiralPattern implements IPattern {
           return r;
         })(),
         behaviors,
-        centerPoint: resolve(options.centerPoint),
+        centerPoint: resolve(options.centerPoint)?.clone(),
         mass: resolve(options.mass),
         opacity: resolve(options.opacity),
       };

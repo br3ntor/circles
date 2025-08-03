@@ -59,18 +59,29 @@ export class WallBehavior implements ParticleBehavior {
   }
 
   private handleTeleport(particle: Particle): void {
+    const { position, radius, centerPoint } = particle;
+    const { width, height } = this.canvas;
+    const oldPosition = position.clone();
+
     // Horizontal wrapping
-    if (particle.position.x - particle.radius > this.canvas.width) {
-      particle.position.x = -particle.radius;
-    } else if (particle.position.x + particle.radius < 0) {
-      particle.position.x = this.canvas.width + particle.radius;
+    if (position.x - radius > width) {
+      position.x = -radius;
+    } else if (position.x + radius < 0) {
+      position.x = width + radius;
     }
 
     // Vertical wrapping
-    if (particle.position.y - particle.radius > this.canvas.height) {
-      particle.position.y = -particle.radius;
-    } else if (particle.position.y + particle.radius < 0) {
-      particle.position.y = this.canvas.height + particle.radius;
+    if (position.y - radius > height) {
+      position.y = -radius;
+    } else if (position.y + radius < 0) {
+      position.y = height + radius;
+    }
+
+    if (centerPoint && !position.equals(oldPosition)) {
+      const dx = position.x - oldPosition.x;
+      const dy = position.y - oldPosition.y;
+      centerPoint.x += dx;
+      centerPoint.y += dy;
     }
   }
 
