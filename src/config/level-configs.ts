@@ -149,11 +149,12 @@ export const levels: LevelConfig[] = [
     patterns: [],
     emitters: [
       {
-        type: "ContinuousSpiral",
+        type: "ContinuousPoint",
         position: { x: window.innerWidth / 2, y: window.innerHeight / 2 },
         rate: 20, // particles per second
         particleOptions: {
           behaviors: [
+            { type: "randomMovement", intensity: 50, turnSpeed: 5 },
             // { type: "spiral", growthRate: 10, rotationSpeed: 1 },
             // { type: "wall", mode: "teleport" },
           ],

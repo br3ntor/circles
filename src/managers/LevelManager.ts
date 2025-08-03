@@ -1,7 +1,7 @@
 import { Game } from "../game";
 import { Guardian, Player, Vector2 } from "../game-objects";
 import { levels } from "../config/level-configs";
-import { ContinuousSpiralEmitter } from "../particle-emitters/ContinuousSpiralEmitter";
+import { ContinuousPointEmitter } from "../particle-emitters/ContinuousPointEmitter";
 import { GunEmitter } from "../particle-emitters/GunEmitter";
 
 export class LevelManager {
@@ -58,8 +58,8 @@ export class LevelManager {
     for (const emitterConfig of levelConfig.emitters) {
       let emitter;
       switch (emitterConfig.type) {
-        case "ContinuousSpiral":
-          emitter = new ContinuousSpiralEmitter(
+        case "ContinuousPoint":
+          emitter = new ContinuousPointEmitter(
             this.game.particleManager,
             emitterConfig
           );

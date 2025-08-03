@@ -4,9 +4,10 @@ import { Particle } from "../game-objects/Particle";
 import { ParticleManager } from "../managers/ParticleManager";
 
 /**
- * An emitter that continuously generates particles that follow a spiral path.
+ * An emitter that continuously generates particles from a single point.
+ * The behavior of the particles is determined by the behaviors attached to them.
  */
-export class ContinuousSpiralEmitter implements Emitter {
+export class ContinuousPointEmitter implements Emitter {
   public position: Vector2;
   private particleManager: ParticleManager;
   private config: EmitterConfig;
