@@ -34,6 +34,14 @@ This is a tactical fix to resolve the immediate `WallBehavior` conflict and make
 - **Rationale:** This ensures a particle's frame of reference moves with it. When `WallBehavior` teleports a particle, its personal center point will teleport as well, allowing the spiral/orbit pattern to continue smoothly from the new location.
 - **Outcome:** The current system becomes more resilient and consistent, allowing for more complex combinations of existing behaviors.
 
+### Step 1.5: Foundational Refactor (The Unified Emitter)
+
+Following the immediate tactical fix, a foundational refactor was completed that serves as the first major step towards the ECS strategic goal.
+
+- **Action:** The `ContinuousPointEmitter` and `GunEmitter` were consolidated into a single, data-driven `UnifiedEmitter`. Configuration properties like `angle`, `speed`, and `spread` were moved into the `EmitterConfig` object.
+- **Rationale:** This refactor replaced multiple, specialized classes with a single class whose behavior is defined by its data (its configuration). This is a core principle of ECS and serves as a perfect proof-of-concept for the architecture.
+- **Outcome:** A cleaner, more flexible emitter system that reduces code duplication. This sets a strong precedent for future development, such as the proposed "Emitter Behavior" system, which will follow the same principle of separating logic (Behaviors) from data (Emitters).
+
 ### Step 2: Architect for the Future (Strategic Goal: ECS)
 
 This step focuses on evolving the underlying architecture to prevent future conflicts and unlock maximum flexibility.

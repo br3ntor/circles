@@ -61,8 +61,11 @@ This document outlines the future plans and desired features for the game.
 - [x] **Robust Input Handler**: Develop a central `InputManager` to process raw browser inputs (keyboard, mouse) and translate them into game-specific actions, simplifying input handling throughout the application.
 - [x] **Audio Manager**: Create a simple `AudioManager` to control loading and playback of sound effects and music, centralizing all audio-related functionality.
   - [x] Implement sound effects for key game events (e.g., particle collision, level complete, player death).
-- [ ] **Decouple Particle Creation with Emitters**: Refactor the particle creation logic by introducing an "Emitter" or "Generator" system. Each pattern (e.g., spiral, wave) will have its own Emitter class responsible for generating particle positions and initial properties. This will decouple the `ParticleSystem` from the specific creation logic, making the architecture more modular, flexible, and easier to extend with new patterns.
-  - [ ] Emitters could be attached to game objects like guardians, allowing them to "shoot" particles.
+- [ ] **Decouple Particle Creation with Emitters**: Refactor the particle creation logic by introducing a unified "Emitter" system. This decouples the `ParticleSystem` from the specific creation logic, making the architecture more modular and flexible.
+  - [x] **Unified Stream Emitter**: Refactor `ContinuousPointEmitter` and `GunEmitter` into a single, configurable `UnifiedEmitter` for creating continuous streams of particles.
+  - [ ] **Pattern Burst Emitter**: Create a `PatternEmitter` to replace the legacy `ParticlePattern` factories, allowing for instant "bursts" of particles in predefined shapes.
+  - [ ] **Attach Emitters to Game Objects**: Allow emitters to be attached to other game objects, like guardians, to enable dynamic effects like shooting.
+  - [ ] **Emitter Behaviors**: Implement a behavior system for emitters themselves (e.g., `SweepBehavior`, `PulseBehavior`) to create dynamic and evolving particle effects, moving towards a more compositional, ECS-like architecture.
 - [ ] **Runtime Debug Panel**: Create a debug panel to modify patterns and behaviors at runtime.
 - [ ] **Dynamic Behavior Chaining**: Allow behaviors to be chained or stacked dynamically at runtime for more complex interactions.
 - [x] **Dynamic Particle Density**: Create a function to generate a number of particles based on a given ball density formula, allowing levels to adapt to varying screen sizes.

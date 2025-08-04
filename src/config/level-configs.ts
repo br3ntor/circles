@@ -179,26 +179,29 @@ export const levels: LevelConfig[] = [
     patterns: [],
     emitters: [
       {
-        type: "ContinuousPoint",
         position: {
           x: window.innerWidth / 2 + 300,
           y: window.innerHeight / 2 + 200,
         },
-        rate: 1, // particles per second
+        rate: 10, // particles per second
+        direction: { x: -1, y: 0 },
+        spread: 50,
         particleOptions: {
           behaviors: [
             // { type: "spiral", growthRate: 5, rotationSpeed: 1 },
-            {
-              type: "wave",
-              amplitude: 200,
-              frequency: 0.01,
-              speed: 200,
-            },
-            { type: "fadeOut", fadeDuration: 2 },
+            // {
+            //   type: "wave",
+            //   amplitude: 200,
+            //   frequency: 0.01,
+            //   speed: 200,
+            // },
+            // { type: "fadeOut", fadeDuration: 0.2 },
+            { type: "wall", mode: "collide" },
           ],
           size: 20,
           color: () => getRandomColorFromScheme("obsidian"),
-          lifetime: 5,
+          // lifetime: 1,
+          speed: 500,
         },
       },
       // {

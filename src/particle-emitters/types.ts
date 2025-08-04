@@ -28,26 +28,18 @@ export interface Emitter {
  * A configuration object used to define and create a new Emitter instance.
  * This allows for creating complex emitters from a level configuration file.
  */
-interface EmitterConfigBase {
+export interface EmitterConfig {
   position: { x: number; y: number };
   rate: number;
   duration?: number;
+  direction?: { x: number; y: number };
+  angle?: number; // 0-1, where 0 is right and it proceeds clockwise
+  spread?: number; // in degrees
   particleOptions: {
     behaviors: BehaviorConfig[];
     size?: number | (() => number) | Range;
     color?: string | (() => string);
     lifetime?: number;
+    speed?: number;
   };
 }
-
-export interface ContinuousPointEmitterConfig extends EmitterConfigBase {
-  type: "ContinuousPoint";
-}
-
-export interface GunEmitterConfig extends EmitterConfigBase {
-  type: "Gun";
-  direction: { x: number; y: number };
-  spread?: number; // in degrees
-}
-
-export type EmitterConfig = ContinuousPointEmitterConfig | GunEmitterConfig;

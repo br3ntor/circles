@@ -1,8 +1,7 @@
 import { Game } from "../game";
-import { Guardian, Player, Vector2 } from "../game-objects";
+import { Guardian, Player } from "../game-objects";
 import { levels } from "../config/level-configs";
-import { ContinuousPointEmitter } from "../particle-emitters/ContinuousPointEmitter";
-import { GunEmitter } from "../particle-emitters/GunEmitter";
+import { UnifiedEmitter } from "../particle-emitters/UnifiedEmitter";
 
 export class LevelManager {
   game: Game;
@@ -56,30 +55,10 @@ export class LevelManager {
     }
 
     for (const emitterConfig of levelConfig.emitters) {
-      let emitter;
-      switch (emitterConfig.type) {
-        case "ContinuousPoint":
-          emitter = new ContinuousPointEmitter(
-            this.game.particleManager,
-            emitterConfig
-          );
-          break;
-        case "Gun":
-          const direction = new Vector2(
-            emitterConfig.direction.x,
-            emitterConfig.direction.y
-          );
-          emitter = new GunEmitter(
-            this.game.particleManager,
-            emitterConfig,
-            direction,
-            emitterConfig.spread
-          );
-          break;
-        default:
-          console.error(`Unknown emitter type: ${(emitterConfig as any).type}`);
-          continue;
-      }
+      const emitter = new UnifiedEmitter(
+        this.game.particleManager,
+        emitterConfig
+      );
       this.game.emitterManager.addEmitter(emitter);
     }
   }
