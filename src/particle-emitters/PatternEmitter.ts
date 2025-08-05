@@ -12,7 +12,6 @@ import { IPattern } from "../particle-patterns/types";
 export class PatternEmitter extends ParticleEmitter {
   private pattern: IPattern;
   private patternConfig: any;
-  private hasFired: boolean = false;
   private createdParticles: Particle[] = [];
 
   constructor(
@@ -26,16 +25,12 @@ export class PatternEmitter extends ParticleEmitter {
   }
 
   update(deltaTime: number, time: number): void {
-    if (!this.hasFired) {
-      this.emit();
-      this.hasFired = true;
-    }
-    // After the initial burst, the emitter can be removed if it has no duration
-    if (!this.config.duration) {
-      this.aliveTimer = Infinity;
-    } else {
-      super.update(deltaTime, time);
-    }
+    // The PatternEmitter's update is now managed by the EmitterManager.
+    // It can still have behaviors that affect the emitter itself over time.
+    this.behaviorManager.update(this, deltaTime, time);
+
+    // The aliveTimer is used to determine when the emitter should be removed.
+    this.aliveTimer += deltaTime;
   }
 
   emit(): void {
@@ -45,7 +40,10 @@ export class PatternEmitter extends ParticleEmitter {
     this.createdParticles = this.pattern.create(
       {
         behaviors,
-        options: this.config.particleOptions,
+        options: {
+          ...this.config.particleOptions,
+          centerPoint: this.position.clone(),
+        },
         canvas: this.particleManager.canvas,
         goal: this.particleManager.goal,
         particleCount: this.patternConfig.count,

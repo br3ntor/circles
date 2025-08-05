@@ -7,6 +7,11 @@ import { Range } from "../lib/utils";
  */
 export interface Emitter {
   /**
+   * The configuration object that defines the emitter's behavior.
+   */
+  config: EmitterConfig;
+
+  /**
    * The central position of the emitter.
    */
   position: Vector2;
@@ -22,6 +27,11 @@ export interface Emitter {
    * @returns True if the emitter should be removed, false otherwise.
    */
   isFinished(): boolean;
+
+  /**
+   * Optional method for emitters that support manual, one-shot emissions.
+   */
+  emit?(): void;
 }
 
 /**

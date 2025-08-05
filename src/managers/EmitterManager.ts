@@ -1,10 +1,13 @@
-import { Emitter } from "../particle-emitters/types";
+import { Emitter, EmitterConfig } from "../particle-emitters/types";
+import { PatternEmitter } from "../particle-emitters/PatternEmitter";
 
 /**
  * Manages all active particle emitters in the game.
  */
 export class EmitterManager {
   private emitters: Emitter[] = [];
+  private emittersToFire: Map<Emitter, { rate: number; timer: number }> =
+    new Map();
 
   /**
    * Adds a new emitter to the manager.
@@ -12,6 +15,17 @@ export class EmitterManager {
    */
   addEmitter(emitter: Emitter): void {
     this.emitters.push(emitter);
+    const config = emitter.config as EmitterConfig;
+
+    if (emitter instanceof PatternEmitter) {
+      // If it's a one-shot, fire immediately.
+      if (!config.rate) {
+        emitter.emit();
+      } else {
+        // Otherwise, schedule it for repeated firing.
+        this.emittersToFire.set(emitter, { rate: config.rate, timer: 0 });
+      }
+    }
   }
 
   /**
@@ -20,10 +34,24 @@ export class EmitterManager {
    * @param deltaTime The time elapsed since the last frame, in seconds.
    */
   update(deltaTime: number, time: number): void {
+    // Handle scheduled pattern emissions
+    for (const [emitter, schedule] of this.emittersToFire.entries()) {
+      schedule.timer += deltaTime;
+      const emissionInterval = 1 / schedule.rate;
+      if (schedule.timer >= emissionInterval) {
+        (emitter as PatternEmitter).emit();
+        schedule.timer -= emissionInterval;
+      }
+    }
+
     // Update all emitters and filter out the finished ones
     this.emitters = this.emitters.filter((emitter) => {
       emitter.update(deltaTime, time);
-      return !emitter.isFinished();
+      const isFinished = emitter.isFinished();
+      if (isFinished) {
+        this.emittersToFire.delete(emitter);
+      }
+      return !isFinished;
     });
   }
 
@@ -40,5 +68,6 @@ export class EmitterManager {
    */
   clear(): void {
     this.emitters = [];
+    this.emittersToFire.clear();
   }
 }
