@@ -1,7 +1,7 @@
 import { State } from "./State";
 import { TransitionState } from "./TransitionState";
 import { GameCompleteState } from "./GameCompleteState";
-import { levels } from "../config/level-configs";
+import { getLevels } from "../config/level-configs";
 
 export class LevelCompleteState extends State {
   public enter(): void {
@@ -22,6 +22,7 @@ export class LevelCompleteState extends State {
 
     // Once the animation is completed we can move on to the next state of the game.
     if (this.game.guardians.every((g) => g.state === "returned")) {
+      const levels = getLevels(this.game);
       if (this.game.levelManager.currentLevel >= levels.length - 1) {
         this.game.stateMachine.transitionTo(new GameCompleteState(this.game));
       } else {

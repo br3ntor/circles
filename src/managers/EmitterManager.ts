@@ -70,4 +70,25 @@ export class EmitterManager {
     this.emitters = [];
     this.emittersToFire.clear();
   }
+
+  initialEmit(): void {
+    for (const emitter of this.emitters) {
+      if (emitter instanceof PatternEmitter) {
+        emitter.emit();
+      }
+    }
+    this.stopAll();
+  }
+
+  stopAll(): void {
+    for (const emitter of this.emitters) {
+      emitter.stop();
+    }
+  }
+
+  startAll(): void {
+    for (const emitter of this.emitters) {
+      emitter.start();
+    }
+  }
 }

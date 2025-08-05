@@ -1,3 +1,4 @@
+import { Game } from "../game";
 import { EmitterConfig } from "../particle-emitters/types";
 import { Vector2 } from "../game-objects/Vector2";
 import { ColorSchemeName, getRandomColorFromScheme } from "./color-schemes";
@@ -12,7 +13,7 @@ export interface LevelConfig {
   colorScheme: ColorSchemeName;
 }
 
-export const levels: LevelConfig[] = [
+export const getLevels = (game: Game): LevelConfig[] => [
   // DO NOT DELETE THIS COMMENT AND FOLLOWING CODEBLOCK
   // {
   //   music: "level1",
@@ -46,10 +47,33 @@ export const levels: LevelConfig[] = [
     music: "level2",
     colorScheme: "synthwave",
     emitters: [
+      // {
+      //   type: "pattern",
+      //   pattern: "circle",
+      //   position: () =>
+      //     new Vector2(game.canvas.width / 2, game.canvas.height / 2 + 50),
+      //   patternConfig: {
+      //     count: 20,
+      //     radius: 150,
+      //   },
+      //   particleOptions: {
+      //     behaviors: [
+      //       { type: "wall", mode: "collide" },
+      //       { type: "collision", mode: "repel" },
+      //       { type: "lighting", mode: "lightUp" },
+      //     ],
+      //     size: 20,
+      //     color: () => getRandomColorFromScheme("synthwave"),
+      //     velocity: new Vector2(200, 0),
+      //   },
+      // },
       {
         type: "pattern",
         pattern: "circle",
-        position: { x: 400, y: 300 },
+        position: () =>
+          new Vector2(game.canvas.width / 2, game.canvas.height / 2 - 50),
+        rate: 3,
+        duration: 1,
         patternConfig: {
           count: 20,
           radius: 150,
@@ -57,13 +81,13 @@ export const levels: LevelConfig[] = [
         particleOptions: {
           behaviors: [
             { type: "wall", mode: "collide" },
-            { type: "collision", mode: "resolve" },
-            { type: "lighting", mode: "lightUp" },
-            // { type: "orbit", radius: 50, speed: 0.5 },
+            // { type: "collision", mode: "resolve" },
+            // { type: "lighting", mode: "lightUp" },
           ],
           size: 20,
           color: () => getRandomColorFromScheme("synthwave"),
-          velocity: new Vector2(-300, 0),
+          velocity: new Vector2(200, 0),
+          // lifetime: 2,
         },
       },
     ],

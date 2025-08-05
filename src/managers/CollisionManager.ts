@@ -155,6 +155,8 @@ export class CollisionManager extends EventTarget {
             detail: {
               particle,
               goal,
+              position: particle.position,
+              goalPosition: goal.position,
             },
           })
         );

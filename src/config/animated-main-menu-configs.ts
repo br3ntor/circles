@@ -14,7 +14,7 @@ export const animatedMainMenuLevels: AnimatedMainMenuConfig[] = [
       {
         type: "pattern",
         pattern: "random",
-        position: { x: 0, y: 0 }, // Position doesn't matter for this pattern
+        position: new Vector2(0, 0), // Position doesn't matter for this pattern
         patternConfig: {
           density: 0.05,
         },

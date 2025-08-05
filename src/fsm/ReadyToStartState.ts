@@ -2,7 +2,7 @@ import { State } from "./State";
 import { MainMenuState } from "./MainMenuState";
 import { PlayingState } from "./PlayingState";
 import { distance } from "../lib/utils";
-import { levels } from "../config/level-configs";
+import { getLevels } from "../config/level-configs";
 
 export class ReadyToStartState extends State {
   private levelAlreadyLoaded: boolean;
@@ -17,15 +17,17 @@ export class ReadyToStartState extends State {
       this.game.levelManager.loadLevel();
       this.game.particleManager.clearParticles();
       this.game.emitterManager.clear();
+      const levels = getLevels(this.game);
       this.game.levelManager.loadEmitters(
         levels[this.game.levelManager.currentLevel]
       );
+      this.game.emitterManager.initialEmit();
     }
     this.game.particleManager.freeze();
   }
 
   public update(deltaTime: number, time: number): void {
-    this.game.emitterManager.update(deltaTime, time);
+    // Emitter updates are now handled in the PlayingState
   }
 
   public draw(ctx: CanvasRenderingContext2D): void {

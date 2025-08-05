@@ -1,6 +1,6 @@
 import { Game } from "../game";
 import { Guardian, Player } from "../game-objects";
-import { levels } from "../config/level-configs";
+import { getLevels } from "../config/level-configs";
 import { PatternEmitter } from "../particle-emitters/PatternEmitter";
 import {
   EmitterConfig,
@@ -20,6 +20,7 @@ export class LevelManager {
   }
 
   loadLevel() {
+    const levels = getLevels(this.game);
     const levelConfig = levels[this.currentLevel];
     if (!levelConfig) {
       console.error("Level not found:", this.currentLevel);
@@ -55,7 +56,7 @@ export class LevelManager {
     }
   }
 
-  loadEmitters(levelConfig: (typeof levels)[0]) {
+  loadEmitters(levelConfig: ReturnType<typeof getLevels>[0]) {
     if (!levelConfig.emitters) {
       return;
     }
@@ -90,6 +91,7 @@ export class LevelManager {
   }
 
   getCurrentLevelMusic(): string | undefined {
+    const levels = getLevels(this.game);
     return levels[this.currentLevel]?.music;
   }
 

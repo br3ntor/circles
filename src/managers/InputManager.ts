@@ -5,7 +5,7 @@ import { MainMenuState } from "../fsm/MainMenuState";
 import { PausedState } from "../fsm/PausedState";
 import { PlayingState } from "../fsm/PlayingState";
 import { ReadyToStartState } from "../fsm/ReadyToStartState";
-import { levels } from "../config/level-configs";
+import { getLevels } from "../config/level-configs";
 
 export function setupEventListeners(game: Game) {
   // Updates mouse state
@@ -19,6 +19,7 @@ export function setupEventListeners(game: Game) {
     game.canvas.width = innerWidth;
     game.canvas.height = innerHeight;
     const currentState = game.stateMachine.currentState;
+    const levels = getLevels(game);
     const levelConfig = levels[game.levelManager.currentLevel];
     if (currentState instanceof MainMenuState) {
       game.levelManager.loadEmitters(levelConfig);

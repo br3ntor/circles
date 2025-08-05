@@ -11,6 +11,7 @@ export class PlayingState extends LevelState {
     super.enter();
     this.game.timer.start();
     this.game.particleManager.unfreeze();
+    this.game.emitterManager.startAll();
 
     const currentMusic = this.game.soundManager.getCurrentMusic();
     if (currentMusic) {

@@ -16,16 +16,33 @@ export class ParticleEmitter implements Emitter {
   protected aliveTimer: number = 0;
   private rate: number; // particles per second
   public behaviorManager: BehaviorManager<ParticleEmitter>;
+  private originalRate: number;
 
   constructor(particleManager: ParticleManager, config: EmitterConfig) {
     this.particleManager = particleManager;
     this.config = config;
-    this.position = new Vector2(config.position.x, config.position.y);
+    if (typeof config.position === "function") {
+      this.position = config.position();
+    } else {
+      this.position = config.position;
+    }
     this.rate = (config as ParticleEmitterConfig).rate ?? 0;
+    this.originalRate = this.rate;
     this.behaviorManager = new BehaviorManager<ParticleEmitter>();
   }
 
+  stop(): void {
+    this.rate = 0;
+  }
+
+  start(): void {
+    this.rate = this.originalRate;
+  }
+
   update(deltaTime: number, time: number): void {
+    if (typeof this.config.position === "function") {
+      this.position = this.config.position();
+    }
     this.behaviorManager.update(this, deltaTime, time);
 
     if (this.rate > 0) {

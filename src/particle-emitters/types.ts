@@ -32,6 +32,16 @@ export interface Emitter {
    * Optional method for emitters that support manual, one-shot emissions.
    */
   emit?(): void;
+
+  /**
+   * Stops the emitter from emitting particles.
+   */
+  stop(): void;
+
+  /**
+   * Starts the emitter, allowing it to emit particles.
+   */
+  start(): void;
 }
 
 /**
@@ -39,7 +49,7 @@ export interface Emitter {
  * This allows for creating complex emitters from a level configuration file.
  */
 interface BaseEmitterConfig {
-  position: { x: number; y: number };
+  position: Vector2 | (() => Vector2);
   duration?: number;
   particleOptions: {
     behaviors: BehaviorConfig[];
