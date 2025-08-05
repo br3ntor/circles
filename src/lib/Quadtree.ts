@@ -45,14 +45,20 @@ export class Quadtree<T extends Boundable> {
     this.southwest = new Quadtree<T>(sw, this.capacity);
 
     this.divided = true;
+
+    const oldObjects = this.objects;
+    this.objects = [];
+    for (const obj of oldObjects) {
+      this.insert(obj);
+    }
   }
 
   public insert(object: T): boolean {
-    if (!this.boundaryContains(object)) {
+    if (!this.intersects(object)) {
       return false;
     }
 
-    if (this.objects.length < this.capacity) {
+    if (this.objects.length < this.capacity && !this.divided) {
       this.objects.push(object);
       return true;
     }
@@ -61,12 +67,18 @@ export class Quadtree<T extends Boundable> {
       this.subdivide();
     }
 
-    if (this.northeast.insert(object)) return true;
-    if (this.northwest.insert(object)) return true;
-    if (this.southeast.insert(object)) return true;
-    if (this.southwest.insert(object)) return true;
-
-    return false;
+    if (this.northeast.boundaryFullyContains(object)) {
+      return this.northeast.insert(object);
+    } else if (this.northwest.boundaryFullyContains(object)) {
+      return this.northwest.insert(object);
+    } else if (this.southeast.boundaryFullyContains(object)) {
+      return this.southeast.insert(object);
+    } else if (this.southwest.boundaryFullyContains(object)) {
+      return this.southwest.insert(object);
+    } else {
+      this.objects.push(object);
+      return true;
+    }
   }
 
   public query(range: Rectangle, found: T[] = []): T[] {
@@ -90,7 +102,7 @@ export class Quadtree<T extends Boundable> {
     return found;
   }
 
-  private boundaryContains(object: T): boolean {
+  private boundaryFullyContains(object: T): boolean {
     const { x, y } = object.position;
     const r = object.radius;
     return (
@@ -101,13 +113,27 @@ export class Quadtree<T extends Boundable> {
     );
   }
 
+  private intersects(object: T): boolean {
+    const { x, y } = object.position;
+    const r = object.radius;
+    // Check if the circle representing the object intersects with the boundary
+    return (
+      x + r >= this.boundary.x &&
+      x - r <= this.boundary.x + this.boundary.width &&
+      y + r >= this.boundary.y &&
+      y - r <= this.boundary.y + this.boundary.height
+    );
+  }
+
   private rangeContains(range: Rectangle, object: T): boolean {
     const { x, y } = object.position;
+    const r = object.radius;
+    // Check if the circle representing the object intersects with the range rectangle
     return (
-      x >= range.x &&
-      x <= range.x + range.width &&
-      y >= range.y &&
-      y <= range.y + range.height
+      x + r >= range.x &&
+      x - r <= range.x + range.width &&
+      y + r >= range.y &&
+      y - r <= range.y + range.height
     );
   }
 

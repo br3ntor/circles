@@ -2,7 +2,6 @@ import { State } from "./State";
 import { MainMenuState } from "./MainMenuState";
 import { PlayingState } from "./PlayingState";
 import { distance } from "../lib/utils";
-import { getLevels } from "../config/level-configs";
 
 export class ReadyToStartState extends State {
   private levelAlreadyLoaded: boolean;
@@ -14,14 +13,17 @@ export class ReadyToStartState extends State {
 
   public enter(): void {
     if (!this.levelAlreadyLoaded) {
-      this.game.levelManager.loadLevel();
+      // Clear previous state before loading
       this.game.particleManager.clearParticles();
       this.game.emitterManager.clear();
-      const levels = getLevels(this.game);
-      this.game.levelManager.loadEmitters(
-        levels[this.game.levelManager.currentLevel]
-      );
+
+      // Load the new level
+      this.game.levelManager.loadLevel();
+
+      // Create the initial particles for the "ready" screen
+      // Create the initial particles for the "ready" screen
       this.game.emitterManager.initialEmit();
+      this.levelAlreadyLoaded = true;
     }
     this.game.particleManager.freeze();
   }

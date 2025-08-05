@@ -33,27 +33,14 @@ export abstract class LevelState extends State {
     const p2 = object2 instanceof Particle ? object2 : null;
 
     if (p1 && p2) {
-      // It's important to call handleCollision on both particles, as they might have different behaviors.
-      const type1 = p1.behaviorManager.handleCollision(
+      // The collision is resolved once for the pair.
+      // Calling it on p1 is sufficient as resolveCollision handles both particles.
+      const effectiveCollisionType = p1.behaviorManager.handleCollision(
         p1,
         p2,
         position1,
         position2
       );
-      const type2 = p2.behaviorManager.handleCollision(
-        p2,
-        p1,
-        position2,
-        position1
-      );
-
-      // Determine the effective collision type. 'repel' takes precedence.
-      let effectiveCollisionType: "repel" | "resolve" | "none" = "none";
-      if (type1 === "repel" || type2 === "repel") {
-        effectiveCollisionType = "repel";
-      } else if (type1 === "resolve" || type2 === "resolve") {
-        effectiveCollisionType = "resolve";
-      }
 
       // Play sound only for specific collision types.
       if (

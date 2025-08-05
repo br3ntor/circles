@@ -13,6 +13,7 @@ export class CollisionManager extends EventTarget {
   private canvas: HTMLCanvasElement;
   private activeCollisions = new Set<string>();
   private quadtree: Quadtree<QuadtreeObject>;
+  public useQuadtree: boolean = false; // Set to true to use Quadtree
 
   constructor(canvas: HTMLCanvasElement) {
     super();
@@ -72,11 +73,24 @@ export class CollisionManager extends EventTarget {
     guardians: Guardian[] = [],
     goal?: Goal
   ): void {
-    this.quadtree.clear();
     const objects: QuadtreeObject[] = [...particles, ...guardians];
     if (player) {
       objects.push(player);
     }
+
+    if (this.useQuadtree) {
+      this.checkCollisionsWithQuadtree(objects);
+    } else {
+      this.checkCollisionsBruteForce(objects);
+    }
+
+    if (goal) {
+      this.checkParticleGoalCollisions(particles, goal);
+    }
+  }
+
+  private checkCollisionsWithQuadtree(objects: QuadtreeObject[]): void {
+    this.quadtree.clear();
     for (const obj of objects) {
       this.quadtree.insert(obj);
     }
@@ -95,38 +109,64 @@ export class CollisionManager extends EventTarget {
       for (const obj2 of potentialCollisions) {
         if (obj1.id === obj2.id) continue;
 
-        const obj1Positions = this.getWrappedPositions(obj1);
-        const obj2Positions = this.getWrappedPositions(obj2);
+        const collisionKey = this.getCollisionKey(obj1, obj2);
+        if (currentFrameCollisions.has(collisionKey)) continue;
 
-        for (const pos1 of obj1Positions) {
-          for (const pos2 of obj2Positions) {
-            if (pos1.distanceTo(pos2) < obj1.radius + obj2.radius) {
-              const collisionKey = this.getCollisionKey(obj1, obj2);
-              currentFrameCollisions.add(collisionKey);
+        this.handleCollision(obj1, obj2, currentFrameCollisions);
+      }
+    }
+    this.updateActiveCollisions(currentFrameCollisions, objects);
+  }
 
-              if (!this.activeCollisions.has(collisionKey)) {
-                this.activeCollisions.add(collisionKey);
-                this.dispatchEvent(
-                  new CustomEvent("collision-start", {
-                    detail: {
-                      object1: obj1,
-                      object2: obj2,
-                      position1: pos1,
-                      position2: pos2,
-                    },
-                  })
-                );
-              }
-              goto_next_pair: break;
-            }
+  private checkCollisionsBruteForce(objects: QuadtreeObject[]): void {
+    const currentFrameCollisions = new Set<string>();
+    for (let i = 0; i < objects.length; i++) {
+      for (let j = i + 1; j < objects.length; j++) {
+        const obj1 = objects[i];
+        const obj2 = objects[j];
+        this.handleCollision(obj1, obj2, currentFrameCollisions);
+      }
+    }
+    this.updateActiveCollisions(currentFrameCollisions, objects);
+  }
+
+  private handleCollision(
+    obj1: QuadtreeObject,
+    obj2: QuadtreeObject,
+    currentFrameCollisions: Set<string>
+  ) {
+    const obj1Positions = this.getWrappedPositions(obj1);
+    const obj2Positions = this.getWrappedPositions(obj2);
+
+    for (const pos1 of obj1Positions) {
+      for (const pos2 of obj2Positions) {
+        if (pos1.distanceTo(pos2) < obj1.radius + obj2.radius) {
+          const collisionKey = this.getCollisionKey(obj1, obj2);
+          currentFrameCollisions.add(collisionKey);
+
+          if (!this.activeCollisions.has(collisionKey)) {
+            this.activeCollisions.add(collisionKey);
+            this.dispatchEvent(
+              new CustomEvent("collision-start", {
+                detail: {
+                  object1: obj1,
+                  object2: obj2,
+                  position1: pos1,
+                  position2: pos2,
+                },
+              })
+            );
           }
-          // @ts-ignore
-          if (typeof goto_next_pair !== "undefined") break;
+          return; // Exit after finding the first collision between the pair
         }
       }
     }
+  }
 
-    // Check for ended collisions
+  private updateActiveCollisions(
+    currentFrameCollisions: Set<string>,
+    objects: QuadtreeObject[]
+  ) {
     for (const key of this.activeCollisions) {
       if (!currentFrameCollisions.has(key)) {
         const [id1, id2] = key.split("-");
@@ -141,10 +181,6 @@ export class CollisionManager extends EventTarget {
         }
         this.activeCollisions.delete(key);
       }
-    }
-
-    if (goal) {
-      this.checkParticleGoalCollisions(particles, goal);
     }
   }
 

@@ -26,10 +26,9 @@ export class TransitionState extends State {
       // --- The "in" phase is over, now we start the "out" phase ---
       this.transitionPhase = "out";
 
-      // 1. Load the new level data (player position, etc.)
-      this.game.levelManager.loadLevel();
+      // 1. The new level data will be loaded by the ReadyToStartState.
 
-      // 3. Start the "out" transition, centered on the new player position
+      // 2. Start the "out" transition, centered on the new player position
       const center = new Vector2(this.game.player.x, this.game.player.y);
       this.transitionManager.start("out", center);
     } else if (
@@ -38,7 +37,7 @@ export class TransitionState extends State {
     ) {
       // The "out" phase is over, the level is visible, start playing
       this.game.stateMachine.transitionTo(
-        new ReadyToStartState(this.game, true)
+        new ReadyToStartState(this.game, false)
       );
     }
   }

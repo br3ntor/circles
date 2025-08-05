@@ -6,7 +6,7 @@ export interface PatternCreatorInput {
   options: any;
   canvas: HTMLCanvasElement;
   goal: { x: number; y: number; radius: number };
-  particleCount: number;
+  particleCount?: number;
 }
 
 export interface IPattern {

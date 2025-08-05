@@ -18,11 +18,8 @@ export class EmitterManager {
     const config = emitter.config as EmitterConfig;
 
     if (emitter instanceof PatternEmitter) {
-      // If it's a one-shot, fire immediately.
-      if (!config.rate) {
-        emitter.emit();
-      } else {
-        // Otherwise, schedule it for repeated firing.
+      // If it has a rate, schedule it for repeated firing.
+      if (config.rate) {
         this.emittersToFire.set(emitter, { rate: config.rate, timer: 0 });
       }
     }
@@ -77,7 +74,6 @@ export class EmitterManager {
         emitter.emit();
       }
     }
-    this.stopAll();
   }
 
   stopAll(): void {

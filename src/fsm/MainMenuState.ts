@@ -37,6 +37,7 @@ export class MainMenuState extends LevelState {
       const levelConfig = animatedMainMenuLevels[randomIndex];
       this.game.levelManager.loadEmitters(levelConfig);
       this.game.animatedMainMenuManager.setColorScheme(levelConfig.colorScheme);
+      this.game.emitterManager.initialEmit();
     }
   }
 

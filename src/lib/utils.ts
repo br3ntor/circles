@@ -116,3 +116,23 @@ export function getAverageValue(value: number | Range): number {
   );
   return 10;
 }
+
+export function profile(
+  target: any,
+  propertyKey: string,
+  descriptor: PropertyDescriptor
+) {
+  const originalMethod = descriptor.value;
+
+  descriptor.value = function (...args: any[]) {
+    const start = performance.now();
+    const result = originalMethod.apply(this, args);
+    const end = performance.now();
+    console.log(
+      `[PROFILE] ${target.constructor.name}.${propertyKey}: ${end - start}ms`
+    );
+    return result;
+  };
+
+  return descriptor;
+}

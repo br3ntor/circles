@@ -3,7 +3,7 @@ import { IPattern, PatternCreatorInput } from "./types";
 
 export class WavePattern implements IPattern {
   create(
-    { behaviors, options, particleCount, canvas }: PatternCreatorInput,
+    { behaviors, options, particleCount = 0, canvas }: PatternCreatorInput,
     config: any
   ): Particle[] {
     const particles: Particle[] = [];

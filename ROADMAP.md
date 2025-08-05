@@ -44,6 +44,14 @@ This document outlines the future plans and desired features for the game.
 
 - [ ] **Add More Levels**: With the restored particle patterns, design and implement a variety of new levels that challenge the player in different ways.
 
+## Architectural & Systems Improvements (Future Considerations)
+
+- [ ] **Advanced Particle Lighting System**: Enhance the particle lighting system to be more configurable, allowing for different behaviors and animated light patterns.
+- [x] **Robust Input Handler**: Develop a central `InputManager` to process raw browser inputs (keyboard, mouse) and translate them into game-specific actions, simplifying input handling throughout the application.
+- [x] **Audio Manager**: Create a simple `AudioManager` to control loading and playback of sound effects and music, centralizing all audio-related functionality.
+  - [ ] Implement sound effects for key game events (e.g., particle collision, level complete, player death).
+- [x] **Dynamic Particle Density**: Create a function to generate a number of particles based on a given ball density formula, allowing levels to adapt to varying screen sizes. (Only implemented for the Random Pattern)
+
 ## Architectural Evolution: From Refactor to ECS
 
 This section consolidates the `REFACTORING_PLAN.md` and `EMITTER_SYSTEM_PLAN.md` into a single, coherent strategy.
@@ -75,6 +83,7 @@ With a clean foundation, this phase focuses on introducing a new layer of dynami
 
 This step focuses on evolving the underlying architecture to prevent future conflicts and unlock maximum flexibility.
 
+- [ ] **Centralized Event System (Event Bus)**: Implement an event bus to decouple systems. This allows objects to communicate through events (e.g., `PLAYER_DIED`, `LEVEL_COMPLETE`) without direct dependencies, making the codebase more modular and easier to extend.
 - [ ] **Plan a gradual migration towards an Entity-Component-System (ECS) architecture.**
 - [ ] **Introduce New Capabilities (Creative Goal: Physics-Based Logic)**: With an ECS-like structure in place, we can easily introduce entirely new types of logic.
 

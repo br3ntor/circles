@@ -31,6 +31,18 @@ export default function resolveCollision(
   position1: Vector2,
   position2: Vector2
 ): void {
+  // Positional correction to prevent particles from sticking together.
+  const overlap =
+    particle.radius + otherParticle.radius - position1.distanceTo(position2);
+  if (overlap > 0) {
+    const correction = position2
+      .subtract(position1)
+      .normalize()
+      .multiply(overlap / 2);
+    particle.position = particle.position.subtract(correction);
+    otherParticle.position = otherParticle.position.add(correction);
+  }
+
   // Calculate the difference in velocities.
   const xVelocityDiff = particle.velocity.x - otherParticle.velocity.x;
   const yVelocityDiff = particle.velocity.y - otherParticle.velocity.y;
@@ -40,8 +52,6 @@ export default function resolveCollision(
   const yDist = position2.y - position1.y;
 
   // Prevent resolving collisions for particles moving away from each other.
-  // This is checked by taking the dot product of the relative velocity and the distance vector.
-  // If the result is positive, the particles are moving towards each other.
   if (xVelocityDiff * xDist + yVelocityDiff * yDist >= 0) {
     // Calculate the angle of the collision axis.
     const angle = -Math.atan2(yDist, xDist);
@@ -55,13 +65,12 @@ export default function resolveCollision(
     const u2 = rotate(otherParticle.velocity, angle);
 
     // Apply the 1D elastic collision formula.
-    // The x-component of velocity is changed, while the y-component remains the same.
     const v1 = new Vector2(
       (u1.x * (m1 - m2)) / (m1 + m2) + (u2.x * 2 * m2) / (m1 + m2),
       u1.y
     );
     const v2 = new Vector2(
-      (u2.x * (m1 - m2)) / (m1 + m2) + (u1.x * 2 * m2) / (m1 + m2),
+      (u2.x * (m2 - m1)) / (m1 + m2) + (u1.x * 2 * m1) / (m1 + m2),
       u2.y
     );
 
@@ -72,19 +81,5 @@ export default function resolveCollision(
     // Update the particles' velocities.
     particle.velocity = vFinal1;
     otherParticle.velocity = vFinal2;
-
-    // Positional correction to prevent particles from sticking together.
-    // This can happen due to floating point inaccuracies or discrete time steps.
-    const overlap =
-      particle.radius + otherParticle.radius - position1.distanceTo(position2);
-    if (overlap > 0) {
-      // Move each particle back along the collision axis by half the overlap distance.
-      // const correction = position2
-      //   .subtract(position1)
-      //   .normalize()
-      //   .multiply(overlap / 2);
-      // particle.position = particle.position.subtract(correction);
-      // otherParticle.position = otherParticle.position.add(correction);
-    }
   }
 }

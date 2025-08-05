@@ -82,15 +82,19 @@ export class PlayingState extends LevelState {
   public update(deltaTime: number, time: number): void {
     super.update(deltaTime, time);
     this.game.emitterManager.update(deltaTime, time);
+
+    // Update positions first
+    this.game.player.update(this.game.mouse, deltaTime);
+    this.game.guardians.forEach((guardian) =>
+      guardian.update(deltaTime, this.game.time)
+    );
+
+    // Then check for collisions
     this.game.collisionManager.checkCollisions(
       this.game.particleManager.getParticles(),
       this.game.player,
       this.game.guardians,
       this.game.goal
-    );
-    this.game.player.update(this.game.mouse, deltaTime);
-    this.game.guardians.forEach((guardian) =>
-      guardian.update(deltaTime, this.game.time)
     );
 
     // Goal is reached! Level Complete!

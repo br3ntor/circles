@@ -3,7 +3,7 @@ import { IPattern, PatternCreatorInput } from "./types";
 
 export class StarPattern implements IPattern {
   create(
-    { behaviors, options, particleCount }: PatternCreatorInput,
+    { behaviors, options, particleCount = 0 }: PatternCreatorInput,
     config: any
   ): Particle[] {
     const particles: Particle[] = [];
