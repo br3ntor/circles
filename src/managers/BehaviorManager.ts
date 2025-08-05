@@ -2,42 +2,42 @@ import { Vector2 } from "../game-objects/Vector2.js";
 import { IGameObject } from "../game-objects/types";
 import { CollisionBehaviorMode } from "../particle-behaviors/CollisionBehavior.js";
 
-export interface IBehavior {
-  update(gameObject: IGameObject, deltaTime: number, time: number): void;
+export interface IBehavior<T> {
+  update(target: T, deltaTime: number, time: number): void;
   handleCollision?(
-    gameObject: IGameObject,
+    target: T,
     other: IGameObject,
     position: Vector2,
     otherPosition: Vector2
   ): CollisionBehaviorMode | void;
 }
 
-export class BehaviorManager {
-  private behaviors: IBehavior[] = [];
+export class BehaviorManager<T> {
+  private behaviors: IBehavior<T>[] = [];
 
-  addBehavior(behavior: IBehavior) {
+  addBehavior(behavior: IBehavior<T>) {
     this.behaviors.push(behavior);
   }
 
-  removeBehavior(behavior: IBehavior) {
+  removeBehavior(behavior: IBehavior<T>) {
     const index = this.behaviors.indexOf(behavior);
     if (index !== -1) {
       this.behaviors.splice(index, 1);
     }
   }
 
-  findBehavior(predicate: (behavior: IBehavior) => boolean) {
+  findBehavior(predicate: (behavior: IBehavior<T>) => boolean) {
     return this.behaviors.find(predicate);
   }
 
-  update(gameObject: IGameObject, deltaTime: number, time: number) {
+  update(target: T, deltaTime: number, time: number) {
     for (const behavior of this.behaviors) {
-      behavior.update(gameObject, deltaTime, time);
+      behavior.update(target, deltaTime, time);
     }
   }
 
   handleCollision(
-    gameObject: IGameObject,
+    target: T,
     other: IGameObject,
     position: Vector2,
     otherPosition: Vector2
@@ -46,14 +46,11 @@ export class BehaviorManager {
     for (const behavior of this.behaviors) {
       if (behavior.handleCollision) {
         const result = behavior.handleCollision(
-          gameObject,
+          target,
           other,
           position,
           otherPosition
         );
-        // A behavior can return a mode. If it does, we store it.
-        // This allows multiple collision behaviors to run, with the last one
-        // determining the "type" of collision for sound purposes.
         if (result && result !== "none") {
           collisionMode = result;
         }

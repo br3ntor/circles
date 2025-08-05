@@ -1,12 +1,10 @@
-import { Particle, ParticleOptions } from "../game-objects/index.js";
-import { IPattern, PatternCreatorInput } from "./types.js";
-import { WavePatternConfig } from "../config/level-configs.js";
-import { resolve, randInt } from "../lib/utils.js";
+import { Particle } from "../game-objects";
+import { IPattern, PatternCreatorInput } from "./types";
 
 export class WavePattern implements IPattern {
   create(
-    { particleCount, behaviors, options, canvas }: PatternCreatorInput,
-    config: WavePatternConfig
+    { behaviors, options, particleCount, canvas }: PatternCreatorInput,
+    config: any
   ): Particle[] {
     const particles: Particle[] = [];
     const { amplitude, frequency, yOffset, xOffset = 0 } = config;
@@ -16,25 +14,14 @@ export class WavePattern implements IPattern {
       const y =
         canvas.height / 2 + yOffset + Math.sin(i * frequency) * amplitude;
 
-      const resolvedOptions: ParticleOptions = {
-        ...options,
-        vx: resolve(options.vx),
-        vy: resolve(options.vy),
-        color: resolve(options.color),
-        radius: (() => {
-          const r = resolve(options.radius);
-          if (typeof r === "object") {
-            return randInt(r.min, r.max);
-          }
-          return r;
-        })(),
-        behaviors,
-        centerPoint: resolve(options.centerPoint)?.clone(),
-        mass: resolve(options.mass),
-        opacity: resolve(options.opacity),
-      };
+      const { color, ...restOptions } = options;
+      const finalColor = typeof color === "function" ? color() : color;
 
-      const particle = new Particle(x, y, resolvedOptions);
+      const particle = new Particle(x, y, {
+        ...restOptions,
+        color: finalColor,
+        behaviors,
+      });
       particles.push(particle);
     }
     return particles;

@@ -8,7 +8,7 @@ function isCollidable(obj: IGameObject): obj is Collidable {
   return obj.velocity !== undefined && obj.mass !== undefined;
 }
 
-export class CollisionBehavior implements IBehavior {
+export class CollisionBehavior implements IBehavior<IGameObject> {
   mode: CollisionBehaviorMode;
 
   constructor(mode: CollisionBehaviorMode = "resolve") {

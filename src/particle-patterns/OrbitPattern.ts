@@ -1,44 +1,28 @@
-import { Particle, ParticleOptions } from "../game-objects/index.js";
-import { resolve, randInt } from "../lib/utils.js";
-import { IPattern, PatternCreatorInput } from "./types.js";
+import { Particle } from "../game-objects";
+import { IPattern, PatternCreatorInput } from "./types";
 
 export class OrbitPattern implements IPattern {
-  create({
-    particleCount,
-    behaviors,
-    options,
-    canvas,
-  }: PatternCreatorInput): Particle[] {
+  create(
+    { behaviors, options, particleCount }: PatternCreatorInput,
+    config: any
+  ): Particle[] {
     const particles: Particle[] = [];
-    const centerX = canvas.width / 2;
-    const centerY = canvas.height / 2;
+    const { radiusX, radiusY } = config;
+    const { centerPoint } = options;
+
     for (let i = 0; i < particleCount; i++) {
-      const r = Math.random() * 200 + 50;
       const angle = Math.random() * Math.PI * 2;
+      const x = centerPoint.x + radiusX * Math.cos(angle);
+      const y = centerPoint.y + radiusY * Math.sin(angle);
 
-      const resolvedOptions: ParticleOptions = {
-        ...options,
-        vx: resolve(options.vx),
-        vy: resolve(options.vy),
-        color: resolve(options.color),
-        radius: (() => {
-          const r = resolve(options.radius);
-          if (typeof r === "object") {
-            return randInt(r.min, r.max);
-          }
-          return r;
-        })(),
+      const { color, ...restOptions } = options;
+      const finalColor = typeof color === "function" ? color() : color;
+
+      const particle = new Particle(x, y, {
+        ...restOptions,
+        color: finalColor,
         behaviors,
-        centerPoint: resolve(options.centerPoint)?.clone(),
-        mass: resolve(options.mass),
-        opacity: resolve(options.opacity),
-      };
-
-      const particle = new Particle(
-        centerX + Math.cos(angle) * r,
-        centerY + Math.sin(angle) * r,
-        resolvedOptions
-      );
+      });
       particles.push(particle);
     }
     return particles;

@@ -4,7 +4,7 @@ import { Guardian } from "../game-objects/Guardian";
 import { Vector2 } from "../game-objects/Vector2";
 import { getHSL } from "../lib/utils";
 
-export class GuardianOrbitBehavior implements IBehavior {
+export class GuardianOrbitBehavior implements IBehavior<IGameObject> {
   constructor() {}
 
   update(gameObject: IGameObject, deltaTime: number, time: number): void {

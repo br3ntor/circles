@@ -9,6 +9,9 @@ export interface IGameObject {
   color?: string;
   opacity?: number;
   mass?: number;
+  fillOpacity?: number;
+  initialFillOpacity?: number;
+  isLit?: boolean;
   [key: string]: any;
 }
 
@@ -16,7 +19,7 @@ export type GuardianState = "orbiting" | "returning" | "returned";
 
 import { IBehavior } from "../managers/BehaviorManager.js";
 
-export interface ParticleBehavior extends IBehavior {
+export interface ParticleBehavior extends IBehavior<IGameObject> {
   update(particle: IGameObject, deltaTime: number, time: number): void;
   handleCollision?(
     particle: IGameObject,
@@ -36,6 +39,7 @@ export interface ConfigurableParticleOptions {
   mass?: number;
   opacity?: number;
   lifetime?: number;
+  isFrozen?: boolean;
 }
 
 export interface ParticleOptions {
@@ -48,4 +52,5 @@ export interface ParticleOptions {
   mass?: number;
   opacity?: number;
   lifetime?: number;
+  isFrozen?: boolean;
 }

@@ -13,7 +13,6 @@ export class LeaderboardState extends LevelState {
 
   draw(ctx: CanvasRenderingContext2D): void {
     super.draw(ctx);
-    this.game.animatedMainMenuManager.draw(ctx);
     this.game.uiManager.drawLeaderboard(ctx, this.getMockLeaderboard());
   }
 

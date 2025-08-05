@@ -1,41 +1,30 @@
-import { Particle, ParticleOptions } from "../game-objects/index.js";
-import { resolve, randInt } from "../lib/utils.js";
-import { IPattern, PatternCreatorInput } from "./types.js";
+import { Particle } from "../game-objects";
+import { IPattern, PatternCreatorInput } from "./types";
 
 export class CirclePattern implements IPattern {
-  create({
-    particleCount,
-    behaviors,
-    options,
-    canvas,
-  }: PatternCreatorInput): Particle[] {
+  create(
+    { behaviors, options, particleCount }: PatternCreatorInput,
+    config: any
+  ): Particle[] {
     const particles: Particle[] = [];
-    const circleRadius = 150;
+    const { radius } = config;
+    const angleIncrement = (2 * Math.PI) / particleCount;
 
     for (let i = 0; i < particleCount; i++) {
-      const angle = (i / particleCount) * (Math.PI * 2);
-      const x = canvas.width / 2 + Math.cos(angle) * circleRadius;
-      const y = canvas.height / 2 + Math.sin(angle) * circleRadius;
+      const angle = i * angleIncrement;
+      const x = options.centerPoint.x + radius * Math.cos(angle);
+      const y = options.centerPoint.y + radius * Math.sin(angle);
 
-      const resolvedOptions: ParticleOptions = {
-        ...options,
-        vx: resolve(options.vx),
-        vy: resolve(options.vy),
-        color: resolve(options.color),
-        radius: (() => {
-          const r = resolve(options.radius);
-          if (typeof r === "object") {
-            return randInt(r.min, r.max);
-          }
-          return r;
-        })(),
+      const { color, ...restOptions } = options;
+      const finalColor = typeof color === "function" ? color() : color;
+
+      const particle = new Particle(x, y, {
+        ...restOptions,
+        color: finalColor,
         behaviors,
-        centerPoint: resolve(options.centerPoint)?.clone(),
-        mass: resolve(options.mass),
-        opacity: resolve(options.opacity),
-      };
-
-      const particle = new Particle(x, y, resolvedOptions);
+        vx: options.velocity ? options.velocity.x : 0,
+        vy: options.velocity ? options.velocity.y : 0,
+      });
       particles.push(particle);
     }
     return particles;

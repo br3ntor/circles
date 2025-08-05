@@ -13,7 +13,7 @@ export class Goal implements IGameObject {
   y: number;
   radius: number;
   fill: boolean;
-  behaviorManager: BehaviorManager;
+  behaviorManager: BehaviorManager<Goal>;
 
   constructor(x: number, y: number, radius: number) {
     this.id = `goal-${Goal.nextId++}`;
@@ -22,7 +22,7 @@ export class Goal implements IGameObject {
     this.y = y;
     this.radius = radius;
     this.fill = false;
-    this.behaviorManager = new BehaviorManager();
+    this.behaviorManager = new BehaviorManager<Goal>();
   }
 
   draw(ctx: CanvasRenderingContext2D) {

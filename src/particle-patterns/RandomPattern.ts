@@ -1,4 +1,4 @@
-import { Particle, ParticleOptions } from "../game-objects/index.js";
+import { Particle, ParticleOptions } from "../game-objects";
 import {
   distance,
   getAverageValue,
@@ -7,9 +7,9 @@ import {
   randInt,
   Range,
   resolve,
-} from "../lib/utils.js";
-import { IPattern, PatternCreatorInput } from "./types.js";
-import { RandomPatternConfig } from "../config/level-configs.js";
+} from "../lib/utils";
+import { IPattern, PatternCreatorInput } from "./types";
+import { RandomPatternConfig } from "../config/level-configs";
 
 export class RandomPattern implements IPattern {
   create(
@@ -205,12 +205,13 @@ export class RandomPattern implements IPattern {
     behaviors: any,
     options: any
   ): Particle {
+    const resolvedVelocity = resolve(options.velocity);
     const resolvedOptions: ParticleOptions = {
-      vx: resolve(options.vx),
-      vy: resolve(options.vy),
+      vx: resolvedVelocity ? resolvedVelocity.x : 0,
+      vy: resolvedVelocity ? resolvedVelocity.y : 0,
       color: resolve(options.color),
       radius,
-      behaviors,
+      behaviors: behaviors,
       centerPoint: resolve(options.centerPoint)?.clone(),
       mass: resolve(options.mass),
       opacity: resolve(options.opacity),

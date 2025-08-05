@@ -10,7 +10,7 @@ export class Particle implements IGameObject {
   acceleration: Vector2;
   radius: number;
   color: string;
-  behaviorManager: BehaviorManager;
+  behaviorManager: BehaviorManager<Particle>;
   angle: number;
   centerPoint?: Vector2;
   distance?: number;
@@ -19,7 +19,10 @@ export class Particle implements IGameObject {
   age: number;
   shouldRemove: boolean;
   fillOpacity: number;
+  initialFillOpacity: number;
+  isLit: boolean;
   lifetime?: number;
+  isFrozen: boolean;
   constructor(x: number, y: number, options: ParticleOptions = {}) {
     this.id = `particle-${Particle.nextId++}`;
     this.age = 0;
@@ -28,7 +31,7 @@ export class Particle implements IGameObject {
     this.acceleration = new Vector2(0, 0);
     this.radius = options.radius ?? 10;
     this.color = options.color ?? "white";
-    this.behaviorManager = new BehaviorManager();
+    this.behaviorManager = new BehaviorManager<Particle>();
     options.behaviors?.forEach((b) => this.behaviorManager.addBehavior(b));
     this.angle = Math.random() * 2 * Math.PI;
     this.centerPoint = options.centerPoint;
@@ -36,8 +39,11 @@ export class Particle implements IGameObject {
     this.opacity = options.opacity ?? 1;
     this.shouldRemove = false;
     this.lifetime = options.lifetime;
+    this.isFrozen = options.isFrozen ?? false;
     // this.fillOpacity = 0.02;
     this.fillOpacity = 0.3;
+    this.initialFillOpacity = this.fillOpacity;
+    this.isLit = false;
   }
 
   get x() {
@@ -49,6 +55,9 @@ export class Particle implements IGameObject {
   }
 
   update(deltaTime: number, time: number): void {
+    if (this.isFrozen) {
+      return;
+    }
     this.age += deltaTime;
 
     // Handle lifetime

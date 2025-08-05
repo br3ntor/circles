@@ -1,24 +1,14 @@
-import {
-  Goal,
-  Particle,
-  ParticleBehavior,
-  ConfigurableParticleOptions,
-} from "../game-objects";
-import { PatternConfigMap } from "../config/level-configs";
+import { Particle } from "../game-objects";
+import { ParticleBehavior } from "../game-objects/types";
 
 export interface PatternCreatorInput {
-  particleCount: number;
   behaviors: ParticleBehavior[];
-  options: ConfigurableParticleOptions;
+  options: any;
   canvas: HTMLCanvasElement;
-  goal: Goal;
-  x?: number;
-  y?: number;
+  goal: { x: number; y: number; radius: number };
+  particleCount: number;
 }
 
 export interface IPattern {
-  create(
-    input: PatternCreatorInput,
-    config: PatternConfigMap[keyof PatternConfigMap]
-  ): Particle[];
+  create(input: PatternCreatorInput, config: any): Particle[];
 }

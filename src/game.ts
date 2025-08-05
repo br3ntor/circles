@@ -130,6 +130,7 @@ export class Game {
     );
 
     this.levelManager.reset();
+    this.particleManager.clearParticles();
     this.emitterManager.clear();
     this.scoreManager.reset();
     this.timer.reset();

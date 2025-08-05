@@ -21,7 +21,7 @@ export function setupEventListeners(game: Game) {
     const currentState = game.stateMachine.currentState;
     const levelConfig = levels[game.levelManager.currentLevel];
     if (currentState instanceof MainMenuState) {
-      game.particleManager.createPattern(levelConfig);
+      game.levelManager.loadEmitters(levelConfig);
     } else {
       game.reset();
     }

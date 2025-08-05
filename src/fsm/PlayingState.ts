@@ -10,6 +10,7 @@ export class PlayingState extends LevelState {
   public enter(): void {
     super.enter();
     this.game.timer.start();
+    this.game.particleManager.unfreeze();
 
     const currentMusic = this.game.soundManager.getCurrentMusic();
     if (currentMusic) {
@@ -79,7 +80,7 @@ export class PlayingState extends LevelState {
 
   public update(deltaTime: number, time: number): void {
     super.update(deltaTime, time);
-    this.game.emitterManager.update(deltaTime);
+    this.game.emitterManager.update(deltaTime, time);
     const collidables = [
       this.game.player,
       ...this.game.particleManager.getParticles(),

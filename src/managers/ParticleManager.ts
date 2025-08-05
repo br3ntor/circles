@@ -11,43 +11,20 @@ import {
   SinusoidalBehavior,
   GoalCollisionBehavior,
 } from "../particle-behaviors";
-import {
-  BehaviorConfig,
-  LevelConfig,
-  Pattern,
-} from "../config/level-configs.js";
-import { CirclePattern } from "../particle-patterns/CirclePattern.js";
-import { OrbitPattern } from "../particle-patterns/OrbitPattern.js";
-import { IPattern } from "../particle-patterns/types.js";
-import { RandomPattern } from "../particle-patterns/RandomPattern.js";
-import { SpiralPattern } from "../particle-patterns/SpiralPattern.js";
-import { StarPattern } from "../particle-patterns/StarPattern.js";
-import { WavePattern } from "../particle-patterns/WavePattern.js";
+import { BehaviorConfig } from "../particle-behaviors/types.js";
 import { Goal } from "../game-objects/Goal.js";
 import { Particle } from "../game-objects/Particle.js";
-import { Vector2 } from "../game-objects/Vector2.js";
 import { ParticleBehavior } from "../game-objects/types.js";
 
 export class ParticleManager {
-  private canvas: HTMLCanvasElement;
+  public canvas: HTMLCanvasElement;
   private particles: Particle[];
-  private patterns: {
-    [key in Pattern]?: IPattern;
-  };
-  private goal: Goal;
+  public goal: Goal;
 
   constructor(canvas: HTMLCanvasElement, goal: Goal) {
     this.canvas = canvas;
-    this.goal = goal;
     this.particles = [];
-    this.patterns = {
-      random: new RandomPattern(),
-      spiral: new SpiralPattern(),
-      star: new StarPattern(),
-      circle: new CirclePattern(),
-      waves: new WavePattern(),
-      orbit: new OrbitPattern(),
-    };
+    this.goal = goal;
   }
 
   update(deltaTime: number, time: number): void {
@@ -62,7 +39,7 @@ export class ParticleManager {
 
       // Handle seamless wrapping
       const wallBehavior = particle.behaviorManager.findBehavior(
-        (b) => b instanceof WallBehavior
+        (b: any) => b instanceof WallBehavior
       ) as WallBehavior | undefined;
 
       if (wallBehavior?.mode === "seamless") {
@@ -107,43 +84,12 @@ export class ParticleManager {
     return this.particles;
   }
 
-  createPattern(config: LevelConfig): void {
-    this.clearParticles();
-    const globalBehaviors = this.createBehaviorsFromConfig(
-      config.globalPatternBehaviors ?? []
-    );
+  freeze(): void {
+    this.particles.forEach((p) => (p.isFrozen = true));
+  }
 
-    for (const patternConfig of config.patterns) {
-      const patternCreator = this.patterns[patternConfig.pattern];
-      if (patternCreator) {
-        const instanceBehaviors = this.createBehaviorsFromConfig(
-          patternConfig.behaviors
-        );
-        const allBehaviors = [...globalBehaviors, ...instanceBehaviors];
-        const {
-          pattern,
-          patternConfig: pc,
-          behaviors,
-          particleCount,
-          ...options
-        } = patternConfig;
-        const center = new Vector2(
-          this.canvas.width / 2,
-          this.canvas.height / 2
-        );
-        const particles = patternCreator.create(
-          {
-            behaviors: allBehaviors,
-            particleCount: patternConfig.particleCount ?? 100,
-            options: { ...options, centerPoint: center },
-            canvas: this.canvas,
-            goal: this.goal,
-          },
-          patternConfig.patternConfig ?? {}
-        );
-        this.particles.push(...particles);
-      }
-    }
+  unfreeze(): void {
+    this.particles.forEach((p) => (p.isFrozen = false));
   }
 
   createBehaviorsFromConfig(configs: BehaviorConfig[]): ParticleBehavior[] {

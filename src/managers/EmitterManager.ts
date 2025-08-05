@@ -19,12 +19,20 @@ export class EmitterManager {
    * This should be called once per game loop.
    * @param deltaTime The time elapsed since the last frame, in seconds.
    */
-  update(deltaTime: number): void {
+  update(deltaTime: number, time: number): void {
     // Update all emitters and filter out the finished ones
     this.emitters = this.emitters.filter((emitter) => {
-      emitter.update(deltaTime);
+      emitter.update(deltaTime, time);
       return !emitter.isFinished();
     });
+  }
+
+  /**
+   * Returns all active emitters.
+   * @returns An array of all active emitters.
+   * */
+  getEmitters(): Emitter[] {
+    return this.emitters;
   }
 
   /**

@@ -4,7 +4,7 @@ import { Vector2 } from "../game-objects/Vector2";
 import { Goal } from "../game-objects/Goal";
 import { Particle } from "../game-objects/Particle";
 
-export class GoalCollisionBehavior implements IBehavior {
+export class GoalCollisionBehavior implements IBehavior<IGameObject> {
   bounce: boolean;
 
   constructor(bounce: boolean = false) {

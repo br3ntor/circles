@@ -19,7 +19,7 @@ export class Guardian implements IGameObject {
   circlVelocity: number;
   distanceFromCenter: number;
   state: GuardianState;
-  behaviorManager: BehaviorManager;
+  behaviorManager: BehaviorManager<Guardian>;
   centerPoint: Vector2;
 
   constructor(
@@ -40,7 +40,7 @@ export class Guardian implements IGameObject {
     this.circlVelocity = 0.2;
     this.distanceFromCenter = distanceFromCenter;
     this.state = "orbiting";
-    this.behaviorManager = new BehaviorManager();
+    this.behaviorManager = new BehaviorManager<Guardian>();
     this.behaviorManager.addBehavior(new GuardianOrbitBehavior());
     this.centerPoint = new Vector2(goal.x, goal.y);
   }

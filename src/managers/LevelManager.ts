@@ -1,7 +1,14 @@
 import { Game } from "../game";
 import { Guardian, Player } from "../game-objects";
 import { levels } from "../config/level-configs";
-import { UnifiedEmitter } from "../particle-emitters/UnifiedEmitter";
+import { PatternEmitter } from "../particle-emitters/PatternEmitter";
+import {
+  EmitterConfig,
+  PatternEmitterConfig,
+} from "../particle-emitters/types";
+import { CirclePattern } from "../particle-patterns/CirclePattern";
+import { RandomPattern } from "../particle-patterns/RandomPattern";
+import { ParticleEmitter } from "../particle-emitters/ParticleEmitter";
 
 export class LevelManager {
   game: Game;
@@ -23,8 +30,7 @@ export class LevelManager {
     this.game.player = new Player(50, this.game.canvas.height / 2, 30);
     this.game.goal.fill = false;
 
-    this.game.particleManager.createPattern(levelConfig);
-    this.createEmitters(levelConfig);
+    this.loadEmitters(levelConfig);
     this.createGuardians();
 
     if (levelConfig.colorScheme) {
@@ -49,16 +55,36 @@ export class LevelManager {
     }
   }
 
-  createEmitters(levelConfig: (typeof levels)[0]) {
+  loadEmitters(levelConfig: (typeof levels)[0]) {
     if (!levelConfig.emitters) {
       return;
     }
 
     for (const emitterConfig of levelConfig.emitters) {
-      const emitter = new UnifiedEmitter(
-        this.game.particleManager,
-        emitterConfig
-      );
+      let emitter;
+      if (emitterConfig.type === "pattern") {
+        let pattern;
+        switch (emitterConfig.pattern) {
+          case "circle":
+            pattern = new CirclePattern();
+            break;
+          case "random":
+            pattern = new RandomPattern();
+            break;
+          default:
+            pattern = new RandomPattern();
+        }
+        emitter = new PatternEmitter(
+          this.game.particleManager,
+          emitterConfig as PatternEmitterConfig,
+          pattern
+        );
+      } else {
+        emitter = new ParticleEmitter(
+          this.game.particleManager,
+          emitterConfig as EmitterConfig
+        );
+      }
       this.game.emitterManager.addEmitter(emitter);
     }
   }

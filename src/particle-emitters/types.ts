@@ -1,4 +1,4 @@
-import { BehaviorConfig } from "../config/level-configs";
+import { BehaviorConfig } from "../particle-behaviors/types";
 import { Vector2 } from "../game-objects/Vector2";
 import { Range } from "../lib/utils";
 
@@ -15,7 +15,7 @@ export interface Emitter {
    * Called every frame to update the emitter's state and potentially create particles.
    * @param deltaTime The time elapsed since the last frame, in seconds.
    */
-  update(deltaTime: number): void;
+  update(deltaTime: number, time: number): void;
 
   /**
    * Determines if the emitter has completed its lifecycle (e.g., finite duration).
@@ -28,18 +28,35 @@ export interface Emitter {
  * A configuration object used to define and create a new Emitter instance.
  * This allows for creating complex emitters from a level configuration file.
  */
-export interface EmitterConfig {
+interface BaseEmitterConfig {
   position: { x: number; y: number };
-  rate: number;
   duration?: number;
-  direction?: { x: number; y: number };
-  angle?: number; // 0-1, where 0 is right and it proceeds clockwise
-  spread?: number; // in degrees
   particleOptions: {
     behaviors: BehaviorConfig[];
     size?: number | (() => number) | Range;
     color?: string | (() => string);
     lifetime?: number;
     speed?: number;
+    velocity?: { x: number; y: number } | (() => Vector2);
   };
 }
+
+export interface ParticleEmitterConfig extends BaseEmitterConfig {
+  type: "unified";
+  rate: number;
+  direction?: { x: number; y: number };
+  angle?: number; // 0-1, where 0 is right and it proceeds clockwise
+  spread?: number; // in degrees
+}
+
+/**
+ * Configuration for a PatternBurstEmitter.
+ */
+export interface PatternEmitterConfig extends BaseEmitterConfig {
+  type: "pattern";
+  pattern: "circle" | "star" | "wave" | "spiral" | "random" | "orbit";
+  patternConfig: any; // This will be defined more strictly later
+  rate?: number; // Optional: for repeating bursts
+}
+
+export type EmitterConfig = ParticleEmitterConfig | PatternEmitterConfig;
