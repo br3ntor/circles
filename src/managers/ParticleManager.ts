@@ -28,9 +28,13 @@ export class ParticleManager {
   }
 
   update(deltaTime: number, time: number): void {
-    // Update particles
-    this.particles.forEach((p) => p.update(deltaTime, time));
-    this.particles = this.particles.filter((p) => p.isAlive());
+    for (let i = this.particles.length - 1; i >= 0; i--) {
+      const particle = this.particles[i];
+      particle.update(deltaTime, time);
+      if (!particle.isAlive()) {
+        this.particles.splice(i, 1);
+      }
+    }
   }
 
   draw(ctx: CanvasRenderingContext2D): void {

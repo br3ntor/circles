@@ -82,12 +82,12 @@ export class PlayingState extends LevelState {
   public update(deltaTime: number, time: number): void {
     super.update(deltaTime, time);
     this.game.emitterManager.update(deltaTime, time);
-    const collidables = [
+    this.game.collisionManager.checkCollisions(
+      this.game.particleManager.getParticles(),
       this.game.player,
-      ...this.game.particleManager.getParticles(),
-      ...this.game.guardians,
-    ];
-    this.game.collisionManager.checkCollisions(collidables, this.game.goal);
+      this.game.guardians,
+      this.game.goal
+    );
     this.game.player.update(this.game.mouse, deltaTime);
     this.game.guardians.forEach((guardian) =>
       guardian.update(deltaTime, this.game.time)

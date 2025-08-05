@@ -73,7 +73,7 @@ export const getLevels = (game: Game): LevelConfig[] => [
         position: () =>
           new Vector2(game.canvas.width / 2, game.canvas.height / 2 - 50),
         rate: 3,
-        duration: 1,
+        duration: 3,
         patternConfig: {
           count: 20,
           radius: 150,
@@ -81,7 +81,7 @@ export const getLevels = (game: Game): LevelConfig[] => [
         particleOptions: {
           behaviors: [
             { type: "wall", mode: "collide" },
-            // { type: "collision", mode: "resolve" },
+            { type: "collision", mode: "resolve" },
             // { type: "lighting", mode: "lightUp" },
           ],
           size: 20,

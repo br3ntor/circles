@@ -4,16 +4,26 @@ import type { Player } from "../game-objects/Player";
 import type { Guardian } from "../game-objects/Guardian";
 import { Vector2 } from "../game-objects/Vector2";
 import { WallBehavior } from "../particle-behaviors";
+import { Quadtree } from "../lib/Quadtree";
 
 type Collidable = Particle | Player | Guardian | Goal;
+type QuadtreeObject = Player | Particle | Guardian;
 
 export class CollisionManager extends EventTarget {
   private canvas: HTMLCanvasElement;
   private activeCollisions = new Set<string>();
+  private quadtree: Quadtree<QuadtreeObject>;
 
   constructor(canvas: HTMLCanvasElement) {
     super();
     this.canvas = canvas;
+    const boundary = {
+      x: 0,
+      y: 0,
+      width: this.canvas.width,
+      height: this.canvas.height,
+    };
+    this.quadtree = new Quadtree<QuadtreeObject>(boundary, 4);
   }
 
   private getCollisionKey(obj1: Collidable, obj2: Collidable): string {
@@ -57,36 +67,37 @@ export class CollisionManager extends EventTarget {
   }
 
   public checkCollisions(
-    objects: Exclude<Collidable, Goal>[],
+    particles: Particle[],
+    player?: Player,
+    guardians: Guardian[] = [],
     goal?: Goal
   ): void {
+    this.quadtree.clear();
+    const objects: QuadtreeObject[] = [...particles, ...guardians];
+    if (player) {
+      objects.push(player);
+    }
+    for (const obj of objects) {
+      this.quadtree.insert(obj);
+    }
+
     const currentFrameCollisions = new Set<string>();
 
-    // Reset ghost collision flags
-    for (const obj of objects) {
-      if ("isGhostColliding" in obj) {
-        obj.isGhostColliding = false;
-      }
-    }
+    for (const obj1 of objects) {
+      const range = {
+        x: obj1.position.x - obj1.radius,
+        y: obj1.position.y - obj1.radius,
+        width: obj1.radius * 2,
+        height: obj1.radius * 2,
+      };
+      const potentialCollisions = this.quadtree.query(range);
 
-    if (goal) {
-      this.checkParticleGoalCollisions(
-        objects.filter((obj) => obj instanceof Particle) as Particle[],
-        goal
-      );
-    }
-
-    for (let i = 0; i < objects.length; i++) {
-      for (let j = i + 1; j < objects.length; j++) {
-        const obj1 = objects[i];
-        const obj2 = objects[j];
+      for (const obj2 of potentialCollisions) {
+        if (obj1.id === obj2.id) continue;
 
         const obj1Positions = this.getWrappedPositions(obj1);
         const obj2Positions = this.getWrappedPositions(obj2);
 
-        // We run this even if not in seamless mode, it shouldn't be too much of a hit
-        // when not in seamless mode but prob good to not run at all if we can help it
-        // but will fix it later.
         for (const pos1 of obj1Positions) {
           for (const pos2 of obj2Positions) {
             if (pos1.distanceTo(pos2) < obj1.radius + obj2.radius) {
@@ -94,7 +105,6 @@ export class CollisionManager extends EventTarget {
               currentFrameCollisions.add(collisionKey);
 
               if (!this.activeCollisions.has(collisionKey)) {
-                // New collision
                 this.activeCollisions.add(collisionKey);
                 this.dispatchEvent(
                   new CustomEvent("collision-start", {
@@ -107,20 +117,9 @@ export class CollisionManager extends EventTarget {
                   })
                 );
               }
-
-              // Handle ghost collision flags
-              if (pos1 !== obj1.position && "isGhostColliding" in obj1) {
-                obj1.isGhostColliding = true;
-              }
-              if (pos2 !== obj2.position && "isGhostColliding" in obj2) {
-                obj2.isGhostColliding = true;
-              }
-
-              // Break from inner loops once a collision is found for the pair
               goto_next_pair: break;
             }
           }
-          // Label for goto
           // @ts-ignore
           if (typeof goto_next_pair !== "undefined") break;
         }
@@ -142,6 +141,10 @@ export class CollisionManager extends EventTarget {
         }
         this.activeCollisions.delete(key);
       }
+    }
+
+    if (goal) {
+      this.checkParticleGoalCollisions(particles, goal);
     }
   }
 
