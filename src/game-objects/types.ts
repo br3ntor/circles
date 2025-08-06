@@ -21,12 +21,6 @@ import { IBehavior } from "../managers/BehaviorManager.js";
 
 export interface ParticleBehavior extends IBehavior<IGameObject> {
   update(particle: IGameObject, deltaTime: number, time: number): void;
-  handleCollision?(
-    particle: IGameObject,
-    other: IGameObject,
-    position1: Vector2,
-    position2: Vector2
-  ): void;
 }
 
 export interface ConfigurableParticleOptions {

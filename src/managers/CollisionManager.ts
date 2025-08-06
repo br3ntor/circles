@@ -1,7 +1,7 @@
 import type { Goal } from "../game-objects/Goal";
 import { Particle } from "../game-objects/Particle";
 import type { Player } from "../game-objects/Player";
-import type { Guardian } from "../game-objects/Guardian";
+import { Guardian } from "../game-objects/Guardian";
 import { Vector2 } from "../game-objects/Vector2";
 import { WallBehavior } from "../particle-behaviors";
 import { Quadtree } from "../lib/Quadtree";
@@ -213,6 +213,55 @@ export class CollisionManager extends EventTarget {
             },
           })
         );
+      }
+
+      // Call handleCollision on behaviors
+      if (obj1 instanceof Particle) {
+        for (const behavior of obj1.behaviorManager.behaviors) {
+          if (behavior.handleCollision) {
+            behavior.handleCollision(
+              obj1,
+              obj2,
+              bestCollision.pos1,
+              bestCollision.pos2
+            );
+          }
+        }
+      } else if (obj1 instanceof Guardian) {
+        for (const behavior of obj1.behaviorManager.behaviors) {
+          if (behavior.handleCollision) {
+            behavior.handleCollision(
+              obj1,
+              obj2,
+              bestCollision.pos1,
+              bestCollision.pos2
+            );
+          }
+        }
+      }
+
+      if (obj2 instanceof Particle) {
+        for (const behavior of obj2.behaviorManager.behaviors) {
+          if (behavior.handleCollision) {
+            behavior.handleCollision(
+              obj2,
+              obj1,
+              bestCollision.pos2,
+              bestCollision.pos1
+            );
+          }
+        }
+      } else if (obj2 instanceof Guardian) {
+        for (const behavior of obj2.behaviorManager.behaviors) {
+          if (behavior.handleCollision) {
+            behavior.handleCollision(
+              obj2,
+              obj1,
+              bestCollision.pos2,
+              bestCollision.pos1
+            );
+          }
+        }
       }
 
       return true; // Collision was resolved

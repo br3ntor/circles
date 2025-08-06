@@ -1,5 +1,6 @@
 import { IGameObject } from "../game-objects/types";
 import { IBehavior } from "../managers/BehaviorManager";
+import { Vector2 } from "../game-objects/Vector2";
 
 export type LightingBehaviorMode = "none" | "lightUp";
 
@@ -29,7 +30,12 @@ export class LightingBehavior implements IBehavior<IGameObject> {
     }
   }
 
-  handleCollision(gameObject: IGameObject, other: IGameObject) {
+  handleCollision(
+    gameObject: IGameObject,
+    other: IGameObject,
+    position: Vector2,
+    otherPosition: Vector2
+  ) {
     if (this.mode === "lightUp") {
       gameObject.isLit = true;
       other.isLit = true;

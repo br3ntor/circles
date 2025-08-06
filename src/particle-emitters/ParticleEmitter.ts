@@ -72,20 +72,20 @@ export class ParticleEmitter implements Emitter {
     );
 
     // Resolve options that might be functions or ranges
-    const { size, color, ...restOptions } = this.config.particleOptions;
+    const { radius, color, ...restOptions } = this.config.particleOptions;
 
-    let finalSize;
-    if (typeof size === "function") {
-      finalSize = size();
+    let finalRadius;
+    if (typeof radius === "function") {
+      finalRadius = radius();
     } else if (
-      size &&
-      typeof size === "object" &&
-      "min" in size &&
-      "max" in size
+      radius &&
+      typeof radius === "object" &&
+      "min" in radius &&
+      "max" in radius
     ) {
-      finalSize = Math.random() * (size.max - size.min) + size.min;
+      finalRadius = Math.random() * (radius.max - radius.min) + radius.min;
     } else {
-      finalSize = size;
+      finalRadius = radius;
     }
 
     const finalColor = typeof color === "function" ? color() : color;
@@ -93,7 +93,7 @@ export class ParticleEmitter implements Emitter {
     const particleConfig: any = {
       ...restOptions,
       behaviors: behaviors,
-      radius: finalSize,
+      radius: finalRadius,
       color: finalColor,
       centerPoint: this.position.clone(),
     };

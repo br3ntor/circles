@@ -17,20 +17,20 @@ export const animatedMainMenuLevels: AnimatedMainMenuConfig[] = [
         position: new Vector2(0, 0), // Position doesn't matter for this pattern
         patternConfig: {
           // density: 0.3,
-          count: 2,
+          count: 20,
         },
         particleOptions: {
           behaviors: [
-            { type: "wall", mode: "collide" },
+            { type: "wall", mode: "teleport" },
             { type: "collision", mode: "resolve" },
             { type: "lighting", mode: "lightUp" },
           ],
-          size: 200,
+          radius: 40,
           color: () => getRandomColorFromScheme("aurora"),
           velocity: () =>
             new Vector2(
-              (Math.random() - 0.5) * 1500,
-              (Math.random() - 0.5) * 1500
+              (Math.random() - 0.5) * 300,
+              (Math.random() - 0.5) * 300
             ),
         },
       },

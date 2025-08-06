@@ -33,7 +33,7 @@ export const getLevels = (game: Game): LevelConfig[] => [
             { type: "collision", mode: "resolve" },
             { type: "lighting", mode: "lightUp" },
           ],
-          size: 80,
+          radius: 80,
           color: () => getRandomColorFromScheme("aurora"),
           velocity: () =>
             new Vector2(
@@ -62,7 +62,7 @@ export const getLevels = (game: Game): LevelConfig[] => [
             { type: "collision", mode: "resolve" },
             { type: "lighting", mode: "lightUp" },
           ],
-          size: 20,
+          radius: 20,
           color: () => getRandomColorFromScheme("aurora"),
           velocity: () =>
             new Vector2(
@@ -92,7 +92,7 @@ export const getLevels = (game: Game): LevelConfig[] => [
             { type: "collision", mode: "repel" },
             { type: "lighting", mode: "lightUp" },
           ],
-          size: 20,
+          radius: 20,
           color: () => getRandomColorFromScheme("synthwave"),
           velocity: new Vector2(200, 0),
         },
@@ -114,7 +114,7 @@ export const getLevels = (game: Game): LevelConfig[] => [
             { type: "collision", mode: "resolve" },
             // { type: "lighting", mode: "lightUp" },
           ],
-          size: 20,
+          radius: 20,
           color: () => getRandomColorFromScheme("synthwave"),
           velocity: new Vector2(200, 0),
           // lifetime: 2,

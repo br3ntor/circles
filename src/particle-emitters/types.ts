@@ -53,7 +53,7 @@ interface BaseEmitterConfig {
   duration?: number;
   particleOptions: {
     behaviors: BehaviorConfig[];
-    size?: number | (() => number) | Range;
+    radius?: number | (() => number) | Range;
     color?: string | (() => string);
     lifetime?: number;
     speed?: number;
