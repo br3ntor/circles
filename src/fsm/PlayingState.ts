@@ -17,19 +17,10 @@ export class PlayingState extends LevelState {
     if (currentMusic) {
       this.game.soundManager.playMusic(currentMusic);
     }
-
-    this.game.collisionManager.addEventListener(
-      "particle-goal-collision",
-      this.handleParticleGoalCollision
-    );
   }
 
   public exit(): void {
     super.exit();
-    this.game.collisionManager.removeEventListener(
-      "particle-goal-collision",
-      this.handleParticleGoalCollision
-    );
   }
 
   protected onCollisionStart = (event: Event) => {
@@ -51,12 +42,8 @@ export class PlayingState extends LevelState {
     }
 
     if (object1 instanceof Guardian || object2 instanceof Guardian) {
-      const guardian = (
-        object1 instanceof Guardian ? object1 : object2
-      ) as Guardian;
       const other = object1 instanceof Guardian ? object2 : object1;
       if (other instanceof Particle) {
-        guardian.handleCollision(other);
         const lightingBehavior = other.behaviorManager.findBehavior(
           (b): b is LightingBehavior => b instanceof LightingBehavior
         );
@@ -65,18 +52,6 @@ export class PlayingState extends LevelState {
         }
       }
     }
-  };
-
-  private handleParticleGoalCollision = (event: Event) => {
-    const customEvent = event as CustomEvent;
-    const { particle, goal, position, goalPosition } = customEvent.detail;
-    // this.game.soundManager.playSound("particle-goal-collision");
-    particle.behaviorManager.handleCollision(
-      particle,
-      goal,
-      position,
-      goalPosition
-    );
   };
 
   public update(deltaTime: number, time: number): void {
@@ -90,11 +65,13 @@ export class PlayingState extends LevelState {
     );
 
     // Then check for collisions
+    this.game.collisionManager.setDeltaTime(deltaTime);
     this.game.collisionManager.checkCollisions(
       this.game.particleManager.getParticles(),
       this.game.player,
       this.game.guardians,
-      this.game.goal
+      this.game.goal,
+      3 // maxResolutionPasses
     );
 
     // Goal is reached! Level Complete!

@@ -7,7 +7,7 @@ import {
   PatternEmitterConfig,
 } from "../particle-emitters/types";
 import { CirclePattern } from "../particle-patterns/CirclePattern";
-import { RandomPattern } from "../particle-patterns/RandomPatternPoisson";
+import { RandomPattern } from "../particle-patterns/RandomPattern";
 import { ParticleEmitter } from "../particle-emitters/ParticleEmitter";
 
 export class LevelManager {

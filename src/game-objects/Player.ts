@@ -1,5 +1,3 @@
-import { distance } from "../lib/utils.js";
-import { Particle } from "./Particle.js";
 import { Vector2 } from "./Vector2.js";
 import ThemeManager from "../managers/ThemeManager.js";
 
@@ -9,15 +7,19 @@ export class Player implements IGameObject {
   id: string;
   static nextId = 0;
   position: Vector2;
+  velocity: Vector2;
   speed: number;
   radius: number;
+  mass: number;
   color: string;
 
   constructor(x: number, y: number, radius: number, color?: string) {
     this.id = `player-${Player.nextId++}`;
     this.position = new Vector2(x, y);
+    this.velocity = new Vector2(0, 0);
     this.speed = 1;
     this.radius = radius;
+    this.mass = 1;
     this.color = color ?? "#DEDEDE";
   }
 
@@ -48,9 +50,9 @@ export class Player implements IGameObject {
     }
 
     const normalizedDirection = direction.normalize();
-    const velocity = normalizedDirection.multiply(this.speed * 100);
+    this.velocity = normalizedDirection.multiply(this.speed * 100);
 
-    this.position = this.position.add(velocity.multiply(deltaTime));
+    this.position = this.position.add(this.velocity.multiply(deltaTime));
     this.constrainToBounds();
   }
 
@@ -63,16 +65,5 @@ export class Player implements IGameObject {
       this.radius + 1,
       Math.min(innerHeight - this.radius, this.y)
     );
-  }
-
-  detectCollision(particles: Particle[]): boolean {
-    for (const particle of particles) {
-      const dist = distance(this.x, this.y, particle.x, particle.y);
-      if (dist - this.radius - particle.radius <= 0) {
-        particle.fillOpacity = 1;
-        return true;
-      }
-    }
-    return false;
   }
 }

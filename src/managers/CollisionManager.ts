@@ -5,15 +5,18 @@ import type { Guardian } from "../game-objects/Guardian";
 import { Vector2 } from "../game-objects/Vector2";
 import { WallBehavior } from "../particle-behaviors";
 import { Quadtree } from "../lib/Quadtree";
+import resolveCollision, { Collidable } from "../lib/elastic-collision";
+import { CollisionBehavior } from "../particle-behaviors/CollisionBehavior";
 
-type Collidable = Particle | Player | Guardian | Goal;
+type CollidableObject = Particle | Player | Guardian | Goal;
 type QuadtreeObject = Player | Particle | Guardian;
 
 export class CollisionManager extends EventTarget {
   private canvas: HTMLCanvasElement;
   private activeCollisions = new Set<string>();
   private quadtree: Quadtree<QuadtreeObject>;
-  public useQuadtree: boolean = false; // Set to true to use Quadtree
+  public useQuadtree: boolean = true;
+  private deltaTime: number = 1 / 60; // Default to 60 FPS, should be set externally
 
   constructor(canvas: HTMLCanvasElement) {
     super();
@@ -27,16 +30,21 @@ export class CollisionManager extends EventTarget {
     this.quadtree = new Quadtree<QuadtreeObject>(boundary, 4);
   }
 
-  private getCollisionKey(obj1: Collidable, obj2: Collidable): string {
-    // Ensure consistent order for the key
+  public setDeltaTime(dt: number): void {
+    this.deltaTime = dt;
+  }
+
+  private getCollisionKey(
+    obj1: CollidableObject,
+    obj2: CollidableObject
+  ): string {
     const ids = [obj1.id, obj2.id].sort();
     return ids.join("-");
   }
 
-  public getWrappedPositions(object: Collidable): Vector2[] {
+  public getWrappedPositions(object: CollidableObject): Vector2[] {
     const positions: Vector2[] = [object.position];
 
-    // Only apply wrapping logic for particles with seamless wall behavior
     if (object instanceof Particle) {
       const wallBehavior = object.behaviorManager.findBehavior(
         (b) => b instanceof WallBehavior
@@ -47,13 +55,11 @@ export class CollisionManager extends EventTarget {
         const { x, y } = object.position;
         const r = object.radius;
 
-        // Ghost positions for seamless wrapping
         if (x < r) positions.push(new Vector2(x + width, y));
         if (x > width - r) positions.push(new Vector2(x - width, y));
         if (y < r) positions.push(new Vector2(x, y + height));
         if (y > height - r) positions.push(new Vector2(x, y - height));
 
-        // Corner ghosts
         if (x < r && y < r) positions.push(new Vector2(x + width, y + height));
         if (x > width - r && y < r)
           positions.push(new Vector2(x - width, y + height));
@@ -71,17 +77,26 @@ export class CollisionManager extends EventTarget {
     particles: Particle[],
     player?: Player,
     guardians: Guardian[] = [],
-    goal?: Goal
+    goal?: Goal,
+    maxResolutionPasses: number = 3
   ): void {
     const objects: QuadtreeObject[] = [...particles, ...guardians];
     if (player) {
       objects.push(player);
     }
 
-    if (this.useQuadtree) {
-      this.checkCollisionsWithQuadtree(objects);
-    } else {
-      this.checkCollisionsBruteForce(objects);
+    // Multiple resolution passes to handle cascading collisions
+    for (let pass = 0; pass < maxResolutionPasses; pass++) {
+      let collisionsResolved = false;
+
+      if (this.useQuadtree) {
+        collisionsResolved = this.checkCollisionsWithQuadtree(objects);
+      } else {
+        collisionsResolved = this.checkCollisionsBruteForce(objects);
+      }
+
+      // Early exit if no collisions were resolved this pass
+      if (!collisionsResolved) break;
     }
 
     if (goal) {
@@ -89,21 +104,28 @@ export class CollisionManager extends EventTarget {
     }
   }
 
-  private checkCollisionsWithQuadtree(objects: QuadtreeObject[]): void {
+  private checkCollisionsWithQuadtree(objects: QuadtreeObject[]): boolean {
     this.quadtree.clear();
     for (const obj of objects) {
       this.quadtree.insert(obj);
     }
 
     const currentFrameCollisions = new Set<string>();
+    let collisionsResolved = false;
 
     for (const obj1 of objects) {
+      // Expand query range based on velocity for fast-moving objects
+      const velocityMagnitude = obj1.velocity?.magnitude() || 0;
+      const velocityExpansion = velocityMagnitude * this.deltaTime * 2; // 2x for safety margin
+      const expansion = Math.max(velocityExpansion, obj1.radius * 0.1); // Minimum 10% radius expansion
+
       const range = {
-        x: obj1.position.x - obj1.radius,
-        y: obj1.position.y - obj1.radius,
-        width: obj1.radius * 2,
-        height: obj1.radius * 2,
+        x: obj1.position.x - obj1.radius - expansion,
+        y: obj1.position.y - obj1.radius - expansion,
+        width: (obj1.radius + expansion) * 2,
+        height: (obj1.radius + expansion) * 2,
       };
+
       const potentialCollisions = this.quadtree.query(range);
 
       for (const obj2 of potentialCollisions) {
@@ -112,55 +134,161 @@ export class CollisionManager extends EventTarget {
         const collisionKey = this.getCollisionKey(obj1, obj2);
         if (currentFrameCollisions.has(collisionKey)) continue;
 
-        this.handleCollision(obj1, obj2, currentFrameCollisions);
+        if (this.handleCollision(obj1, obj2, currentFrameCollisions)) {
+          collisionsResolved = true;
+        }
       }
     }
+
     this.updateActiveCollisions(currentFrameCollisions, objects);
+    return collisionsResolved;
   }
 
-  private checkCollisionsBruteForce(objects: QuadtreeObject[]): void {
+  private checkCollisionsBruteForce(objects: QuadtreeObject[]): boolean {
     const currentFrameCollisions = new Set<string>();
+    let collisionsResolved = false;
+
     for (let i = 0; i < objects.length; i++) {
       for (let j = i + 1; j < objects.length; j++) {
         const obj1 = objects[i];
         const obj2 = objects[j];
-        this.handleCollision(obj1, obj2, currentFrameCollisions);
+        if (this.handleCollision(obj1, obj2, currentFrameCollisions)) {
+          collisionsResolved = true;
+        }
       }
     }
+
     this.updateActiveCollisions(currentFrameCollisions, objects);
+    return collisionsResolved;
   }
 
   private handleCollision(
     obj1: QuadtreeObject,
     obj2: QuadtreeObject,
     currentFrameCollisions: Set<string>
-  ) {
+  ): boolean {
     const obj1Positions = this.getWrappedPositions(obj1);
     const obj2Positions = this.getWrappedPositions(obj2);
 
+    let bestCollision: {
+      pos1: Vector2;
+      pos2: Vector2;
+      distance: number;
+    } | null = null;
+
+    // Find the closest collision among all wrapped positions
     for (const pos1 of obj1Positions) {
       for (const pos2 of obj2Positions) {
-        if (pos1.distanceTo(pos2) < obj1.radius + obj2.radius) {
-          const collisionKey = this.getCollisionKey(obj1, obj2);
-          currentFrameCollisions.add(collisionKey);
-
-          if (!this.activeCollisions.has(collisionKey)) {
-            this.activeCollisions.add(collisionKey);
-            this.dispatchEvent(
-              new CustomEvent("collision-start", {
-                detail: {
-                  object1: obj1,
-                  object2: obj2,
-                  position1: pos1,
-                  position2: pos2,
-                },
-              })
-            );
+        const distance = pos1.distanceTo(pos2);
+        if (distance < obj1.radius + obj2.radius) {
+          if (!bestCollision || distance < bestCollision.distance) {
+            bestCollision = { pos1, pos2, distance };
           }
-          return; // Exit after finding the first collision between the pair
         }
       }
     }
+
+    if (bestCollision) {
+      const collisionKey = this.getCollisionKey(obj1, obj2);
+      currentFrameCollisions.add(collisionKey);
+
+      // Immediate collision resolution
+      this.resolveCollisionImmediately(
+        obj1,
+        obj2,
+        bestCollision.pos1,
+        bestCollision.pos2
+      );
+
+      // Dispatch event for other systems (audio, effects, etc.)
+      if (!this.activeCollisions.has(collisionKey)) {
+        this.activeCollisions.add(collisionKey);
+        this.dispatchEvent(
+          new CustomEvent("collision-start", {
+            detail: {
+              object1: obj1,
+              object2: obj2,
+              position1: bestCollision.pos1,
+              position2: bestCollision.pos2,
+            },
+          })
+        );
+      }
+
+      return true; // Collision was resolved
+    }
+
+    return false; // No collision
+  }
+
+  private resolveCollisionImmediately(
+    obj1: QuadtreeObject,
+    obj2: QuadtreeObject,
+    pos1: Vector2,
+    pos2: Vector2
+  ): void {
+    // Get collision behaviors
+    const obj1Behavior = this.getCollisionBehavior(obj1);
+    const obj2Behavior = this.getCollisionBehavior(obj2);
+
+    // Use the more restrictive behavior mode
+    const mode1 = obj1Behavior?.mode || "none";
+    const mode2 = obj2Behavior?.mode || "none";
+
+    // Priority: resolve > repel > none
+    const effectiveMode = this.getEffectiveMode(mode1, mode2);
+
+    if (effectiveMode === "resolve") {
+      if (this.isCollidable(obj1) && this.isCollidable(obj2)) {
+        resolveCollision(obj1, obj2, pos1, pos2);
+
+        // Apply slight velocity damping for stability
+        const damping = 0.999;
+        obj1.velocity = obj1.velocity.multiply(damping);
+        obj2.velocity = obj2.velocity.multiply(damping);
+      }
+    } else if (effectiveMode === "repel") {
+      this.applyRepulsion(obj1, obj2, pos1, pos2);
+    }
+  }
+
+  private getCollisionBehavior(
+    obj: QuadtreeObject
+  ): CollisionBehavior | undefined {
+    if ("behaviorManager" in obj && obj.behaviorManager) {
+      return obj.behaviorManager.findBehavior(
+        (b) => b instanceof CollisionBehavior
+      ) as CollisionBehavior | undefined;
+    }
+    return undefined;
+  }
+
+  private getEffectiveMode(
+    mode1: "resolve" | "repel" | "none",
+    mode2: "resolve" | "repel" | "none"
+  ): "resolve" | "repel" | "none" {
+    const priority = { resolve: 3, repel: 2, none: 1 };
+    return priority[mode1] >= priority[mode2] ? mode1 : mode2;
+  }
+
+  private applyRepulsion(
+    obj1: QuadtreeObject,
+    obj2: QuadtreeObject,
+    pos1: Vector2,
+    pos2: Vector2
+  ): void {
+    const repulsionStrength = 10;
+    const direction = pos1.subtract(pos2).normalize();
+    const force = direction.multiply(repulsionStrength);
+
+    if (obj1.velocity && obj2.velocity) {
+      obj1.velocity = obj1.velocity.add(force);
+      obj2.velocity = obj2.velocity.subtract(force);
+    }
+  }
+
+  private isCollidable(obj: any): obj is Collidable {
+    return obj.velocity !== undefined && obj.mass !== undefined;
   }
 
   private updateActiveCollisions(
@@ -188,7 +316,6 @@ export class CollisionManager extends EventTarget {
     for (const particle of particles) {
       const distance = particle.position.distanceTo(goal.position);
       if (distance < particle.radius + goal.radius) {
-        // Collision detected, dispatch an event
         this.dispatchEvent(
           new CustomEvent("particle-goal-collision", {
             detail: {

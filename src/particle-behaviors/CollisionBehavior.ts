@@ -1,12 +1,7 @@
-import { IGameObject, Vector2 } from "../game-objects";
+import { IGameObject } from "../game-objects";
 import { IBehavior } from "../managers/BehaviorManager";
-import resolveCollision, { Collidable } from "../lib/elastic-collision";
 
 export type CollisionBehaviorMode = "none" | "repel" | "resolve";
-
-function isCollidable(obj: IGameObject): obj is Collidable {
-  return obj.velocity !== undefined && obj.mass !== undefined;
-}
 
 export class CollisionBehavior implements IBehavior<IGameObject> {
   mode: CollisionBehaviorMode;
@@ -16,31 +11,28 @@ export class CollisionBehavior implements IBehavior<IGameObject> {
   }
 
   update(gameObject: IGameObject): void {
-    // Collision detection is now handled by the central CollisionManager
+    // Collision detection and resolution is now handled by the central CollisionManager
+    // This method is kept for interface compliance but doesn't need to do anything
   }
 
-  handleCollision(
-    gameObject: IGameObject,
-    other: IGameObject,
-    position1: Vector2,
-    position2: Vector2
-  ): CollisionBehaviorMode {
-    if (this.mode === "resolve") {
-      if (isCollidable(gameObject) && isCollidable(other)) {
-        resolveCollision(gameObject, other, position1, position2);
-      }
-      return "resolve";
-    } else if (this.mode === "repel") {
-      // Apply a gentle repulsion force instead of an instant resolution
-      const repulsionStrength = 10; // Adjust as needed
-      const direction = position1.subtract(position2).normalize();
-      const force = direction.multiply(repulsionStrength);
-      if (gameObject.velocity && other.velocity) {
-        gameObject.velocity = gameObject.velocity.add(force);
-        other.velocity = other.velocity.subtract(force);
-      }
-      return "repel";
-    }
-    return "none";
+  /**
+   * Get the current collision mode for this behavior
+   */
+  getMode(): CollisionBehaviorMode {
+    return this.mode;
+  }
+
+  /**
+   * Set the collision mode
+   */
+  setMode(mode: CollisionBehaviorMode): void {
+    this.mode = mode;
+  }
+
+  /**
+   * Check if this behavior should participate in collision resolution
+   */
+  isActive(): boolean {
+    return this.mode !== "none";
   }
 }

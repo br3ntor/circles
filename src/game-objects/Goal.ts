@@ -9,18 +9,22 @@ export class Goal implements IGameObject {
   id: string;
   static nextId = 0;
   position: Vector2;
+  velocity: Vector2;
   x: number;
   y: number;
   radius: number;
+  mass: number;
   fill: boolean;
   behaviorManager: BehaviorManager<Goal>;
 
   constructor(x: number, y: number, radius: number) {
     this.id = `goal-${Goal.nextId++}`;
     this.position = new Vector2(x, y);
+    this.velocity = new Vector2(0, 0);
     this.x = x;
     this.y = y;
     this.radius = radius;
+    this.mass = Infinity;
     this.fill = false;
     this.behaviorManager = new BehaviorManager<Goal>();
   }
@@ -62,9 +66,8 @@ export class Goal implements IGameObject {
     if (dist < this.radius - player.radius) {
       this.fill = true;
       return true;
-    } else {
-      this.fill = false;
-      return false;
     }
+    this.fill = false;
+    return false;
   }
 }

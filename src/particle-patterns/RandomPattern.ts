@@ -13,43 +13,20 @@ import { RandomPatternConfig } from "../config/level-configs";
 
 export class RandomPattern implements IPattern {
   create(
-    {
-      behaviors,
-      options,
-      canvas,
-      goal,
-      particleCount: pc,
-    }: PatternCreatorInput,
+    { behaviors, options, canvas, goal }: PatternCreatorInput,
     config: RandomPatternConfig
   ): Particle[] {
     const wallOffset = 105;
-    let particleCount = pc;
-
     const resolvedRadius = resolve(options.radius);
-
-    if (config.density) {
-      particleCount = this.calculateParticleCount(
+    const particleCount =
+      config.count ??
+      this.calculateParticleCount(
         canvas,
         wallOffset,
         resolvedRadius,
-        config.density
+        config.density ?? 1
       );
-    }
 
-    // Use simple random placement for better distribution
-    if (config.density && config.density > 0.05) {
-      return this.createWithPoissonSampling(
-        canvas,
-        wallOffset,
-        goal,
-        behaviors,
-        options,
-        resolvedRadius,
-        particleCount
-      );
-    }
-
-    // Fall back to retry method for lower densities
     return this.createWithRetryMethod(
       canvas,
       wallOffset,
@@ -86,41 +63,6 @@ export class RandomPattern implements IPattern {
     );
 
     return Math.floor(maxPossibleParticles * density);
-  }
-
-  private createWithPoissonSampling(
-    canvas: HTMLCanvasElement,
-    wallOffset: number,
-    goal: { x: number; y: number; radius: number },
-    behaviors: any,
-    options: any,
-    resolvedRadius: number | Range | null | undefined,
-    targetCount: number
-  ): Particle[] {
-    const particles: Particle[] = [];
-    // const radiusConfig = resolvedRadius ?? 10;
-    // const avgRadius = getAverageValue(radiusConfig);
-    // const minDistance = avgRadius * 2.2; // Ensure no overlap with some spacing
-
-    // Try multiple random starting points to avoid clustering
-    const maxAttempts = Math.min(targetCount * 2, 500);
-
-    for (
-      let attempt = 0;
-      attempt < maxAttempts && particles.length < targetCount;
-      attempt++
-    ) {
-      const radius = this.getRadius(resolvedRadius);
-      const x = getRandomX(radius, wallOffset, canvas);
-      const y = getRandomY(radius, canvas);
-
-      if (this.isValidPosition(x, y, radius, goal, particles, radius)) {
-        const particle = this.createParticle(x, y, radius, behaviors, options);
-        particles.push(particle);
-      }
-    }
-
-    return particles;
   }
 
   private createWithRetryMethod(

@@ -16,7 +16,8 @@ export const animatedMainMenuLevels: AnimatedMainMenuConfig[] = [
         pattern: "random",
         position: new Vector2(0, 0), // Position doesn't matter for this pattern
         patternConfig: {
-          density: 0.3,
+          // density: 0.3,
+          count: 2,
         },
         particleOptions: {
           behaviors: [
@@ -24,12 +25,12 @@ export const animatedMainMenuLevels: AnimatedMainMenuConfig[] = [
             { type: "collision", mode: "resolve" },
             { type: "lighting", mode: "lightUp" },
           ],
-          size: 80,
+          size: 200,
           color: () => getRandomColorFromScheme("aurora"),
           velocity: () =>
             new Vector2(
-              (Math.random() - 0.5) * 400,
-              (Math.random() - 0.5) * 400
+              (Math.random() - 0.5) * 1500,
+              (Math.random() - 0.5) * 1500
             ),
         },
       },

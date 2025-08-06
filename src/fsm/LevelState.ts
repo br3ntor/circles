@@ -27,28 +27,10 @@ export abstract class LevelState extends State {
 
   protected onCollisionStart(event: Event) {
     const customEvent = event as CustomEvent;
-    const { object1, object2, position1, position2 } = customEvent.detail;
+    const { object1, object2 } = customEvent.detail;
 
-    const p1 = object1 instanceof Particle ? object1 : null;
-    const p2 = object2 instanceof Particle ? object2 : null;
-
-    if (p1 && p2) {
-      // The collision is resolved once for the pair.
-      // Calling it on p1 is sufficient as resolveCollision handles both particles.
-      const effectiveCollisionType = p1.behaviorManager.handleCollision(
-        p1,
-        p2,
-        position1,
-        position2
-      );
-
-      // Play sound only for specific collision types.
-      if (
-        effectiveCollisionType === "repel" ||
-        effectiveCollisionType === "resolve"
-      ) {
-        this.game.soundManager.playSound("particle-collision");
-      }
+    if (object1 instanceof Particle && object2 instanceof Particle) {
+      this.game.soundManager.playSound("particle-collision");
     }
   }
 

@@ -2,8 +2,6 @@ import { BehaviorManager } from "../managers/BehaviorManager.js";
 import { GuardianOrbitBehavior } from "../particle-behaviors/GuardianOrbitBehavior.js";
 import ThemeManager from "../managers/ThemeManager.js";
 import { Goal } from "./Goal.js";
-import { Particle } from "./Particle.js";
-import { Player } from "./Player.js";
 import { GuardianState, IGameObject } from "./types.js";
 import { Vector2 } from "./Vector2.js";
 
@@ -13,6 +11,7 @@ export class Guardian implements IGameObject {
   position: Vector2;
   velocity: Vector2;
   radius: number;
+  mass: number;
   radians: number;
   color: string;
   opacity: number;
@@ -34,6 +33,7 @@ export class Guardian implements IGameObject {
     this.position = new Vector2(x, y);
     this.velocity = new Vector2(0, 0);
     this.radius = radius;
+    this.mass = Infinity;
     this.radians = radians;
     this.color = "hsl(56deg, 0%, 87%)";
     this.opacity = 0.2;
@@ -72,14 +72,5 @@ export class Guardian implements IGameObject {
   // update(ctx: CanvasRenderingContext2D, particles: Particle_2[], goal: Goal) {
   update(deltaTime: number, time: number) {
     this.behaviorManager.update(this, deltaTime, time);
-  }
-
-  handleCollision(collidingObject: Player | Particle) {
-    // Light up particles and guardian on collision
-    // this.opacity = 0.6;
-    // this.color = collidingObject.color;
-    // if ("fillOpacity" in collidingObject) {
-    //   collidingObject.fillOpacity = 0.3;
-    // }
   }
 }
