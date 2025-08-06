@@ -1,4 +1,5 @@
-import { animatedMainMenuLevels } from "../config/animated-main-menu-configs";
+import { gameConfig } from "../config/game-config";
+import { getLevels } from "../config/level-configs";
 import { Game } from "../game";
 import { LeaderboardState } from "./LeaderboardState";
 import { LevelState } from "./LevelState";
@@ -32,10 +33,14 @@ export class MainMenuState extends LevelState {
     if (this.game.emitterManager.getEmitters().length === 0) {
       this.game.particleManager.clearParticles();
       this.game.emitterManager.clear();
-      const randomIndex = Math.floor(
-        Math.random() * animatedMainMenuLevels.length
-      );
-      const levelConfig = animatedMainMenuLevels[randomIndex];
+      const levels = getLevels(this.game);
+      let levelConfig;
+      if (gameConfig.useRandomLevelForMainMenu) {
+        const randomIndex = Math.floor(Math.random() * levels.length);
+        levelConfig = levels[randomIndex];
+      } else {
+        levelConfig = levels[0];
+      }
       this.game.levelManager.loadEmitters(levelConfig);
       this.game.animatedMainMenuManager.setColorScheme(levelConfig.colorScheme);
       this.game.emitterManager.initialEmit();
