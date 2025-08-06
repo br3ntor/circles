@@ -1,9 +1,9 @@
 import { Vector2 } from "./Vector2.js";
-import ThemeManager from "../managers/ThemeManager.js";
+import ThemeManager, { Theme } from "../managers/ThemeManager.js";
 
-import { IGameObject } from "./types";
+import { IGameObject, Themeable } from "./types";
 
-export class Player implements IGameObject {
+export class Player implements IGameObject, Themeable {
   id: string;
   static nextId = 0;
   position: Vector2;
@@ -21,6 +21,12 @@ export class Player implements IGameObject {
     this.radius = radius;
     this.mass = 1;
     this.color = color ?? "#DEDEDE";
+    this.updateTheme(ThemeManager.getCurrentTheme());
+  }
+
+  updateTheme(theme: Theme): void {
+    const colors = ThemeManager.getThemeColors();
+    this.color = colors.player;
   }
 
   get x() {
@@ -32,10 +38,9 @@ export class Player implements IGameObject {
   }
 
   draw(ctx: CanvasRenderingContext2D) {
-    const colors = ThemeManager.getThemeColors();
     ctx.beginPath();
     ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2, false);
-    ctx.fillStyle = colors.player;
+    ctx.fillStyle = this.color;
     ctx.fill();
   }
 

@@ -26,6 +26,7 @@ export class MainMenuState extends LevelState {
     super.enter();
     this.game.soundManager.playMusic("level1");
     this.game.timer.reset();
+    this.game.particleManager.unfreeze();
 
     // Only initialize the animated background if it's not already running
     if (this.game.emitterManager.getEmitters().length === 0) {

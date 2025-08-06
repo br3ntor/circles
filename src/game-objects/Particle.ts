@@ -1,8 +1,10 @@
 import { BehaviorManager } from "../managers/BehaviorManager.js";
 import { Vector2 } from "./Vector2.js";
-import { IGameObject, ParticleOptions } from "./types.js";
+import { IGameObject, ParticleOptions, Themeable } from "./types.js";
+import ThemeManager, { Theme } from "../managers/ThemeManager.js";
+import { gameConfig } from "../config/game-config.js";
 
-export class Particle implements IGameObject {
+export class Particle implements IGameObject, Themeable {
   id: string;
   static nextId = 0;
   position: Vector2;
@@ -40,10 +42,18 @@ export class Particle implements IGameObject {
     this.shouldRemove = false;
     this.lifetime = options.lifetime;
     this.isFrozen = options.isFrozen ?? false;
-    // this.fillOpacity = 0.02;
-    this.fillOpacity = 0.3;
-    this.initialFillOpacity = this.fillOpacity;
+    this.fillOpacity = 0;
+    this.initialFillOpacity = 0;
     this.isLit = false;
+    this.updateTheme(ThemeManager.getCurrentTheme());
+  }
+
+  updateTheme(theme: Theme): void {
+    const particleConfig = gameConfig.theme[theme].particle;
+    this.initialFillOpacity = particleConfig.initialOpacity;
+    if (!this.isLit) {
+      this.fillOpacity = this.initialFillOpacity;
+    }
   }
 
   get x() {

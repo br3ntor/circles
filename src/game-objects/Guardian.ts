@@ -1,11 +1,11 @@
 import { BehaviorManager } from "../managers/BehaviorManager.js";
 import { GuardianOrbitBehavior } from "../particle-behaviors/GuardianOrbitBehavior.js";
-import ThemeManager from "../managers/ThemeManager.js";
+import ThemeManager, { Theme } from "../managers/ThemeManager.js";
 import { Goal } from "./Goal.js";
-import { GuardianState, IGameObject } from "./types.js";
+import { GuardianState, IGameObject, Themeable } from "./types.js";
 import { Vector2 } from "./Vector2.js";
 
-export class Guardian implements IGameObject {
+export class Guardian implements IGameObject, Themeable {
   id: string;
   static nextId = 0;
   position: Vector2;
@@ -43,10 +43,15 @@ export class Guardian implements IGameObject {
     this.behaviorManager = new BehaviorManager<Guardian>();
     this.behaviorManager.addBehavior(new GuardianOrbitBehavior());
     this.centerPoint = new Vector2(goal.x, goal.y);
+    this.updateTheme(ThemeManager.getCurrentTheme());
+  }
+
+  updateTheme(theme: Theme): void {
+    const colors = ThemeManager.getThemeColors();
+    this.color = colors.wall;
   }
 
   draw(ctx: CanvasRenderingContext2D) {
-    const colors = ThemeManager.getThemeColors();
     ctx.beginPath();
     ctx.arc(
       this.position.x,
@@ -57,14 +62,14 @@ export class Guardian implements IGameObject {
       false
     );
     ctx.lineWidth = 2;
-    ctx.fillStyle = colors.wall;
+    ctx.fillStyle = this.color;
 
     ctx.save();
     ctx.globalAlpha = this.opacity;
     ctx.fill();
     ctx.restore();
 
-    ctx.strokeStyle = colors.wall;
+    ctx.strokeStyle = this.color;
     ctx.stroke();
     ctx.closePath(); // Not sure if necessary
   }

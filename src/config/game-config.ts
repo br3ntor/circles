@@ -15,7 +15,7 @@ export const gameConfig = {
   theme: {
     defaultTheme: "dark",
     light: {
-      background: "#DEDEDE",
+      background: "#cececeff",
       player: "#1A1A1A",
       wall: "#1A1A1A",
       goal: "#1A1A1A",
@@ -23,6 +23,11 @@ export const gameConfig = {
       muted: "#888888",
       // menu: "#E0E0E0",
       pause: "rgba(255, 255, 255, 0.8)",
+      particle: {
+        initialOpacity: 0.9,
+        collisionOpacity: 0.2,
+        fadeSpeed: 1.05,
+      },
     },
     dark: {
       background: "#0c0c0cff",
@@ -33,6 +38,11 @@ export const gameConfig = {
       muted: "#888888",
       // menu: "#333333",
       pause: "rgba(0, 0, 0, 0.5)",
+      particle: {
+        initialOpacity: 0.3,
+        collisionOpacity: 0.8,
+        fadeSpeed: 0.95,
+      },
     },
   },
   ui: {

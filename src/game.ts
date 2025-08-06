@@ -15,6 +15,7 @@ import { CollisionManager } from "./managers/CollisionManager";
 import { SoundManager } from "./managers/SoundManager";
 import { AnimatedMainMenuManager } from "./managers/AnimatedMainMenuManager";
 import { EmitterManager } from "./managers/EmitterManager";
+import ThemeManager, { Theme } from "./managers/ThemeManager";
 const isDev = import.meta.env.DEV;
 const baseAssetsPath = isDev
   ? "/circles/sounds"
@@ -73,7 +74,16 @@ export class Game {
     this.animatedMainMenuManager = new AnimatedMainMenuManager(this);
     this.isFrozen = false;
     this.emitterManager = new EmitterManager();
+    ThemeManager.subscribe(this.handleThemeChange);
   }
+
+  private handleThemeChange = (theme: Theme) => {
+    if (this.player) {
+      this.player.updateTheme(theme);
+    }
+    this.guardians.forEach((g) => g.updateTheme(theme));
+    this.particleManager.getParticles().forEach((p) => p.updateTheme(theme));
+  };
 
   public async init() {
     this.stateMachine.transitionTo(new LoadingState(this));

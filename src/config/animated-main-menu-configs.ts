@@ -16,24 +16,51 @@ export const animatedMainMenuLevels: AnimatedMainMenuConfig[] = [
         pattern: "random",
         position: new Vector2(0, 0), // Position doesn't matter for this pattern
         patternConfig: {
-          // density: 0.3,
-          count: 20,
+          density: 0.5,
         },
         particleOptions: {
           behaviors: [
-            { type: "wall", mode: "teleport" },
+            { type: "wall", mode: "collide" },
             { type: "collision", mode: "resolve" },
             { type: "lighting", mode: "lightUp" },
           ],
-          radius: 40,
+          radius: 20,
           color: () => getRandomColorFromScheme("aurora"),
           velocity: () =>
             new Vector2(
-              (Math.random() - 0.5) * 300,
-              (Math.random() - 0.5) * 300
+              (Math.random() - 0.5) * 400,
+              (Math.random() - 0.5) * 400
             ),
         },
       },
     ],
   },
+  // {
+  //   colorScheme: "aurora",
+  //   emitters: [
+  //     {
+  //       type: "pattern",
+  //       pattern: "random",
+  //       position: new Vector2(0, 0), // Position doesn't matter for this pattern
+  //       patternConfig: {
+  //         // density: 0.3,
+  //         count: 2,
+  //       },
+  //       particleOptions: {
+  //         behaviors: [
+  //           { type: "wall", mode: "collide" },
+  //           { type: "collision", mode: "resolve" },
+  //           { type: "lighting", mode: "lightUp" },
+  //         ],
+  //         radius: 200,
+  //         color: () => getRandomColorFromScheme("aurora"),
+  //         velocity: () =>
+  //           new Vector2(
+  //             (Math.random() - 0.5) * 300,
+  //             (Math.random() - 0.5) * 300
+  //           ),
+  //       },
+  //     },
+  //   ],
+  // },
 ];

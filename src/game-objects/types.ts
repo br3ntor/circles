@@ -1,6 +1,12 @@
 import { Range } from "../lib/utils.js";
 import { Vector2 } from "./Vector2.js";
 
+import { Theme } from "../managers/ThemeManager.js";
+
+export interface Themeable {
+  updateTheme(theme: Theme): void;
+}
+
 export interface IGameObject {
   id: string;
   position: Vector2;
@@ -13,6 +19,7 @@ export interface IGameObject {
   initialFillOpacity?: number;
   isLit?: boolean;
   [key: string]: any;
+  updateTheme?(theme: Theme): void;
 }
 
 export type GuardianState = "orbiting" | "returning" | "returned";

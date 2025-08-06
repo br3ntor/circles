@@ -50,6 +50,9 @@ export class PatternEmitter extends ParticleEmitter {
       },
       this.patternConfig
     );
-    this.createdParticles.forEach((p) => this.particleManager.addParticle(p));
+
+    this.createdParticles.forEach((p) => {
+      this.particleManager.addParticle(p);
+    });
   }
 }
