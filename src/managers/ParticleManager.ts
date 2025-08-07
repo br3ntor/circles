@@ -32,7 +32,14 @@ export class ParticleManager {
       const particle = this.particles[i];
       particle.update(deltaTime, time);
       if (!particle.isAlive()) {
-        this.particles.splice(i, 1);
+        // Caveat on "Swap and Pop":
+        // This technique is fast (O(1)), but it does not preserve the order of particles.
+        // If rendering order or other sequential logic is important, this method may cause issues.
+        // In such cases, stick with splice() or use a deferred removal strategy.
+        const lastParticle = this.particles.pop();
+        if (lastParticle && lastParticle !== particle) {
+          this.particles[i] = lastParticle;
+        }
       }
     }
   }
