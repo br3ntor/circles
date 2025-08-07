@@ -99,7 +99,7 @@ export class ParticleEmitter implements Emitter {
     };
 
     // If direction or angle is provided, give the particle an initial velocity
-    if (this.config.type === "unified") {
+    if (this.config.type === "particle") {
       const config = this.config as ParticleEmitterConfig;
       if (config.direction || config.angle !== undefined) {
         let baseDirection: Vector2;

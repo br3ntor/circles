@@ -8,8 +8,7 @@ import {
   Range,
   resolve,
 } from "../lib/utils";
-import { IPattern, PatternCreatorInput } from "./types";
-import { RandomPatternConfig } from "../config/level-configs";
+import { IPattern, PatternCreatorInput, RandomPatternConfig } from "./types";
 
 export class RandomPattern implements IPattern {
   create(

@@ -3,11 +3,6 @@ import { EmitterConfig } from "../particle-emitters/types";
 import { Vector2 } from "../game-objects/Vector2";
 import { ColorSchemeName, getRandomColorFromScheme } from "./color-schemes";
 
-export type RandomPatternConfig = {
-  density?: number;
-  count?: number;
-};
-
 export interface LevelConfig {
   emitters?: EmitterConfig[];
   music?: string;
@@ -25,7 +20,8 @@ export const getLevels = (game: Game): LevelConfig[] => [
         pattern: "random",
         position: new Vector2(0, 0), // Position doesn't matter for this pattern
         patternConfig: {
-          cound: 30,
+          pattern: "random",
+          count: 30,
         },
         particleOptions: {
           behaviors: [
@@ -53,6 +49,7 @@ export const getLevels = (game: Game): LevelConfig[] => [
         pattern: "random",
         position: new Vector2(), // Position doesn't matter for this pattern
         patternConfig: {
+          pattern: "random",
           // count: 60,
           density: 0.5,
         },
@@ -83,6 +80,7 @@ export const getLevels = (game: Game): LevelConfig[] => [
         position: () =>
           new Vector2(game.canvas.width / 2, game.canvas.height / 2 + 50),
         patternConfig: {
+          pattern: "circle",
           count: 20,
           radius: 150,
         },
@@ -105,6 +103,7 @@ export const getLevels = (game: Game): LevelConfig[] => [
         rate: 3,
         duration: 3,
         patternConfig: {
+          pattern: "circle",
           count: 20,
           radius: 150,
         },

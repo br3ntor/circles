@@ -13,7 +13,7 @@ export class SweepBehavior implements EmitterBehavior {
   }
 
   update(emitter: ParticleEmitter, deltaTime: number): void {
-    if (emitter.config.type === "unified") {
+    if (emitter.config.type === "particle") {
       const config = emitter.config;
       if (typeof config.angle === "number") {
         config.angle += this.sweepSpeed * deltaTime;

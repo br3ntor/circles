@@ -1,6 +1,7 @@
 import { BehaviorConfig } from "../particle-behaviors/types";
 import { Vector2 } from "../game-objects/Vector2";
 import { Range } from "../lib/utils";
+import { PatternConfig } from "../particle-patterns/types";
 
 /**
  * Defines the contract for all particle emitters.
@@ -62,7 +63,7 @@ interface BaseEmitterConfig {
 }
 
 export interface ParticleEmitterConfig extends BaseEmitterConfig {
-  type: "unified";
+  type: "particle";
   rate: number;
   direction?: { x: number; y: number };
   angle?: number; // 0-1, where 0 is right and it proceeds clockwise
@@ -74,8 +75,8 @@ export interface ParticleEmitterConfig extends BaseEmitterConfig {
  */
 export interface PatternEmitterConfig extends BaseEmitterConfig {
   type: "pattern";
-  pattern: "circle" | "star" | "wave" | "spiral" | "random" | "orbit";
-  patternConfig: any; // This will be defined more strictly later
+  pattern: PatternConfig["pattern"];
+  patternConfig: PatternConfig;
   rate?: number; // Optional: for repeating bursts
 }
 

@@ -17,7 +17,7 @@ export class PulseBehavior implements EmitterBehavior {
   }
 
   update(emitter: ParticleEmitter, deltaTime: number, time: number): void {
-    if (emitter.config.type === "unified") {
+    if (emitter.config.type === "particle") {
       const config = emitter.config;
       const pulse = (Math.sin(time * this.pulseSpeed) + 1) / 2; // Varies between 0 and 1
       config.rate = this.minRate + (this.maxRate - this.minRate) * pulse;
