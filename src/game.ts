@@ -61,6 +61,7 @@ export class Game {
 
   public async init() {
     await this.loadSounds();
+    this.loadLevel(0);
     this.eventBus.publish("changeState", new ChangeStateEvent("mainMenu"));
     this.animate();
   }

@@ -12,8 +12,8 @@ export const levels: LevelConfig[] = [
             patternType: "random",
           },
           PositionComponent: {
-            x: 0,
-            y: 0,
+            x: window.innerWidth / 2,
+            y: window.innerHeight / 2,
           },
           TriggerComponent: {},
         },
