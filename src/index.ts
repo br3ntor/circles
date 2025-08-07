@@ -1,9 +1,6 @@
-import "./styles/style.css";
 import { Game } from "./game";
-import { setupEventListeners } from "./managers/InputManager";
 
-(async function initGame() {
+window.addEventListener("DOMContentLoaded", () => {
   const game = new Game();
-  await game.init();
-  setupEventListeners(game);
-})();
+  game.init();
+});

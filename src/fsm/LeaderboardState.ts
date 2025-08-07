@@ -1,50 +1,30 @@
+import { State } from "./State";
 import { Game } from "../game";
-import { LevelState } from "./LevelState";
-import { MainMenuState } from "./MainMenuState";
+import { EventBus } from "../systems/EventBus";
+import { ChangeStateEvent } from "../events/GameEvents";
+import { KeyDownEvent } from "../events/InputEvents";
 
-export class LeaderboardState extends LevelState {
-  constructor(game: Game) {
+export class LeaderboardState extends State {
+  constructor(game: Game, private eventBus: EventBus) {
     super(game);
   }
 
-  enter(): void {
-    super.enter();
+  public enter(): void {
+    this.eventBus.subscribe("keyDown", this.handleKeyDown);
   }
 
-  draw(ctx: CanvasRenderingContext2D): void {
-    super.draw(ctx);
-    this.game.uiManager.drawLeaderboard(ctx, this.getMockLeaderboard());
+  public exit(): void {
+    this.eventBus.unsubscribe("keyDown", this.handleKeyDown);
   }
 
-  exit(): void {
-    super.exit();
+  public update(deltaTime: number, time: number): void {
+    //
   }
 
-  update(deltaTime: number, time: number): void {
-    super.update(deltaTime, time);
-    this.game.animatedMainMenuManager.update(deltaTime, time);
-    this.game.collisionManager.checkCollisions(
-      this.game.particleManager.getParticles()
-    );
-  }
-
-  handleInput(event: KeyboardEvent | MouseEvent) {
-    if (
-      event instanceof KeyboardEvent &&
-      (event.key === "Escape" || event.key === "Enter" || event.key === " ")
-    ) {
-      this.game.soundManager.playSound("menu-select");
-      this.game.stateMachine.transitionTo(new MainMenuState(this.game));
+  private handleKeyDown = (event: KeyDownEvent) => {
+    if (event.key === "Escape" || event.key === "Enter" || event.key === " ") {
+      this.eventBus.publish("playSound", { name: "menu-select" });
+      this.eventBus.publish("changeState", new ChangeStateEvent("mainMenu"));
     }
-  }
-
-  private getMockLeaderboard() {
-    return [
-      { name: "Player 1", score: 1000 },
-      { name: "Player 2", score: 900 },
-      { name: "Player 3", score: 800 },
-      { name: "Player 4", score: 700 },
-      { name: "Player 5", score: 600 },
-    ];
-  }
+  };
 }

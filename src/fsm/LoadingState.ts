@@ -1,28 +1,18 @@
-import { Game } from "../game";
-import { MainMenuState } from "./MainMenuState";
 import { State } from "./State";
+import { Game } from "../game";
+import { EventBus } from "../systems/EventBus";
+import { ChangeStateEvent } from "../events/GameEvents";
 
 export class LoadingState extends State {
-  constructor(game: Game) {
+  constructor(game: Game, private eventBus: EventBus) {
     super(game);
   }
 
-  enter(): void {
-    this.game.loadSounds().then(() => {
-      this.game.stateMachine.transitionTo(new MainMenuState(this.game));
-    });
+  public enter(): void {
+    this.eventBus.publish("changeState", new ChangeStateEvent("mainMenu"));
   }
 
-  draw(ctx: CanvasRenderingContext2D): void {
-    this.game.uiManager.drawLoadingScreen(ctx);
-  }
-
-  exit(): void {
-    // Optional: clean up any resources used by this state
-  }
-
-  update(deltaTime: number, time: number): void {
-    // The loading screen is drawn once in the enter method.
-    // No need to redraw every frame.
+  public update(deltaTime: number, time: number): void {
+    //
   }
 }

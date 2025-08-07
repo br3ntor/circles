@@ -1,4 +1,4 @@
-import { Vector2 } from "../game-objects/Vector2";
+import { Vector2 } from "./Vector2";
 
 // Define a rectangle interface for boundaries and query ranges
 interface Rectangle {

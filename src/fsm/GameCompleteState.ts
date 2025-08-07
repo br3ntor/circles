@@ -1,10 +1,22 @@
-import { MainMenuState } from "./MainMenuState";
 import { State } from "./State";
+import { Game } from "../game";
+import { EventBus } from "../systems/EventBus";
+import { ChangeStateEvent } from "../events/GameEvents";
+import { KeyDownEvent } from "../events/InputEvents";
 
 export class GameCompleteState extends State {
-  private fadeAlpha: number = 0;
+  private fadeAlpha = 0;
+
+  constructor(game: Game, private eventBus: EventBus) {
+    super(game);
+  }
+
   public enter(): void {
-    this.game.timer.stop();
+    this.eventBus.subscribe("keyDown", this.handleKeyDown);
+  }
+
+  public exit(): void {
+    this.eventBus.unsubscribe("keyDown", this.handleKeyDown);
   }
 
   public update(deltaTime: number, time: number): void {
@@ -14,21 +26,9 @@ export class GameCompleteState extends State {
     }
   }
 
-  public draw(ctx: CanvasRenderingContext2D): void {
-    this.game.particleManager.draw(ctx);
-    this.game.goal.draw(ctx);
-    this.game.player.draw(ctx);
-    this.game.guardians.forEach((g) => g.draw(ctx));
-    this.game.uiManager.drawGameCompleteUI(
-      ctx,
-      this.fadeAlpha,
-      this.game.canvas
-    );
-  }
-
-  public handleInput(event: KeyboardEvent | MouseEvent) {
+  private handleKeyDown = (event: KeyDownEvent) => {
     if (this.fadeAlpha >= 0.8) {
-      this.game.stateMachine.transitionTo(new MainMenuState(this.game));
+      this.eventBus.publish("changeState", new ChangeStateEvent("mainMenu"));
     }
-  }
+  };
 }

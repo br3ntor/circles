@@ -1,13 +1,15 @@
-import { Game } from "../game";
-import { MainMenuState } from "./MainMenuState";
 import { State } from "./State";
+import { Game } from "../game";
+import { EventBus } from "../systems/EventBus";
+import { ChangeStateEvent } from "../events/GameEvents";
+import { KeyDownEvent } from "../events/InputEvents";
 
 export class PausedState extends State {
   private options = ["Resume", "Quit"];
   private _selectedOption = 0;
   public previousState: State | null = null;
 
-  constructor(game: Game, previousState: State) {
+  constructor(game: Game, private eventBus: EventBus, previousState: State) {
     super(game);
     this.previousState = previousState;
   }
@@ -19,53 +21,53 @@ export class PausedState extends State {
   private set selectedOption(value: number) {
     if (this._selectedOption === value) return;
     this._selectedOption = value;
-    this.game.soundManager.playSound("menu-select");
+    this.eventBus.publish("playSound", { name: "menu-select" });
   }
 
-  enter(): void {
-    this.game.soundManager.playSound("menu-select");
+  public enter(): void {
+    this.eventBus.publish("playSound", { name: "menu-select" });
+    this.eventBus.subscribe("keyDown", this.handleKeyDown);
   }
 
-  draw(ctx: CanvasRenderingContext2D): void {
-    if (this.previousState && "draw" in this.previousState) {
-      (this.previousState as any).draw(ctx);
-    }
-
-    this.game.uiManager.drawPauseMenu(ctx, this.options, this.selectedOption);
+  public exit(): void {
+    this.eventBus.unsubscribe("keyDown", this.handleKeyDown);
   }
 
-  exit(): void {
+  public update(deltaTime: number, time: number): void {
     //
   }
 
-  update(deltaTime: number, time: number): void {
-    // We don't want to update the game while paused
-  }
+  private handleKeyDown = (event: KeyDownEvent) => {
+    if (event.key === "ArrowUp") {
+      this.selectedOption =
+        (this.selectedOption - 1 + this.options.length) % this.options.length;
+    } else if (event.key === "ArrowDown") {
+      this.selectedOption = (this.selectedOption + 1) % this.options.length;
+    } else if (event.key === "Enter" || event.key === " ") {
+      this.eventBus.publish("playSound", { name: "menu-select" });
+      this.selectOption();
+    } else if (event.key === "Escape") {
+      this.eventBus.publish("playSound", { name: "menu-select" });
+      this.resumeGame();
+    }
+  };
 
-  handleInput(event: KeyboardEvent | MouseEvent) {
-    if (event instanceof KeyboardEvent) {
-      if (event.key === "ArrowUp") {
-        this.selectedOption =
-          (this.selectedOption - 1 + this.options.length) % this.options.length;
-      } else if (event.key === "ArrowDown") {
-        this.selectedOption = (this.selectedOption + 1) % this.options.length;
-      } else if (event.key === "Enter" || event.key === " ") {
-        this.game.soundManager.playSound("menu-select");
-        this.selectOption();
-      } else if (event.key === "Escape") {
-        this.game.soundManager.playSound("menu-select");
-        this.game.resume();
-      }
+  private selectOption() {
+    const option = this.options[this.selectedOption];
+    if (option === "Resume") {
+      this.resumeGame();
+    } else if (option === "Quit") {
+      this.eventBus.publish("playSound", { name: "menu-select" });
+      this.eventBus.publish("changeState", new ChangeStateEvent("mainMenu"));
     }
   }
 
-  public selectOption() {
-    const option = this.options[this.selectedOption];
-    if (option === "Resume") {
-      this.game.resume();
-    } else if (option === "Quit") {
-      this.game.soundManager.playSound("menu-select");
-      this.game.stateMachine.transitionTo(new MainMenuState(this.game));
+  private resumeGame() {
+    if (this.previousState) {
+      this.eventBus.publish(
+        "changeState",
+        new ChangeStateEvent(this.previousState.constructor.name)
+      );
     }
   }
 }

@@ -1,0 +1,49 @@
+export type Entity = number;
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type Component = any;
+
+export class EntityManager {
+  private entities = new Map<Entity, Map<string, Component>>();
+  private nextEntityId = 0;
+
+  public createEntity(): Entity {
+    const entity = this.nextEntityId++;
+    this.entities.set(entity, new Map());
+    return entity;
+  }
+
+  public destroyEntity(entity: Entity): void {
+    this.entities.delete(entity);
+  }
+
+  public addComponent(entity: Entity, component: Component): void {
+    const componentName = component.constructor.name;
+    this.entities.get(entity)?.set(componentName, component);
+  }
+
+  public removeComponent(entity: Entity, componentType: string): void {
+    this.entities.get(entity)?.delete(componentType);
+  }
+
+  public hasComponent(entity: Entity, componentType: string): boolean {
+    return this.entities.get(entity)?.has(componentType) ?? false;
+  }
+
+  public getComponent<T extends Component>(
+    entity: Entity,
+    componentType: string
+  ): T | undefined {
+    return this.entities.get(entity)?.get(componentType) as T | undefined;
+  }
+
+  public queryEntities(componentTypes: string[]): Entity[] {
+    const result: Entity[] = [];
+    for (const [entity, components] of this.entities.entries()) {
+      if (componentTypes.every((ct) => components.has(ct))) {
+        result.push(entity);
+      }
+    }
+    return result;
+  }
+}
