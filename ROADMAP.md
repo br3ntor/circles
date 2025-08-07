@@ -91,5 +91,12 @@ This step focuses on evolving the underlying architecture to prevent future conf
 ### Other Refactoring Tasks
 
 - [ ] **Make `globalPatternBehaviors` truly global**: The `globalPatternBehaviors` property in `LevelConfig` currently only applies to particles created by the older pattern system. This should be refactored to apply to all particles, including those created by emitters, to create a more consistent and predictable system.
-- [ ] **Runtime Debug Panel**: Create a debug panel to modify patterns and behaviors at runtime.
+- [x] **Runtime Debug Panel**: Create a debug panel to modify patterns and behaviors at runtime.
+  - [x] Implement debug visualizations (velocity vectors, quadtree bounds).
+  - [x] Display key metrics (FPS, particle count, collision passes).
+  - [x] Add runtime controls for emitters (emit rate, particle lifetime).
+  - [ ] **Time Scale Control**: Add a slider to control the game's time scale.
+  - [ ] **Manual Particle Spawning**: Add a button to spawn a single particle at the mouse cursor's location.
+  - [ ] **Behavior-Specific Controls**: Add controls for specific particle behaviors (e.g., orbit strength, collision repulsion).
+  - [ ] **Level Selection**: Add a dropdown to switch between game levels on the fly.
 - [ ] **Dynamic Behavior Chaining**: Allow behaviors to be chained or stacked dynamically at runtime for more complex interactions.

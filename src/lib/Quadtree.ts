@@ -150,4 +150,19 @@ export class Quadtree<T extends Boundable> {
     this.objects = [];
     this.divided = false;
   }
+
+  public getBoundary(): Rectangle {
+    return this.boundary;
+  }
+
+  public isDivided(): boolean {
+    return this.divided;
+  }
+
+  public getChildren(): Quadtree<T>[] {
+    if (this.divided) {
+      return [this.northeast, this.northwest, this.southeast, this.southwest];
+    }
+    return [];
+  }
 }

@@ -31,6 +31,23 @@ export class ParticleEmitter implements Emitter {
     this.behaviorManager = new BehaviorManager<ParticleEmitter>();
   }
 
+  public get emitRate(): number {
+    return this.rate;
+  }
+
+  public set emitRate(value: number) {
+    this.rate = value;
+    this.originalRate = value;
+  }
+
+  public get particleLifetime(): number {
+    return this.config.particleOptions.lifetime ?? 0;
+  }
+
+  public set particleLifetime(value: number) {
+    this.config.particleOptions.lifetime = value;
+  }
+
   stop(): void {
     this.rate = 0;
   }

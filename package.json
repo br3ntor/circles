@@ -16,5 +16,10 @@
     "webpack": "^5.100.2",
     "webpack-cli": "^6.0.1",
     "webpack-dev-server": "^5.2.2"
+  },
+  "dependencies": {
+    "@types/stats.js": "^0.17.4",
+    "lil-gui": "^0.20.0",
+    "stats.js": "^0.17.0"
   }
 }

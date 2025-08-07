@@ -7,6 +7,7 @@ import { WallBehavior } from "../particle-behaviors";
 import { Quadtree } from "../lib/Quadtree";
 import resolveCollision, { Collidable } from "../lib/elastic-collision";
 import { CollisionBehavior } from "../particle-behaviors/CollisionBehavior";
+import { debugSettings } from "../config/debug-settings";
 
 type CollidableObject = Particle | Player | Guardian | Goal;
 type QuadtreeObject = Player | Particle | Guardian;
@@ -131,7 +132,9 @@ export class CollisionManager extends EventTarget {
     }
 
     // Multiple resolution passes to handle cascading collisions
+    debugSettings.collisionPasses = 0;
     for (let pass = 0; pass < maxResolutionPasses; pass++) {
+      debugSettings.collisionPasses = pass + 1;
       let collisionsResolved = false;
 
       // The quadtree is disabled if seamless wrapping is active because it

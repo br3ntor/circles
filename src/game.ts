@@ -16,6 +16,8 @@ import { SoundManager } from "./managers/SoundManager";
 import { AnimatedMainMenuManager } from "./managers/AnimatedMainMenuManager";
 import { EmitterManager } from "./managers/EmitterManager";
 import ThemeManager, { Theme } from "./managers/ThemeManager";
+import DebugManager from "./managers/DebugManager";
+import { debugSettings } from "./config/debug-settings";
 const isDev = import.meta.env.DEV;
 const baseAssetsPath = isDev
   ? "/circles/sounds"
@@ -43,6 +45,7 @@ export class Game {
   animatedMainMenuManager: AnimatedMainMenuManager;
   isFrozen: boolean;
   emitterManager: EmitterManager;
+  debugManager?: DebugManager;
 
   constructor() {
     this.canvas = document.getElementById("canvas") as HTMLCanvasElement;
@@ -75,6 +78,9 @@ export class Game {
     this.isFrozen = false;
     this.emitterManager = new EmitterManager();
     ThemeManager.subscribe(this.handleThemeChange);
+    if (isDev) {
+      this.debugManager = DebugManager.getInstance(this);
+    }
   }
 
   private handleThemeChange = (theme: Theme) => {
@@ -149,6 +155,7 @@ export class Game {
 
   // Main loop
   animate() {
+    this.debugManager?.begin();
     cancelAnimationFrame(this.frameRequest);
     this.frameRequest = requestAnimationFrame(() => this.animate());
 
@@ -164,6 +171,7 @@ export class Game {
 
     this.update(deltaTime, this.time);
     this.draw();
+    this.debugManager?.end();
   }
 
   pause() {
@@ -206,6 +214,9 @@ export class Game {
 
   update(deltaTime: number, time: number) {
     this.stateMachine.update(deltaTime, time);
+    if (isDev) {
+      debugSettings.particleCount = this.particleManager.getParticles().length;
+    }
   }
 
   draw() {
