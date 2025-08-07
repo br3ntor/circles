@@ -11,12 +11,17 @@ import { CollisionBehavior } from "../particle-behaviors/CollisionBehavior";
 type CollidableObject = Particle | Player | Guardian | Goal;
 type QuadtreeObject = Player | Particle | Guardian;
 
+const MAX_POOL_SIZE = 1000; // Safeguard for memory usage
+
 export class CollisionManager extends EventTarget {
   private canvas: HTMLCanvasElement;
   private activeCollisions = new Set<string>();
   private quadtree: Quadtree<QuadtreeObject>;
   public useQuadtree: boolean = true;
   private deltaTime: number = 1 / 60; // Default to 60 FPS, should be set externally
+  private positionPool: Vector2[] = [];
+  private poolIndex: number = 0;
+  private hasSeamlessBehavior: boolean = false;
 
   constructor(canvas: HTMLCanvasElement) {
     super();
@@ -42,8 +47,31 @@ export class CollisionManager extends EventTarget {
     return ids.join("-");
   }
 
-  public getWrappedPositions(object: CollidableObject): Vector2[] {
-    const positions: Vector2[] = [object.position];
+  private getPooledVector(x: number, y: number): Vector2 {
+    if (this.poolIndex >= this.positionPool.length) {
+      // Grow the pool if it's not large enough, up to a max size
+      if (this.positionPool.length < MAX_POOL_SIZE) {
+        this.positionPool.push(new Vector2(x, y));
+      } else {
+        // If the pool is full, just reuse the last vector.
+        // This is a fallback and may cause minor visual artifacts in extreme cases,
+        // but it prevents memory leaks.
+        this.poolIndex = this.positionPool.length - 1;
+      }
+    }
+
+    // Reuse an existing vector from the pool
+    const vector = this.positionPool[this.poolIndex];
+    vector.x = x;
+    vector.y = y;
+    this.poolIndex++;
+    return vector;
+  }
+
+  public *getWrappedPositions(
+    object: CollidableObject
+  ): Generator<Vector2, void, unknown> {
+    yield object.position;
 
     if (object instanceof Particle) {
       const wallBehavior = object.behaviorManager.findBehavior(
@@ -55,22 +83,24 @@ export class CollisionManager extends EventTarget {
         const { x, y } = object.position;
         const r = object.radius;
 
-        if (x < r) positions.push(new Vector2(x + width, y));
-        if (x > width - r) positions.push(new Vector2(x - width, y));
-        if (y < r) positions.push(new Vector2(x, y + height));
-        if (y > height - r) positions.push(new Vector2(x, y - height));
+        if (x < r) yield this.getPooledVector(x + width, y);
+        if (x > width - r) yield this.getPooledVector(x - width, y);
+        if (y < r) yield this.getPooledVector(x, y + height);
+        if (y > height - r) yield this.getPooledVector(x, y - height);
 
-        if (x < r && y < r) positions.push(new Vector2(x + width, y + height));
+        if (x < r && y < r) yield this.getPooledVector(x + width, y + height);
         if (x > width - r && y < r)
-          positions.push(new Vector2(x - width, y + height));
+          yield this.getPooledVector(x - width, y + height);
         if (x < r && y > height - r)
-          positions.push(new Vector2(x + width, y - height));
+          yield this.getPooledVector(x + width, y - height);
         if (x > width - r && y > height - r)
-          positions.push(new Vector2(x - width, y - height));
+          yield this.getPooledVector(x - width, y - height);
       }
     }
+  }
 
-    return positions;
+  private resetPool(): void {
+    this.poolIndex = 0;
   }
 
   public checkCollisions(
@@ -80,6 +110,21 @@ export class CollisionManager extends EventTarget {
     goal?: Goal,
     maxResolutionPasses: number = 3
   ): void {
+    // Reset the object pool at the beginning of each collision check cycle.
+    // This ensures that we reuse vectors from the start of the pool for each frame,
+    // preventing uncontrolled pool growth and keeping memory usage stable.
+    this.resetPool();
+
+    // Check for seamless behavior, which is incompatible with the quadtree
+    this.hasSeamlessBehavior = particles.some(
+      (p) =>
+        (
+          p.behaviorManager.findBehavior((b) => b instanceof WallBehavior) as
+            | WallBehavior
+            | undefined
+        )?.mode === "seamless"
+    );
+
     const objects: QuadtreeObject[] = [...particles, ...guardians];
     if (player) {
       objects.push(player);
@@ -89,7 +134,9 @@ export class CollisionManager extends EventTarget {
     for (let pass = 0; pass < maxResolutionPasses; pass++) {
       let collisionsResolved = false;
 
-      if (this.useQuadtree) {
+      // The quadtree is disabled if seamless wrapping is active because it
+      // cannot correctly handle collisions across the screen boundaries.
+      if (this.useQuadtree && !this.hasSeamlessBehavior) {
         collisionsResolved = this.checkCollisionsWithQuadtree(objects);
       } else {
         collisionsResolved = this.checkCollisionsBruteForce(objects);
@@ -218,49 +265,41 @@ export class CollisionManager extends EventTarget {
       // Call handleCollision on behaviors
       if (obj1 instanceof Particle) {
         for (const behavior of obj1.behaviorManager.behaviors) {
-          if (behavior.handleCollision) {
-            behavior.handleCollision(
-              obj1,
-              obj2,
-              bestCollision.pos1,
-              bestCollision.pos2
-            );
-          }
+          behavior.handleCollision?.(
+            obj1,
+            obj2,
+            bestCollision.pos1,
+            bestCollision.pos2
+          );
         }
       } else if (obj1 instanceof Guardian) {
         for (const behavior of obj1.behaviorManager.behaviors) {
-          if (behavior.handleCollision) {
-            behavior.handleCollision(
-              obj1,
-              obj2,
-              bestCollision.pos1,
-              bestCollision.pos2
-            );
-          }
+          behavior.handleCollision?.(
+            obj1,
+            obj2,
+            bestCollision.pos1,
+            bestCollision.pos2
+          );
         }
       }
 
       if (obj2 instanceof Particle) {
         for (const behavior of obj2.behaviorManager.behaviors) {
-          if (behavior.handleCollision) {
-            behavior.handleCollision(
-              obj2,
-              obj1,
-              bestCollision.pos2,
-              bestCollision.pos1
-            );
-          }
+          behavior.handleCollision?.(
+            obj2,
+            obj1,
+            bestCollision.pos2,
+            bestCollision.pos1
+          );
         }
       } else if (obj2 instanceof Guardian) {
         for (const behavior of obj2.behaviorManager.behaviors) {
-          if (behavior.handleCollision) {
-            behavior.handleCollision(
-              obj2,
-              obj1,
-              bestCollision.pos2,
-              bestCollision.pos1
-            );
-          }
+          behavior.handleCollision?.(
+            obj2,
+            obj1,
+            bestCollision.pos2,
+            bestCollision.pos1
+          );
         }
       }
 

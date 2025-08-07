@@ -25,7 +25,7 @@ export const getLevels = (game: Game): LevelConfig[] => [
         pattern: "random",
         position: new Vector2(0, 0), // Position doesn't matter for this pattern
         patternConfig: {
-          density: 0.5,
+          cound: 30,
         },
         particleOptions: {
           behaviors: [
@@ -33,7 +33,7 @@ export const getLevels = (game: Game): LevelConfig[] => [
             { type: "collision", mode: "resolve" },
             { type: "lighting", mode: "lightUp" },
           ],
-          radius: 80,
+          radius: 20,
           color: () => getRandomColorFromScheme("aurora"),
           velocity: () =>
             new Vector2(
