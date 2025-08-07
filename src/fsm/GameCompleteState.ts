@@ -2,33 +2,179 @@ import { State } from "./State";
 import { Game } from "../game";
 import { EventBus } from "../systems/EventBus";
 import { ChangeStateEvent } from "../events/GameEvents";
-import { KeyDownEvent } from "../events/InputEvents";
+import { KeyDownEvent, ClickEvent } from "../events/InputEvents";
+import { EntityManager, Entity } from "../systems/EntityManager";
+import { PositionComponent } from "../components/PositionComponent";
+import { TextComponent } from "../components/TextComponent";
+import { gameConfig } from "../config/game-config";
+import { Vector2 } from "../lib/Vector2";
+import { ScoreSystem } from "../systems/ScoreSystem";
 
 export class GameCompleteState extends State {
   private fadeAlpha = 0;
+  private uiEntities: Entity[] = [];
+  private scoreManager: ScoreSystem;
 
-  constructor(game: Game, private eventBus: EventBus) {
+  constructor(
+    game: Game,
+    private eventBus: EventBus,
+    private entityManager: EntityManager
+  ) {
     super(game);
+    this.scoreManager = ScoreSystem.getInstance();
   }
 
   public enter(): void {
     this.eventBus.subscribe("keyDown", this.handleKeyDown);
+    this.eventBus.subscribe("click", this.handleClick);
+
+    const canvas = this.game.getCanvas();
+    const score = this.scoreManager.calculateScore();
+    const totalTime = this.scoreManager.getTotalTime();
+    const formattedTotalTime = this.formatTime(totalTime);
+
+    // "YOU WIN" text
+    const winText = this.entityManager.createEntity();
+    this.entityManager.addComponent(
+      winText,
+      new PositionComponent(
+        new Vector2(canvas.width / 2, canvas.height / 2 - 100)
+      )
+    );
+    this.entityManager.addComponent(
+      winText,
+      new TextComponent(
+        "YOU WIN",
+        gameConfig.ui.gameOverFont,
+        `rgba(0, 255, 0, 0)`
+      )
+    );
+    this.uiEntities.push(winText);
+
+    // Total Time
+    const timeText = this.entityManager.createEntity();
+    this.entityManager.addComponent(
+      timeText,
+      new PositionComponent(new Vector2(canvas.width / 2, canvas.height / 2))
+    );
+    this.entityManager.addComponent(
+      timeText,
+      new TextComponent(
+        `Total Time: ${formattedTotalTime}`,
+        gameConfig.ui.finalScoreDetailFont,
+        `rgba(222, 222, 222, 0)`
+      )
+    );
+    this.uiEntities.push(timeText);
+
+    // Final Score
+    const scoreText = this.entityManager.createEntity();
+    this.entityManager.addComponent(
+      scoreText,
+      new PositionComponent(
+        new Vector2(canvas.width / 2, canvas.height / 2 + 50)
+      )
+    );
+    this.entityManager.addComponent(
+      scoreText,
+      new TextComponent(
+        `Final Score: ${score}`,
+        gameConfig.ui.finalScoreDetailFont,
+        `rgba(222, 222, 222, 0)`
+      )
+    );
+    this.uiEntities.push(scoreText);
+
+    // "Click to return" text
+    const returnText = this.entityManager.createEntity();
+    this.entityManager.addComponent(
+      returnText,
+      new PositionComponent(
+        new Vector2(canvas.width / 2, canvas.height / 2 + 100)
+      )
+    );
+    this.entityManager.addComponent(
+      returnText,
+      new TextComponent(
+        "Click to return to main menu",
+        gameConfig.ui.restartFont,
+        `rgba(255, 255, 255, 0)`
+      )
+    );
+    this.uiEntities.push(returnText);
   }
 
   public exit(): void {
     this.eventBus.unsubscribe("keyDown", this.handleKeyDown);
+    this.eventBus.unsubscribe("click", this.handleClick);
+    this.uiEntities.forEach((entity) => {
+      this.entityManager.destroyEntity(entity);
+    });
+    this.uiEntities = [];
   }
 
   public update(deltaTime: number, time: number): void {
+    const canvas = this.game.getCanvas();
+    const ctx = canvas.getContext("2d")!;
+    ctx.fillStyle = `rgba(0, 0, 0, ${this.fadeAlpha * 0.5})`; // Fade out the game world
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
     if (this.fadeAlpha < 1) {
       this.fadeAlpha += 0.01; // A simple fade-in speed
       this.fadeAlpha = Math.min(this.fadeAlpha, 1);
     }
+
+    this.uiEntities.forEach((entity, index) => {
+      const textComponent = this.entityManager.getComponent<TextComponent>(
+        entity,
+        "TextComponent"
+      );
+      if (textComponent) {
+        if (index === 0) {
+          // "YOU WIN" text
+          textComponent.color = `rgba(0, 255, 0, ${this.fadeAlpha})`;
+        } else {
+          textComponent.color = `rgba(222, 222, 222, ${this.fadeAlpha})`;
+        }
+      }
+    });
+
+    if (this.fadeAlpha >= 0.8) {
+      const returnTextComponent =
+        this.entityManager.getComponent<TextComponent>(
+          this.uiEntities[3],
+          "TextComponent"
+        );
+      if (returnTextComponent) {
+        returnTextComponent.color = `rgba(255, 255, 255, 1)`;
+      }
+    }
+  }
+
+  private formatTime(timeInSeconds: number): string {
+    const minutes = Math.floor(timeInSeconds / 60)
+      .toString()
+      .padStart(2, "0");
+    const seconds = Math.floor(timeInSeconds % 60)
+      .toString()
+      .padStart(2, "0");
+    const milliseconds = Math.floor((timeInSeconds * 100) % 100)
+      .toString()
+      .padStart(2, "0");
+    return `${minutes}:${seconds}:${milliseconds}`;
   }
 
   private handleKeyDown = (event: KeyDownEvent) => {
+    this.returnToMenu();
+  };
+
+  private handleClick = (event: ClickEvent) => {
+    this.returnToMenu();
+  };
+
+  private returnToMenu(): void {
     if (this.fadeAlpha >= 0.8) {
       this.eventBus.publish("changeState", new ChangeStateEvent("mainMenu"));
     }
-  };
+  }
 }

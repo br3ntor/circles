@@ -6,6 +6,7 @@ import { GameStateSystem } from "./systems/GameStateSystem";
 import { AudioSystem } from "./systems/AudioSystem";
 import { MovementSystem } from "./systems/MovementSystem";
 import { RenderSystem } from "./systems/RenderSystem";
+import { UIRenderSystem } from "./systems/UIRenderSystem";
 import { CollisionSystem } from "./systems/CollisionSystem";
 import { LifetimeSystem } from "./systems/LifetimeSystem";
 import { EmitterSystem } from "./systems/EmitterSystem";
@@ -27,14 +28,15 @@ export class Game {
   private eventBus = new EventBus();
   private entityManager = new EntityManager();
   private timeSystem = new TimeSystem();
+  private audioSystem = new AudioSystem(this.eventBus);
   private gameStateSystem = new GameStateSystem(
     this.eventBus,
     this,
     this.entityManager
   );
-  private audioSystem = new AudioSystem(this.eventBus);
   private movementSystem = new MovementSystem(this.entityManager);
   private renderSystem: RenderSystem;
+  private uiRenderSystem: UIRenderSystem;
   private collisionSystem = new CollisionSystem(
     this.entityManager,
     this.eventBus
@@ -55,8 +57,21 @@ export class Game {
     this.canvas.height = window.innerHeight;
     this.canvas.style.background = "#0c0c0c";
     this.renderSystem = new RenderSystem(this.entityManager, this.ctx);
-    new InputSystem(this.eventBus);
+    this.uiRenderSystem = new UIRenderSystem(this.entityManager, this.ctx);
+    new InputSystem(this.eventBus, this.entityManager);
     this.frameRequest = 0;
+  }
+
+  public getCanvas(): HTMLCanvasElement {
+    return this.canvas;
+  }
+
+  public getEntityManager(): EntityManager {
+    return this.entityManager;
+  }
+
+  public getAudioSystem(): AudioSystem {
+    return this.audioSystem;
   }
 
   public async init() {
@@ -136,5 +151,6 @@ export class Game {
   private draw() {
     this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
     this.renderSystem.update();
+    this.uiRenderSystem.update();
   }
 }

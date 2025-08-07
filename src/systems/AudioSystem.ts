@@ -138,6 +138,10 @@ export class AudioSystem {
     }
   }
 
+  public getMuted(): boolean {
+    return this.isMuted;
+  }
+
   private isPlaying(name: string): boolean {
     const sources = this.playingSources.get(name);
     return !!sources && sources.length > 0;

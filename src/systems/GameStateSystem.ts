@@ -31,13 +31,25 @@ export class GameStateSystem {
     this.game = game;
     this.entityManager = entityManager;
     this.states = {
-      mainMenu: new MainMenuState(game, this.eventBus),
+      mainMenu: new MainMenuState(game, this.eventBus, this.entityManager),
       playing: new PlayingState(game, this.eventBus, this.entityManager),
-      gameComplete: new GameCompleteState(game, this.eventBus),
-      leaderboard: new LeaderboardState(game, this.eventBus),
+      gameComplete: new GameCompleteState(
+        game,
+        this.eventBus,
+        this.entityManager
+      ),
+      leaderboard: new LeaderboardState(
+        game,
+        this.eventBus,
+        this.entityManager
+      ),
       levelComplete: new LevelCompleteState(game, this.eventBus),
-      loading: new LoadingState(game, this.eventBus),
-      readyToStart: new ReadyToStartState(game, this.eventBus),
+      loading: new LoadingState(game, this.eventBus, this.entityManager),
+      readyToStart: new ReadyToStartState(
+        game,
+        this.eventBus,
+        this.entityManager
+      ),
       transition: new TransitionState(game, this.eventBus),
     };
 
@@ -61,6 +73,7 @@ export class GameStateSystem {
       newState = new PausedState(
         this.game,
         this.eventBus,
+        this.entityManager,
         (event.params as { previousState: State }).previousState
       );
     } else if (
@@ -76,6 +89,7 @@ export class GameStateSystem {
       newState = new GameOverState(
         this.game,
         this.eventBus,
+        this.entityManager,
         params.collidedObject,
         params.collisionPosition
       );

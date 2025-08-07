@@ -9,10 +9,16 @@ import {
   ToggleThemeEvent,
   VisibilityChangeEvent,
 } from "../events/InputEvents";
-import { gameConfig } from "../config/game-config";
+import { EntityManager } from "./EntityManager";
+import { PositionComponent } from "../components/PositionComponent";
+import { BoundingBoxComponent } from "../components/BoundingBoxComponent";
+import { ClickableComponent } from "../components/ClickableComponent";
 
 export class InputSystem {
-  constructor(private eventBus: EventBus) {
+  constructor(
+    private eventBus: EventBus,
+    private entityManager: EntityManager
+  ) {
     this.setupEventListeners();
   }
 
@@ -25,29 +31,39 @@ export class InputSystem {
     });
 
     addEventListener("click", (event) => {
-      const soundIconRect = gameConfig.ui.soundIcon;
       const clickX = event.clientX;
       const clickY = event.clientY;
 
-      if (
-        clickX > soundIconRect.x &&
-        clickX < soundIconRect.x + soundIconRect.width &&
-        clickY > soundIconRect.y &&
-        clickY < soundIconRect.y + soundIconRect.height
-      ) {
-        this.eventBus.publish("toggleMute", new ToggleMuteEvent());
-        return;
-      }
+      const clickableEntities = this.entityManager.queryEntities([
+        "PositionComponent",
+        "BoundingBoxComponent",
+        "ClickableComponent",
+      ]);
 
-      const themeIconRect = gameConfig.ui.themeIcon;
-      if (
-        clickX > themeIconRect.x &&
-        clickX < themeIconRect.x + themeIconRect.width &&
-        clickY > themeIconRect.y &&
-        clickY < themeIconRect.y + themeIconRect.height
-      ) {
-        this.eventBus.publish("toggleTheme", new ToggleThemeEvent());
-        return;
+      for (const entity of clickableEntities) {
+        const position = this.entityManager.getComponent<PositionComponent>(
+          entity,
+          "PositionComponent"
+        )!.position;
+        const boundingBox =
+          this.entityManager.getComponent<BoundingBoxComponent>(
+            entity,
+            "BoundingBoxComponent"
+          )!;
+        const clickable = this.entityManager.getComponent<ClickableComponent>(
+          entity,
+          "ClickableComponent"
+        )!;
+
+        if (
+          clickX > position.x &&
+          clickX < position.x + boundingBox.width &&
+          clickY > position.y &&
+          clickY < position.y + boundingBox.height
+        ) {
+          clickable.onClick();
+          return; // Stop after the first clicked entity
+        }
       }
 
       this.eventBus.publish("click", new ClickEvent(clickX, clickY));
