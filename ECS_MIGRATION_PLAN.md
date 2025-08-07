@@ -1,46 +1,71 @@
-# ECS Migration Plan
+# Comprehensive ECS Migration Plan
 
-This document outlines the strategy for refactoring the project towards a pure Entity-Component-System (ECS) architecture. The goal is to maximize modularity, data-driven design, and flexibility.
+This document outlines the strategy for refactoring the project towards a pure Entity-Component-System (ECS) architecture. This plan incorporates the Event Bus, Input, Audio, and State Management systems for a complete and robust architectural foundation.
 
-## Phase 1: Foundational Restructuring
+## Phase 1: Core Infrastructure
 
-This phase focuses on renaming and reorganizing core directories to reflect ECS principles.
+This phase establishes the foundational pillars of the ECS architecture.
 
-- [ ] **Rename `src/managers` to `src/systems`**: This clarifies the role of these classes as logic processors, which is consistent with ECS terminology.
-- [ ] **Create `src/components` directory**: This new directory will house all the pure data components that define our game entities.
-- [ ] **Deprecate `src/particle-patterns` and `src/particle-emitters`**: These will be replaced by a fully component-based system. The directories will be removed once the new `PatternSystem` is implemented and functional.
+- [ ] **Directory Restructuring**:
+  - [ ] Rename `src/managers` to `src/systems`.
+  - [ ] Create `src/components`.
+  - [ ] Create `src/events`.
+- [ ] **Implement `EntityManager`**:
+  - [ ] Create a central manager for creating and destroying entities.
+  - [ ] Implement core methods like `hasComponent(entityId, componentType)` and `queryEntities(componentTypes)`.
+- [ ] **Implement `EventBus`**:
+  - [ ] Create a global event bus for system-to-system communication.
+  - [ ] It will allow systems to subscribe to events and publish new ones, ensuring they remain decoupled.
 
-## Phase 2: Core Component Implementation
+## Phase 2: Foundational Systems & State Management
 
-This phase involves breaking down monolithic game objects and concepts into small, reusable, data-only components.
+This phase focuses on systems that manage the overall game state and handle external inputs.
 
-- [ ] **Define Generic Components**:
-  - [ ] `PositionComponent`
-  - [ ] `VelocityComponent`
-  - [ ] `RenderComponent` (could contain data like color, shape, size)
-  - [ ] `LifetimeComponent`
-- [ ] **Define Player-Specific Components**:
-  - [ ] `PlayerInputComponent`
-  - [ ] `PlayerTagComponent` (a "tag" component with no data, just to identify the player entity)
-- [ ] **Define Emitter & Pattern Components (The "Pure ECS" approach)**:
-  - [ ] **`EmitterComponent`**: Contains data about emission rate, particle lifetime, initial velocity, etc.
-  - [ ] **`PatternComponent`**: Defines the shape of a particle burst (e.g., `{ type: 'circle', radius: 100, count: 50 }`).
-  - [ ] **`TriggerComponent`**: A component to signal a one-shot event, like firing a pattern burst (e.g., `{ triggered: true }`).
+- [ ] **Implement `TimeSystem`**:
+  - [ ] Manages global time, delta time, and time scaling (for effects like slow-motion).
+  - [ ] Provides a single source of truth for all time-related logic.
+- [ ] **Implement `InputSystem`**:
+  - [ ] Replaces the old `InputManager`.
+  - [ ] Captures raw browser inputs and translates them into events (e.g., `PauseGameEvent`) or components (e.g., `InputComponent`).
+- [ ] **Integrate Finite State Machine (FSM)**:
+  - [ ] Create a `GameStateSystem` to manage the existing FSM (`MainMenuState`, `PlayingState`, etc.).
+  - [ ] It will listen for events to trigger state transitions and will be responsible for enabling/disabling other systems based on the current game state.
+- [ ] **Implement `AudioSystem`**:
+  - [ ] Replaces the old `AudioManager`.
+  - [ ] Subscribes to game events from the `EventBus` (e.g., `ParticleCollisionEvent`) and plays the appropriate sounds.
 
-## Phase 3: System Implementation
+## Phase 3: Component-ization & Gameplay Systems
 
-With components in place, we will create systems that contain all game logic, operating on entities that possess specific sets of components.
+This phase involves migrating core gameplay logic and objects to the ECS pattern.
 
-- [ ] **Implement Core Systems**:
-  - [ ] `MovementSystem`: Operates on entities with `PositionComponent` and `VelocityComponent`.
-  - [ ] `RenderSystem`: Operates on entities with `PositionComponent` and `RenderComponent`.
-  - [ ] `LifetimeSystem`: Operates on entities with `LifetimeComponent`.
-  - [ ] `CollisionSystem`: Operates on entities with `PositionComponent` and a `CollidableComponent`.
-- [ ] **Implement Emitter & Pattern Systems**:
-  - [ ] **`EmitterSystem`**: Operates on entities with an `EmitterComponent`. Responsible for creating new particle entities at a regular interval.
-  - [ ] **`PatternSystem`**: Operates on entities with `PatternComponent` and `TriggerComponent`. Responsible for creating a "burst" of new particle entities based on the pattern data.
+- [ ] **Define Core Components**:
+  - [ ] `PositionComponent`, `VelocityComponent`, `RenderComponent`, `CollisionComponent`.
+  - [ ] `LifetimeComponent`, `TimerComponent` (for cooldowns/temporary effects).
+  - [ ] `HealthComponent` (for any destructible entity).
+  - [ ] `PlayerTagComponent`, `EnemyTagComponent`.
+- [ ] **Implement Core Gameplay Systems**:
+  - [ ] `MovementSystem`: Operates on entities with `Position` and `Velocity`.
+  - [ ] `RenderSystem`: Operates on entities with `Position` and `Render`.
+  - [ ] `CollisionSystem`: Operates on entities with `Position` and `Collision`. Publishes collision events to the `EventBus`.
+  - [ ] `LifetimeSystem`: Operates on entities with `Lifetime`.
+- [ ] **Implement Pure ECS Emitter/Pattern System**:
+  - [ ] Define `EmitterComponent` (for continuous streams) and `PatternComponent` (for bursts).
+  - [ ] Define `TriggerComponent` to activate one-shot patterns.
+  - [ ] Create `EmitterSystem` and `PatternSystem` to handle particle creation.
+- [ ] **Implement `CleanupSystem`**:
+  - [ ] A dedicated system that runs at the end of the frame to remove entities marked for deletion (e.g., those with zero health or expired timers).
 
-## Phase 4: Entity Management & Factories
+## Phase 4: Content Migration & Cleanup
 
-- [ ] **Introduce an `EntityManager`**: A simple class or module to create, destroy, and manage entities and their components.
-- [ ] **Create Entity Factories**: Replace the old game object classes with factory functions (e.g., `createPlayer(x, y)`, `createParticle(...)`, `createCircleEmitter(...)`) that assemble entities with the correct components. The `src/game-objects` directory can be repurposed for this, perhaps renamed to `src/entity-factories`.
+This final phase focuses on replacing old structures with the new ECS patterns and removing deprecated code.
+
+- [ ] **Create Entity Factories**:
+  - [ ] Create a new directory `src/entity-factories`.
+  - [ ] Implement a configuration-driven approach for creating entities (e.g., `createEntity(entityManager, config)`).
+- [ ] **Full Migration**:
+  - [ ] Refactor level configurations to use the new entity factories.
+  - [ ] Ensure all game logic is handled by systems and all data resides in components.
+- [ ] **Cleanup**:
+  - [ ] Delete the `src/game-objects` directory.
+  - [ ] Delete the `src/particle-patterns` directory.
+  - [ ] Delete the `src/particle-emitters` directory.
