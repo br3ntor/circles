@@ -1,6 +1,7 @@
 import { EmitterComponent } from "../components/EmitterComponent";
 import { PositionComponent } from "../components/PositionComponent";
 import { EntityManager } from "./EntityManager";
+import { createEntityFromConfig } from "../entity-factories/createEntity";
 
 export class EmitterSystem {
   constructor(private entityManager: EntityManager) {}
@@ -26,7 +27,8 @@ export class EmitterSystem {
         const emissionInterval = 1 / emitter.emissionRate;
 
         if (emitter.timeSinceLastEmission >= emissionInterval) {
-          const particle = this.entityManager.createEntityFromConfig(
+          const particle = createEntityFromConfig(
+            this.entityManager,
             emitter.particleEntity
           );
           const particlePosition =

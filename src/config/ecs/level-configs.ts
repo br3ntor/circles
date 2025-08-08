@@ -5,7 +5,14 @@ import { EntityConfig } from "../../entity-factories/types";
 
 const particleEntity: EntityConfig = {
   components: {
-    RenderComponent: [() => getRandomColorFromScheme("aurora"), 40],
+    RenderComponent: {
+      color: () => getRandomColorFromScheme("aurora"),
+      radius: 40,
+      opacity: 1,
+      fillOpacity: 0.3,
+      isVisible: true,
+      isLit: false,
+    },
     PositionComponent: { x: 0, y: 0 },
     VelocityComponent: {
       velocity: () =>
@@ -26,7 +33,10 @@ export const levels: LevelConfig[] = [
     entities: [
       {
         components: {
-          EmitterComponent: [2, particleEntity, 0],
+          EmitterComponent: {
+            emissionRate: 2,
+            particleOptions: particleEntity,
+          },
           PositionComponent: {
             x: window.innerWidth / 2,
             y: window.innerHeight / 2,

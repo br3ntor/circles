@@ -20,29 +20,45 @@ export function createEntityFromConfig(
 
     switch (componentName) {
       case "PositionComponent":
-        component = new PositionComponent(
-          new Vector2(componentConfig.x, componentConfig.y)
-        );
+        if ("x" in componentConfig && "y" in componentConfig) {
+          component = new PositionComponent(
+            new Vector2(componentConfig.x, componentConfig.y)
+          );
+        }
         break;
       case "VelocityComponent":
-        component = new VelocityComponent(
-          new Vector2(componentConfig.x, componentConfig.y)
-        );
+        if ("velocity" in componentConfig) {
+          const velocity =
+            typeof componentConfig.velocity === "function"
+              ? componentConfig.velocity()
+              : componentConfig.velocity;
+          component = new VelocityComponent(velocity);
+        }
         break;
       case "RenderComponent":
-        component = new RenderComponent(
-          componentConfig.color,
-          componentConfig.radius
-        );
+        if ("color" in componentConfig && "radius" in componentConfig) {
+          const color =
+            typeof componentConfig.color === "function"
+              ? componentConfig.color()
+              : componentConfig.color;
+          component = new RenderComponent({ ...componentConfig, color });
+        }
         break;
       case "BehaviorComponent":
-        component = new BehaviorComponent(componentConfig.behaviors);
+        if ("behaviors" in componentConfig) {
+          component = new BehaviorComponent(componentConfig.behaviors);
+        }
         break;
       case "EmitterComponent":
-        component = new EmitterComponent(
-          componentConfig.emissionRate,
-          componentConfig.particleOptions
-        );
+        if (
+          "emissionRate" in componentConfig &&
+          "particleOptions" in componentConfig
+        ) {
+          component = new EmitterComponent(
+            componentConfig.emissionRate,
+            componentConfig.particleOptions
+          );
+        }
         break;
       // Add other component cases here
     }

@@ -17,6 +17,7 @@ import { ThemeSystem } from "../systems/ThemeSystem";
 import { AnimatedGradientComponent } from "../components/AnimatedGradientComponent";
 import { levels } from "../config/ecs/level-configs";
 import { EntityConfig } from "../entity-factories/types";
+import { createEntityFromConfig } from "../entity-factories/createEntity";
 
 export class MainMenuState extends State {
   private options = ["Start Game", "Leaderboards"];
@@ -272,7 +273,7 @@ export class MainMenuState extends State {
     if (!level) return;
 
     level.entities.forEach((config: EntityConfig) => {
-      const entity = this.entityManager.createEntityFromConfig(config);
+      const entity = createEntityFromConfig(this.entityManager, config);
       this.backgroundEntities.push(entity);
     });
   }

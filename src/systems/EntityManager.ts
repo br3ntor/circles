@@ -1,4 +1,3 @@
-import { EntityConfig } from "../entity-factories/types";
 import * as Components from "../components/index";
 
 export type Entity = number;
@@ -21,30 +20,6 @@ export class EntityManager {
   public createEntity(): Entity {
     const entity = this.nextEntityId++;
     this.entities.set(entity, new Map());
-    return entity;
-  }
-
-  public createEntityFromConfig(config: EntityConfig): Entity {
-    const entity = this.createEntity();
-    if (!config || !config.components) {
-      return entity;
-    }
-    for (const componentName in config.components) {
-      const componentConfig = config.components[componentName];
-      const ComponentClass = componentMap.get(componentName);
-      if (ComponentClass) {
-        const args = Array.isArray(componentConfig)
-          ? componentConfig
-          : Object.values(componentConfig);
-
-        const finalArgs = args.map((arg) =>
-          typeof arg === "function" ? arg() : arg
-        );
-
-        const component = new ComponentClass(...finalArgs);
-        this.addComponent(entity, component);
-      }
-    }
     return entity;
   }
 

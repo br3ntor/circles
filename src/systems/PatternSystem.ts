@@ -57,7 +57,7 @@ export class PatternSystem {
       );
       this.entityManager.addComponent(
         particle,
-        new RenderComponent("yellow", 2)
+        new RenderComponent({ color: "yellow", radius: 2 })
       );
       this.entityManager.addComponent(particle, new LifetimeComponent(1000));
     }

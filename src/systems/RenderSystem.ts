@@ -26,16 +26,33 @@ export class RenderSystem {
       );
 
       if (positionComponent && renderComponent && renderComponent.isVisible) {
+        this.context.save();
+        this.context.globalAlpha = renderComponent.opacity;
+
         this.context.beginPath();
         this.context.arc(
           positionComponent.position.x,
           positionComponent.position.y,
           renderComponent.radius,
           0,
-          Math.PI * 2
+          Math.PI * 2,
+          false
         );
-        this.context.fillStyle = renderComponent.color;
-        this.context.fill();
+
+        if (renderComponent.fillOpacity && renderComponent.fillOpacity > 0) {
+          this.context.save();
+          this.context.globalAlpha = renderComponent.fillOpacity;
+          this.context.fillStyle = renderComponent.color;
+          this.context.fill();
+          this.context.restore();
+        }
+
+        this.context.lineWidth = 2;
+        this.context.strokeStyle = renderComponent.color;
+        this.context.stroke();
+
+        this.context.closePath();
+        this.context.restore();
       }
     }
   }

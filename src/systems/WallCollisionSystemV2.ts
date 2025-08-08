@@ -3,7 +3,6 @@ import { PositionComponent } from "../components/PositionComponent";
 import { VelocityComponent } from "../components/VelocityComponent";
 import { RenderComponent } from "../components/RenderComponent";
 import { WallCollisionComponent } from "../components/WallCollisionComponent";
-import { WallBehaviorMode } from "../config/ecs/types";
 
 export class WallCollisionSystemV2 {
   constructor(

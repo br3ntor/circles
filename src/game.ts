@@ -1,5 +1,6 @@
 import { EventBus } from "./systems/EventBus";
 import { EntityManager } from "./systems/EntityManager";
+import { createEntityFromConfig } from "./entity-factories/createEntity";
 import { TimeSystem } from "./systems/TimeSystem";
 import { InputSystem } from "./systems/InputSystem";
 import { GameStateSystem } from "./systems/GameStateSystem";
@@ -134,7 +135,7 @@ export class Game {
       this.eventBus.publish("playMusic", new PlayMusicEvent(level.music));
     }
     for (const entityConfig of level.entities) {
-      this.entityManager.createEntityFromConfig(entityConfig);
+      createEntityFromConfig(this.entityManager, entityConfig);
     }
   }
 
