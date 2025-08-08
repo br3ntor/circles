@@ -1,5 +1,12 @@
 import { Vector2 } from "../lib/Vector2";
 
 export class PositionComponent {
-  constructor(public position: Vector2) {}
+  public position: Vector2;
+  constructor(x: number | Vector2, y?: number) {
+    if (x instanceof Vector2) {
+      this.position = x;
+    } else {
+      this.position = new Vector2(x, y!);
+    }
+  }
 }

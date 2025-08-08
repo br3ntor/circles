@@ -13,7 +13,8 @@ import { EmitterSystem } from "./systems/EmitterSystem";
 import { PatternSystem } from "./systems/PatternSystem";
 import { CleanupSystem } from "./systems/CleanupSystem";
 import { AnimatedGradientSystem } from "./systems/AnimatedGradientSystem";
-import { createEntity } from "./entity-factories/createEntity";
+import { BehaviorSystem } from "./systems/BehaviorSystem";
+import { WallCollisionSystemV2 } from "./systems/WallCollisionSystemV2";
 import { levels } from "./config/ecs/level-configs";
 import { ChangeStateEvent } from "./events/GameEvents";
 import { PlayMusicEvent } from "./events/AudioEvents";
@@ -38,14 +39,13 @@ export class Game {
   private movementSystem = new MovementSystem(this.entityManager);
   private renderSystem: RenderSystem;
   private uiRenderSystem: UIRenderSystem;
-  private collisionSystem = new CollisionSystem(
-    this.entityManager,
-    this.eventBus
-  );
+  private collisionSystem: CollisionSystem;
   private lifetimeSystem = new LifetimeSystem(this.entityManager);
   private emitterSystem = new EmitterSystem(this.entityManager);
   private patternSystem = new PatternSystem(this.entityManager);
   private cleanupSystem = new CleanupSystem(this.entityManager);
+  private behaviorSystem = new BehaviorSystem(this.entityManager);
+  private wallCollisionSystem: WallCollisionSystemV2;
   private animatedGradientSystem = new AnimatedGradientSystem(
     this.entityManager,
     this
@@ -63,6 +63,15 @@ export class Game {
     this.canvas.style.background = "#0c0c0c";
     this.renderSystem = new RenderSystem(this.entityManager, this.ctx);
     this.uiRenderSystem = new UIRenderSystem(this.entityManager, this.ctx);
+    this.collisionSystem = new CollisionSystem(
+      this.entityManager,
+      this.eventBus,
+      this.canvas
+    );
+    this.wallCollisionSystem = new WallCollisionSystemV2(
+      this.entityManager,
+      this.canvas
+    );
     new InputSystem(this.eventBus, this.entityManager);
     this.frameRequest = 0;
   }
@@ -81,7 +90,6 @@ export class Game {
 
   public async init() {
     await this.loadSounds();
-    this.loadLevel(0);
     this.eventBus.publish("changeState", new ChangeStateEvent("mainMenu"));
     this.animate();
   }
@@ -126,7 +134,7 @@ export class Game {
       this.eventBus.publish("playMusic", new PlayMusicEvent(level.music));
     }
     for (const entityConfig of level.entities) {
-      createEntity(this.entityManager, entityConfig);
+      this.entityManager.createEntityFromConfig(entityConfig);
     }
   }
 
@@ -146,10 +154,12 @@ export class Game {
   private update(deltaTime: number) {
     this.gameStateSystem.update(deltaTime, this.timeSystem.unscaledDeltaTime);
     this.movementSystem.update(deltaTime);
-    this.collisionSystem.update();
+    this.collisionSystem.update(deltaTime);
+    this.wallCollisionSystem.update();
     this.lifetimeSystem.update(deltaTime);
     this.emitterSystem.update(deltaTime);
     this.patternSystem.update();
+    this.behaviorSystem.update(deltaTime);
     this.animatedGradientSystem.update(deltaTime);
     this.cleanupSystem.update();
   }

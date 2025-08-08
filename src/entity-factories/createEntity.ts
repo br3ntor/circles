@@ -3,33 +3,12 @@ import { EntityConfig } from "./types";
 import { PositionComponent } from "../components/PositionComponent";
 import { VelocityComponent } from "../components/VelocityComponent";
 import { RenderComponent } from "../components/RenderComponent";
-import { CollisionComponent } from "../components/CollisionComponent";
-import { LifetimeComponent } from "../components/LifetimeComponent";
-import { TimerComponent } from "../components/TimerComponent";
-import { HealthComponent } from "../components/HealthComponent";
-import { PlayerTagComponent } from "../components/PlayerTagComponent";
-import { EnemyTagComponent } from "../components/EnemyTagComponent";
+import { BehaviorComponent } from "../components/BehaviorComponent";
 import { EmitterComponent } from "../components/EmitterComponent";
-import { PatternComponent } from "../components/PatternComponent";
-import { TriggerComponent } from "../components/TriggerComponent";
 import { Vector2 } from "../lib/Vector2";
+// Import other components as needed
 
-const componentMap = {
-  PositionComponent,
-  VelocityComponent,
-  RenderComponent,
-  CollisionComponent,
-  LifetimeComponent,
-  TimerComponent,
-  HealthComponent,
-  PlayerTagComponent,
-  EnemyTagComponent,
-  EmitterComponent,
-  PatternComponent,
-  TriggerComponent,
-};
-
-export function createEntity(
+export function createEntityFromConfig(
   entityManager: EntityManager,
   config: EntityConfig
 ): number {
@@ -37,27 +16,38 @@ export function createEntity(
 
   for (const componentName in config.components) {
     const componentConfig = config.components[componentName];
-    const ComponentClass = (componentMap as any)[componentName];
+    let component;
 
-    if (ComponentClass) {
-      let component;
-      // This is a bit of a hack, but it's the easiest way to handle the different component constructors
-      if (
-        componentName === "PositionComponent" ||
-        componentName === "VelocityComponent"
-      ) {
-        component = new ComponentClass(
+    switch (componentName) {
+      case "PositionComponent":
+        component = new PositionComponent(
           new Vector2(componentConfig.x, componentConfig.y)
         );
-      } else if (componentName === "TimerComponent") {
-        component = new ComponentClass(
-          componentConfig.duration,
-          componentConfig.remaining,
-          () => {}
+        break;
+      case "VelocityComponent":
+        component = new VelocityComponent(
+          new Vector2(componentConfig.x, componentConfig.y)
         );
-      } else {
-        component = new ComponentClass(...Object.values(componentConfig));
-      }
+        break;
+      case "RenderComponent":
+        component = new RenderComponent(
+          componentConfig.color,
+          componentConfig.radius
+        );
+        break;
+      case "BehaviorComponent":
+        component = new BehaviorComponent(componentConfig.behaviors);
+        break;
+      case "EmitterComponent":
+        component = new EmitterComponent(
+          componentConfig.emissionRate,
+          componentConfig.particleOptions
+        );
+        break;
+      // Add other component cases here
+    }
+
+    if (component) {
       entityManager.addComponent(entity, component);
     }
   }

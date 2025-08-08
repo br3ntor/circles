@@ -1,0 +1,89 @@
+import { EntityManager } from "./EntityManager";
+import { EventBus } from "./EventBus";
+import { CollisionEvent } from "../events/CollisionEvents";
+import {
+  BehaviorComponent,
+  LightingBehaviorConfig,
+} from "../components/BehaviorComponent";
+import { RenderComponent } from "../components/RenderComponent";
+import { gameConfig } from "../config/game-config";
+
+export class LightingSystem {
+  private fadeSpeed: number;
+  private collisionOpacity: number;
+
+  constructor(
+    private entityManager: EntityManager,
+    private eventBus: EventBus
+  ) {
+    this.eventBus.subscribe("collision", this.handleCollision.bind(this));
+
+    // Define a type that only includes the theme names (e.g., 'light', 'dark')
+    type ThemeName = keyof Omit<typeof gameConfig.theme, "defaultTheme">;
+
+    // Get the default theme name and assert it as a valid ThemeName
+    const themeName = gameConfig.theme.defaultTheme as ThemeName;
+
+    // Safely access the theme configuration
+    const themeConfig = gameConfig.theme[themeName];
+
+    this.fadeSpeed = themeConfig.particle.fadeSpeed;
+    this.collisionOpacity = themeConfig.particle.collisionOpacity;
+  }
+
+  private handleCollision(event: CollisionEvent): void {
+    const { entityA, entityB } = event;
+
+    this.processEntity(entityA);
+    this.processEntity(entityB);
+  }
+
+  private processEntity(entity: number): void {
+    const behaviorComponent =
+      this.entityManager.getComponent<BehaviorComponent>(
+        entity,
+        "BehaviorComponent"
+      );
+    if (!behaviorComponent) return;
+
+    const lightingBehavior = behaviorComponent.behaviors.find(
+      (b) => b.type === "lighting"
+    ) as LightingBehaviorConfig | undefined;
+
+    if (lightingBehavior?.mode === "lightUp") {
+      const renderComponent = this.entityManager.getComponent<RenderComponent>(
+        entity,
+        "RenderComponent"
+      );
+      if (renderComponent) {
+        renderComponent.isLit = true;
+        renderComponent.opacity = this.collisionOpacity;
+      }
+    }
+  }
+
+  public update(deltaTime: number): void {
+    const entities = this.entityManager.queryEntities(["RenderComponent"]);
+
+    for (const entity of entities) {
+      const render = this.entityManager.getComponent<RenderComponent>(
+        entity,
+        "RenderComponent"
+      );
+
+      if (render?.isLit) {
+        render.opacity *= this.fadeSpeed;
+
+        const isFaded =
+          this.fadeSpeed > 1
+            ? render.opacity >= render.initialOpacity
+            : render.opacity <= render.initialOpacity;
+
+        if (isFaded) {
+          render.opacity = render.initialOpacity;
+          render.isLit = false;
+        }
+      }
+    }
+  }
+}

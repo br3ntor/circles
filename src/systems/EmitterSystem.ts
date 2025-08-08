@@ -1,10 +1,6 @@
-import { EntityManager } from "./EntityManager";
 import { EmitterComponent } from "../components/EmitterComponent";
 import { PositionComponent } from "../components/PositionComponent";
-import { VelocityComponent } from "../components/VelocityComponent";
-import { RenderComponent } from "../components/RenderComponent";
-import { LifetimeComponent } from "../components/LifetimeComponent";
-import { Vector2 } from "../lib/Vector2";
+import { EntityManager } from "./EntityManager";
 
 export class EmitterSystem {
   constructor(private entityManager: EntityManager) {}
@@ -29,32 +25,22 @@ export class EmitterSystem {
         emitter.timeSinceLastEmission += deltaTime;
         const emissionInterval = 1 / emitter.emissionRate;
 
-        while (emitter.timeSinceLastEmission >= emissionInterval) {
-          this.emitParticle(emitter, position);
-          emitter.timeSinceLastEmission -= emissionInterval;
+        if (emitter.timeSinceLastEmission >= emissionInterval) {
+          const particle = this.entityManager.createEntityFromConfig(
+            emitter.particleEntity
+          );
+          const particlePosition =
+            this.entityManager.getComponent<PositionComponent>(
+              particle,
+              "PositionComponent"
+            );
+          if (particlePosition) {
+            particlePosition.position.x = position.position.x;
+            particlePosition.position.y = position.position.y;
+          }
+          emitter.timeSinceLastEmission = 0;
         }
       }
     }
-  }
-
-  private emitParticle(
-    emitter: EmitterComponent,
-    position: PositionComponent
-  ): void {
-    const particle = this.entityManager.createEntity();
-    this.entityManager.addComponent(
-      particle,
-      new PositionComponent(
-        new Vector2(position.position.x, position.position.y)
-      )
-    );
-    this.entityManager.addComponent(
-      particle,
-      new VelocityComponent(
-        new Vector2(Math.random() * 2 - 1, Math.random() * 2 - 1)
-      )
-    );
-    this.entityManager.addComponent(particle, new RenderComponent("white", 2));
-    this.entityManager.addComponent(particle, new LifetimeComponent(1));
   }
 }

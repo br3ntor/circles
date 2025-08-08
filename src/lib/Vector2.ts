@@ -7,6 +7,10 @@ export class Vector2 {
     this.y = y;
   }
 
+  public clone(): Vector2 {
+    return new Vector2(this.x, this.y);
+  }
+
   public add(v: Vector2): Vector2 {
     return new Vector2(this.x + v.x, this.y + v.y);
   }

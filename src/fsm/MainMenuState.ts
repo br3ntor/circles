@@ -15,10 +15,13 @@ import { gameConfig } from "../config/game-config";
 import { AudioSystem } from "../systems/AudioSystem";
 import { ThemeSystem } from "../systems/ThemeSystem";
 import { AnimatedGradientComponent } from "../components/AnimatedGradientComponent";
+import { levels } from "../config/ecs/level-configs";
+import { EntityConfig } from "../entity-factories/types";
 
 export class MainMenuState extends State {
   private options = ["Start Game", "Leaderboards"];
   private uiEntities: Entity[] = [];
+  private backgroundEntities: Entity[] = [];
   private _selectedOption = 0;
   private titleEntity!: Entity;
   private audioSystem: AudioSystem;
@@ -71,6 +74,7 @@ export class MainMenuState extends State {
   public enter(): void {
     this.eventBus.publish("playMusic", new PlayMusicEvent("level1"));
     this.eventBus.subscribe("keyDown", this.handleKeyDown);
+    this.loadBackground();
 
     const canvas = this.game.getCanvas();
 
@@ -162,7 +166,6 @@ export class MainMenuState extends State {
       themeIcon,
       new ClickableComponent(() => {
         this.themeManager.toggleTheme();
-        this.themeManager.toggleTheme();
         this.updateThemeIcon();
         this.updateTitleShadow();
       })
@@ -177,10 +180,11 @@ export class MainMenuState extends State {
 
   public exit(): void {
     this.eventBus.unsubscribe("keyDown", this.handleKeyDown);
-    this.uiEntities.forEach((entity) => {
+    [...this.uiEntities, ...this.backgroundEntities].forEach((entity) => {
       this.entityManager.destroyEntity(entity);
     });
     this.uiEntities = [];
+    this.backgroundEntities = [];
   }
 
   public update(deltaTime: number, time: number): void {
@@ -261,5 +265,15 @@ export class MainMenuState extends State {
       themeIconText.text =
         this.themeManager.getCurrentTheme() === "dark" ? "🔆" : "🌙";
     }
+  }
+
+  private loadBackground(): void {
+    const level = levels[0];
+    if (!level) return;
+
+    level.entities.forEach((config: EntityConfig) => {
+      const entity = this.entityManager.createEntityFromConfig(config);
+      this.backgroundEntities.push(entity);
+    });
   }
 }
