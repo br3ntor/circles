@@ -16,10 +16,10 @@ const particleEntity: EntityConfig = {
     PositionComponent: { x: 0, y: 0 },
     VelocityComponent: {
       velocity: () =>
-        new Vector2((Math.random() - 0.5) * 200, (Math.random() - 0.5) * 200),
+        new Vector2((Math.random() - 0.5) * 1000, (Math.random() - 0.5) * 1000),
     },
     LifetimeComponent: {
-      duration: 1000,
+      duration: 5,
     },
     WallCollisionComponent: {
       mode: "collide",
@@ -34,13 +34,14 @@ export const levels: LevelConfig[] = [
       {
         components: {
           EmitterComponent: {
-            emissionRate: 2,
+            emissionRate: 10,
             particleOptions: particleEntity,
           },
           PositionComponent: {
             x: window.innerWidth / 2,
             y: window.innerHeight / 2,
           },
+          FollowMouseComponent: {},
         },
       },
     ],

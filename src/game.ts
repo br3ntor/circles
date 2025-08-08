@@ -16,6 +16,7 @@ import { CleanupSystem } from "./systems/CleanupSystem";
 import { AnimatedGradientSystem } from "./systems/AnimatedGradientSystem";
 import { BehaviorSystem } from "./systems/BehaviorSystem";
 import { WallCollisionSystemV2 } from "./systems/WallCollisionSystemV2";
+import { FollowMouseSystem } from "./systems/FollowMouseSystem";
 import { levels } from "./config/ecs/level-configs";
 import { ChangeStateEvent } from "./events/GameEvents";
 import { PlayMusicEvent } from "./events/AudioEvents";
@@ -47,6 +48,7 @@ export class Game {
   private cleanupSystem = new CleanupSystem(this.entityManager);
   private behaviorSystem = new BehaviorSystem(this.entityManager);
   private wallCollisionSystem: WallCollisionSystemV2;
+  private followMouseSystem: FollowMouseSystem;
   private animatedGradientSystem = new AnimatedGradientSystem(
     this.entityManager,
     this
@@ -72,6 +74,10 @@ export class Game {
     this.wallCollisionSystem = new WallCollisionSystemV2(
       this.entityManager,
       this.canvas
+    );
+    this.followMouseSystem = new FollowMouseSystem(
+      this.entityManager,
+      this.eventBus
     );
     new InputSystem(this.eventBus, this.entityManager);
     this.frameRequest = 0;
@@ -162,6 +168,7 @@ export class Game {
     this.patternSystem.update();
     this.behaviorSystem.update(deltaTime);
     this.animatedGradientSystem.update(deltaTime);
+    this.followMouseSystem.update(deltaTime);
     this.cleanupSystem.update();
   }
 

@@ -1,11 +1,13 @@
 import { EntityManager } from "../systems/EntityManager";
-import { EntityConfig } from "./types";
+import { EntityConfig, RenderComponentConfig } from "./types";
 import { PositionComponent } from "../components/PositionComponent";
 import { VelocityComponent } from "../components/VelocityComponent";
 import { RenderComponent } from "../components/RenderComponent";
 import { BehaviorComponent } from "../components/BehaviorComponent";
 import { EmitterComponent } from "../components/EmitterComponent";
 import { Vector2 } from "../lib/Vector2";
+import { LifetimeComponent } from "../components/LifetimeComponent";
+import { WallCollisionComponent, FollowMouseComponent } from "../components";
 // Import other components as needed
 
 export function createEntityFromConfig(
@@ -41,7 +43,10 @@ export function createEntityFromConfig(
             typeof componentConfig.color === "function"
               ? componentConfig.color()
               : componentConfig.color;
-          component = new RenderComponent({ ...componentConfig, color });
+          component = new RenderComponent({
+            ...(componentConfig as RenderComponentConfig),
+            color,
+          });
         }
         break;
       case "BehaviorComponent":
@@ -60,7 +65,20 @@ export function createEntityFromConfig(
           );
         }
         break;
+      case "LifetimeComponent":
+        if ("duration" in componentConfig) {
+          component = new LifetimeComponent(componentConfig.duration);
+        }
+        break;
       // Add other component cases here
+      case "WallCollisionComponent":
+        if ("mode" in componentConfig && componentConfig.mode === "collide") {
+          component = new WallCollisionComponent(componentConfig.mode);
+        }
+        break;
+      case "FollowMouseComponent":
+        component = new FollowMouseComponent();
+        break;
     }
 
     if (component) {

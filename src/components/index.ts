@@ -20,3 +20,5 @@ export * from "./VelocityComponent";
 export * from "./WanderBehaviorComponent";
 
 export * from "./WallCollisionComponent";
+
+export * from "./FollowMouseComponent";

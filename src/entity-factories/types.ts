@@ -18,6 +18,7 @@ export type EmitterComponentConfig = {
 };
 export type LifetimeComponentConfig = { duration: number };
 export type WallCollisionComponentConfig = { mode: string };
+export type FollowMouseComponentConfig = Record<string, never>;
 
 export type ComponentConfig =
   | PositionComponentConfig
@@ -26,7 +27,8 @@ export type ComponentConfig =
   | BehaviorComponentConfig
   | EmitterComponentConfig
   | LifetimeComponentConfig
-  | WallCollisionComponentConfig;
+  | WallCollisionComponentConfig
+  | FollowMouseComponentConfig;
 
 export type EntityConfig = {
   components: { [componentName: string]: ComponentConfig };
