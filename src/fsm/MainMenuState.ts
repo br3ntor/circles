@@ -14,6 +14,7 @@ import { ClickableComponent } from "../components/ClickableComponent";
 import { gameConfig } from "../config/game-config";
 import { AudioSystem } from "../systems/AudioSystem";
 import { ThemeSystem } from "../systems/ThemeSystem";
+import { AnimatedGradientComponent } from "../components/AnimatedGradientComponent";
 
 export class MainMenuState extends State {
   private options = ["Start Game", "Leaderboards"];
@@ -88,12 +89,13 @@ export class MainMenuState extends State {
         "100px Arial",
         "#FFFFFF",
         "center",
-        "rgba(0, 0, 0, 0.5)",
+        undefined,
         6,
         2,
         2
       )
     );
+    this.entityManager.addComponent(title, new AnimatedGradientComponent());
     this.titleEntity = title;
     this.uiEntities.push(title);
 
@@ -162,7 +164,9 @@ export class MainMenuState extends State {
       themeIcon,
       new ClickableComponent(() => {
         this.themeManager.toggleTheme();
+        this.themeManager.toggleTheme();
         this.updateThemeIcon();
+        this.updateTitleShadow();
       })
     );
     this.themeIconEntity = themeIcon;
@@ -170,6 +174,7 @@ export class MainMenuState extends State {
 
     this.updateSoundIcon();
     this.updateThemeIcon();
+    this.updateTitleShadow();
   }
 
   public exit(): void {
@@ -195,24 +200,6 @@ export class MainMenuState extends State {
         textComponent.color = uiComponent.isSelected ? "#FFD700" : "#FFFFFF";
       }
     });
-
-    // Animate title gradient
-    const titleTextComponent = this.entityManager.getComponent<TextComponent>(
-      this.titleEntity,
-      "TextComponent"
-    );
-    if (titleTextComponent) {
-      const canvas = this.game.getCanvas();
-      const ctx = canvas.getContext("2d")!;
-      const gradient = ctx.createLinearGradient(0, 0, canvas.width, 0);
-      const colorStop = (Math.sin(time / 1000) + 1) / 2;
-      gradient.addColorStop(0, `hsl(${colorStop * 360}, 100%, 50%)`);
-      gradient.addColorStop(
-        1,
-        `hsl(${(colorStop * 360 + 180) % 360}, 100%, 50%)`
-      );
-      titleTextComponent.color = gradient;
-    }
   }
 
   private handleKeyDown = (event: KeyDownEvent) => {
@@ -250,6 +237,20 @@ export class MainMenuState extends State {
     );
     if (soundIconText) {
       soundIconText.text = this.audioSystem.getMuted() ? "🔇" : "🔊";
+    }
+  }
+
+  private updateTitleShadow(): void {
+    const titleTextComponent = this.entityManager.getComponent<TextComponent>(
+      this.titleEntity,
+      "TextComponent"
+    );
+    if (titleTextComponent) {
+      const currentTheme = this.themeManager.getCurrentTheme();
+      titleTextComponent.shadowColor =
+        currentTheme === "dark"
+          ? "rgba(255, 255, 255, 0.5)"
+          : "rgba(0, 0, 0, 0.5)";
     }
   }
 

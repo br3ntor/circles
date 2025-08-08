@@ -12,6 +12,7 @@ import { LifetimeSystem } from "./systems/LifetimeSystem";
 import { EmitterSystem } from "./systems/EmitterSystem";
 import { PatternSystem } from "./systems/PatternSystem";
 import { CleanupSystem } from "./systems/CleanupSystem";
+import { AnimatedGradientSystem } from "./systems/AnimatedGradientSystem";
 import { createEntity } from "./entity-factories/createEntity";
 import { levels } from "./config/ecs/level-configs";
 import { ChangeStateEvent } from "./events/GameEvents";
@@ -45,6 +46,10 @@ export class Game {
   private emitterSystem = new EmitterSystem(this.entityManager);
   private patternSystem = new PatternSystem(this.entityManager);
   private cleanupSystem = new CleanupSystem(this.entityManager);
+  private animatedGradientSystem = new AnimatedGradientSystem(
+    this.entityManager,
+    this
+  );
 
   private frameRequest: number;
   private isFrozen = false;
@@ -145,6 +150,7 @@ export class Game {
     this.lifetimeSystem.update(deltaTime);
     this.emitterSystem.update(deltaTime);
     this.patternSystem.update();
+    this.animatedGradientSystem.update(deltaTime);
     this.cleanupSystem.update();
   }
 

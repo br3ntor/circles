@@ -6,7 +6,6 @@ import {
   PauseGameEvent,
   RightClickEvent,
   ToggleMuteEvent,
-  ToggleThemeEvent,
   VisibilityChangeEvent,
 } from "../events/InputEvents";
 import { EntityManager } from "./EntityManager";
