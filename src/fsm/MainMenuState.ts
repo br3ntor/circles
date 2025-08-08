@@ -90,9 +90,7 @@ export class MainMenuState extends State {
         "#FFFFFF",
         "center",
         undefined,
-        6,
-        2,
-        2
+        6
       )
     );
     this.entityManager.addComponent(title, new AnimatedGradientComponent());
