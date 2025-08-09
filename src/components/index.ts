@@ -18,7 +18,8 @@ export * from "./TriggerComponent";
 export * from "./UIComponent";
 export * from "./VelocityComponent";
 export * from "./WanderBehaviorComponent";
-
-export * from "./WallCollisionComponent";
+export * from "./WallBounceComponent";
+export * from "./WallWrapComponent";
+export * from "./WallSeamlessWrapComponent";
 
 export * from "./FollowMouseComponent";

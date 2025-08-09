@@ -7,7 +7,12 @@ import { BehaviorComponent } from "../components/BehaviorComponent";
 import { EmitterComponent } from "../components/EmitterComponent";
 import { Vector2 } from "../lib/Vector2";
 import { LifetimeComponent } from "../components/LifetimeComponent";
-import { WallCollisionComponent, FollowMouseComponent } from "../components";
+import {
+  FollowMouseComponent,
+  WallBounceComponent,
+  WallSeamlessWrapComponent,
+  WallWrapComponent,
+} from "../components";
 // Import other components as needed
 
 export function createEntityFromConfig(
@@ -71,10 +76,14 @@ export function createEntityFromConfig(
         }
         break;
       // Add other component cases here
-      case "WallCollisionComponent":
-        if ("mode" in componentConfig && componentConfig.mode === "collide") {
-          component = new WallCollisionComponent(componentConfig.mode);
-        }
+      case "WallBounceComponent":
+        component = new WallBounceComponent();
+        break;
+      case "WallWrapComponent":
+        component = new WallWrapComponent();
+        break;
+      case "WallSeamlessWrapComponent":
+        component = new WallSeamlessWrapComponent();
         break;
       case "FollowMouseComponent":
         component = new FollowMouseComponent();

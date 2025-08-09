@@ -7,7 +7,7 @@ const particleEntity: EntityConfig = {
   components: {
     RenderComponent: {
       color: () => getRandomColorFromScheme("aurora"),
-      radius: 40,
+      radius: 10,
       opacity: 1,
       fillOpacity: 0.3,
       isVisible: true,
@@ -16,34 +16,33 @@ const particleEntity: EntityConfig = {
     PositionComponent: { x: 0, y: 0 },
     VelocityComponent: {
       velocity: () =>
-        new Vector2((Math.random() - 0.5) * 1000, (Math.random() - 0.5) * 1000),
+        new Vector2((Math.random() - 0.5) * 500, (Math.random() - 0.5) * 500),
     },
     LifetimeComponent: {
-      duration: 5,
+      duration: 1,
     },
-    WallCollisionComponent: {
-      mode: "collide",
-    },
+    WallBounceComponent: {},
+    WallWrapComponent: {},
   },
 };
 
-export const levels: LevelConfig[] = [
-  {
-    music: "level1",
-    entities: [
-      {
-        components: {
-          EmitterComponent: {
-            emissionRate: 10,
-            particleOptions: particleEntity,
-          },
-          PositionComponent: {
-            x: window.innerWidth / 2,
-            y: window.innerHeight / 2,
-          },
-          FollowMouseComponent: {},
+const levelOne: LevelConfig = {
+  music: "level1",
+  entities: [
+    {
+      components: {
+        EmitterComponent: {
+          emissionRate: 30,
+          particleOptions: particleEntity,
         },
+        PositionComponent: {
+          x: window.innerWidth / 2,
+          y: window.innerHeight / 2,
+        },
+        FollowMouseComponent: {},
       },
-    ],
-  },
-];
+    },
+  ],
+};
+
+export const levels: LevelConfig[] = [levelOne];

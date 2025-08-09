@@ -15,8 +15,10 @@ import { PatternSystem } from "./systems/PatternSystem";
 import { CleanupSystem } from "./systems/CleanupSystem";
 import { AnimatedGradientSystem } from "./systems/AnimatedGradientSystem";
 import { BehaviorSystem } from "./systems/BehaviorSystem";
-import { WallCollisionSystemV2 } from "./systems/WallCollisionSystemV2";
 import { FollowMouseSystem } from "./systems/FollowMouseSystem";
+import { WallBounceSystem } from "./systems/WallBounceSystem";
+import { WallWrapSystem } from "./systems/WallWrapSystem";
+import { WallSeamlessWrapSystem } from "./systems/WallSeamlessWrapSystem";
 import { levels } from "./config/ecs/level-configs";
 import { ChangeStateEvent } from "./events/GameEvents";
 import { PlayMusicEvent } from "./events/AudioEvents";
@@ -47,8 +49,10 @@ export class Game {
   private patternSystem = new PatternSystem(this.entityManager);
   private cleanupSystem = new CleanupSystem(this.entityManager);
   private behaviorSystem = new BehaviorSystem(this.entityManager);
-  private wallCollisionSystem: WallCollisionSystemV2;
   private followMouseSystem: FollowMouseSystem;
+  private wallBounceSystem: WallBounceSystem;
+  private wallWrapSystem: WallWrapSystem;
+  private wallSeamlessWrapSystem: WallSeamlessWrapSystem;
   private animatedGradientSystem = new AnimatedGradientSystem(
     this.entityManager,
     this
@@ -71,7 +75,12 @@ export class Game {
       this.eventBus,
       this.canvas
     );
-    this.wallCollisionSystem = new WallCollisionSystemV2(
+    this.wallBounceSystem = new WallBounceSystem(
+      this.entityManager,
+      this.canvas
+    );
+    this.wallWrapSystem = new WallWrapSystem(this.entityManager, this.canvas);
+    this.wallSeamlessWrapSystem = new WallSeamlessWrapSystem(
       this.entityManager,
       this.canvas
     );
@@ -162,7 +171,9 @@ export class Game {
     this.gameStateSystem.update(deltaTime, this.timeSystem.unscaledDeltaTime);
     this.movementSystem.update(deltaTime);
     this.collisionSystem.update(deltaTime);
-    this.wallCollisionSystem.update();
+    this.wallBounceSystem.update();
+    this.wallWrapSystem.update();
+    this.wallSeamlessWrapSystem.update();
     this.lifetimeSystem.update(deltaTime);
     this.emitterSystem.update(deltaTime);
     this.patternSystem.update();
