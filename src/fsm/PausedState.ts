@@ -1,9 +1,8 @@
 import { State } from "./State";
 import { Game } from "../game";
-import { EventBus } from "../systems/EventBus";
 import { ChangeStateEvent } from "../events/GameEvents";
 import { KeyDownEvent } from "../events/InputEvents";
-import { EntityManager, Entity } from "../systems/EntityManager";
+import { Entity } from "../systems/EntityManager";
 import { PositionComponent } from "../components/PositionComponent";
 import { TextComponent } from "../components/TextComponent";
 import { UIComponent } from "../components/UIComponent";
@@ -14,14 +13,9 @@ export class PausedState extends State {
   private options = ["Resume", "Quit"];
   private _selectedOption = 0;
   public previousState: State | null = null;
-  private uiEntities: Entity[] = [];
+  private pausedUiEntities: Entity[] = [];
 
-  constructor(
-    game: Game,
-    private eventBus: EventBus,
-    private entityManager: EntityManager,
-    previousState: State
-  ) {
+  constructor(game: Game, previousState: State) {
     super(game);
     this.previousState = previousState;
   }
@@ -34,7 +28,7 @@ export class PausedState extends State {
     if (this._selectedOption === value) return;
 
     // Deselect old option
-    const oldOptionEntity = this.uiEntities[this._selectedOption + 1]; // +1 to skip title
+    const oldOptionEntity = this.pausedUiEntities[this._selectedOption + 1]; // +1 to skip title
     const oldUiComponent = this.entityManager.getComponent<UIComponent>(
       oldOptionEntity,
       "UIComponent"
@@ -46,7 +40,7 @@ export class PausedState extends State {
     this._selectedOption = value;
 
     // Select new option
-    const newOptionEntity = this.uiEntities[this._selectedOption + 1]; // +1 to skip title
+    const newOptionEntity = this.pausedUiEntities[this._selectedOption + 1]; // +1 to skip title
     const newUiComponent = this.entityManager.getComponent<UIComponent>(
       newOptionEntity,
       "UIComponent"
@@ -59,6 +53,7 @@ export class PausedState extends State {
   }
 
   public enter(): void {
+    super.enter();
     this.eventBus.publish("playSound", { name: "menu-select" });
     this.eventBus.subscribe("keyDown", this.handleKeyDown);
 
@@ -76,7 +71,7 @@ export class PausedState extends State {
       pausedText,
       new TextComponent("Paused", "80px Arial", "#FFFFFF")
     );
-    this.uiEntities.push(pausedText);
+    this.pausedUiEntities.push(pausedText);
 
     // Menu Options
     this.options.forEach((option, index) => {
@@ -96,16 +91,17 @@ export class PausedState extends State {
         uiComponent.isSelected = true;
       }
       this.entityManager.addComponent(entity, uiComponent);
-      this.uiEntities.push(entity);
+      this.pausedUiEntities.push(entity);
     });
   }
 
   public exit(): void {
+    super.exit();
     this.eventBus.unsubscribe("keyDown", this.handleKeyDown);
-    this.uiEntities.forEach((entity) => {
+    this.pausedUiEntities.forEach((entity) => {
       this.entityManager.destroyEntity(entity);
     });
-    this.uiEntities = [];
+    this.pausedUiEntities = [];
   }
 
   public update(deltaTime: number, time: number): void {
@@ -115,7 +111,7 @@ export class PausedState extends State {
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     // Update text colors based on selection
-    this.uiEntities.forEach((entity) => {
+    this.pausedUiEntities.forEach((entity) => {
       const uiComponent = this.entityManager.getComponent<UIComponent>(
         entity,
         "UIComponent"
@@ -124,7 +120,7 @@ export class PausedState extends State {
         entity,
         "TextComponent"
       );
-      if (uiComponent && textComponent && entity !== this.uiEntities[0]) {
+      if (uiComponent && textComponent && entity !== this.pausedUiEntities[0]) {
         textComponent.color = uiComponent.isSelected ? "#FFD700" : "#FFFFFF";
       }
     });

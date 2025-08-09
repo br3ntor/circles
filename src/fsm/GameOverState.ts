@@ -1,9 +1,8 @@
 import { State } from "./State";
 import { Game } from "../game";
-import { EventBus } from "../systems/EventBus";
 import { ChangeStateEvent } from "../events/GameEvents";
 import { KeyDownEvent, ClickEvent } from "../events/InputEvents";
-import { EntityManager, Entity } from "../systems/EntityManager";
+import { Entity } from "../systems/EntityManager";
 import { Vector2 } from "../lib/Vector2";
 import { PositionComponent } from "../components/PositionComponent";
 import { TextComponent } from "../components/TextComponent";
@@ -11,19 +10,14 @@ import { gameConfig } from "../config/game-config";
 
 export class GameOverState extends State {
   private fadeAlpha = 0;
-  private uiEntities: Entity[] = [];
+  private gameOverUiEntities: Entity[] = [];
 
-  constructor(
-    game: Game,
-    private eventBus: EventBus,
-    private entityManager: EntityManager,
-    collidedEntity: Entity,
-    collisionPosition: Vector2
-  ) {
+  constructor(game: Game) {
     super(game);
   }
 
   public enter(): void {
+    super.enter();
     this.eventBus.subscribe("keyDown", this.handleKeyDown);
     this.eventBus.subscribe("click", this.handleClick);
 
@@ -43,7 +37,7 @@ export class GameOverState extends State {
         `rgba(255, 0, 0, 0)`
       )
     );
-    this.uiEntities.push(gameOverText);
+    this.gameOverUiEntities.push(gameOverText);
 
     // "Click to restart" text
     const restartText = this.entityManager.createEntity();
@@ -61,16 +55,17 @@ export class GameOverState extends State {
         `rgba(255, 255, 255, 0)`
       )
     );
-    this.uiEntities.push(restartText);
+    this.gameOverUiEntities.push(restartText);
   }
 
   public exit(): void {
+    super.exit();
     this.eventBus.unsubscribe("keyDown", this.handleKeyDown);
     this.eventBus.unsubscribe("click", this.handleClick);
-    this.uiEntities.forEach((entity) => {
+    this.gameOverUiEntities.forEach((entity) => {
       this.entityManager.destroyEntity(entity);
     });
-    this.uiEntities = [];
+    this.gameOverUiEntities = [];
   }
 
   public update(deltaTime: number, time: number): void {
@@ -86,7 +81,7 @@ export class GameOverState extends State {
 
     const gameOverTextComponent =
       this.entityManager.getComponent<TextComponent>(
-        this.uiEntities[0],
+        this.gameOverUiEntities[0],
         "TextComponent"
       );
     if (gameOverTextComponent) {
@@ -96,7 +91,7 @@ export class GameOverState extends State {
     if (this.fadeAlpha >= 0.8) {
       const restartTextComponent =
         this.entityManager.getComponent<TextComponent>(
-          this.uiEntities[1],
+          this.gameOverUiEntities[1],
           "TextComponent"
         );
       if (restartTextComponent) {

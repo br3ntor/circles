@@ -1,15 +1,14 @@
 import { State } from "./State";
 import { Game } from "../game";
-import { EventBus } from "../systems/EventBus";
 import { ChangeStateEvent } from "../events/GameEvents";
 import { KeyDownEvent } from "../events/InputEvents";
-import { EntityManager, Entity } from "../systems/EntityManager";
+import { Entity } from "../systems/EntityManager";
 import { PositionComponent } from "../components/PositionComponent";
 import { TextComponent } from "../components/TextComponent";
 import { Vector2 } from "../lib/Vector2";
 
 export class LeaderboardState extends State {
-  private uiEntities: Entity[] = [];
+  private leaderboardUiEntities: Entity[] = [];
   private leaderboard: { name: string; score: number }[] = [
     { name: "Player 1", score: 1000 },
     { name: "Player 2", score: 900 },
@@ -18,15 +17,12 @@ export class LeaderboardState extends State {
     { name: "Player 5", score: 600 },
   ];
 
-  constructor(
-    game: Game,
-    private eventBus: EventBus,
-    private entityManager: EntityManager
-  ) {
+  constructor(game: Game) {
     super(game);
   }
 
   public enter(): void {
+    super.enter();
     this.eventBus.subscribe("keyDown", this.handleKeyDown);
 
     const canvas = this.game.getCanvas();
@@ -43,7 +39,7 @@ export class LeaderboardState extends State {
       title,
       new TextComponent("Leaderboard", "50px Arial", "#FFFFFF")
     );
-    this.uiEntities.push(title);
+    this.leaderboardUiEntities.push(title);
 
     // Leaderboard Entries
     this.leaderboard.forEach((entry, index) => {
@@ -62,7 +58,7 @@ export class LeaderboardState extends State {
           "#FFFFFF"
         )
       );
-      this.uiEntities.push(entity);
+      this.leaderboardUiEntities.push(entity);
     });
 
     // Return Text
@@ -75,15 +71,16 @@ export class LeaderboardState extends State {
       returnText,
       new TextComponent("Press Enter to return", "20px Arial", "#FFFFFF")
     );
-    this.uiEntities.push(returnText);
+    this.leaderboardUiEntities.push(returnText);
   }
 
   public exit(): void {
+    super.exit();
     this.eventBus.unsubscribe("keyDown", this.handleKeyDown);
-    this.uiEntities.forEach((entity) => {
+    this.leaderboardUiEntities.forEach((entity) => {
       this.entityManager.destroyEntity(entity);
     });
-    this.uiEntities = [];
+    this.leaderboardUiEntities = [];
   }
 
   public update(deltaTime: number, time: number): void {

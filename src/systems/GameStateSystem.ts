@@ -14,14 +14,12 @@ import { LoadingState } from "../fsm/LoadingState";
 import { ReadyToStartState } from "../fsm/ReadyToStartState";
 import { TransitionState } from "../fsm/TransitionState";
 import { Game } from "../game";
-import { Vector2 } from "../lib/Vector2";
-import { Entity } from "./EntityManager";
 
 export class GameStateSystem {
   private stateMachine = new StateMachine();
   private states: { [key: string]: State } = {};
   private game: Game;
-  private entityManager: EntityManager;
+  public entityManager: EntityManager;
 
   constructor(
     private eventBus: EventBus,
@@ -31,26 +29,14 @@ export class GameStateSystem {
     this.game = game;
     this.entityManager = entityManager;
     this.states = {
-      mainMenu: new MainMenuState(game, this.eventBus, this.entityManager),
-      playing: new PlayingState(game, this.eventBus, this.entityManager),
-      gameComplete: new GameCompleteState(
-        game,
-        this.eventBus,
-        this.entityManager
-      ),
-      leaderboard: new LeaderboardState(
-        game,
-        this.eventBus,
-        this.entityManager
-      ),
-      levelComplete: new LevelCompleteState(game, this.eventBus),
-      loading: new LoadingState(game, this.eventBus, this.entityManager),
-      readyToStart: new ReadyToStartState(
-        game,
-        this.eventBus,
-        this.entityManager
-      ),
-      transition: new TransitionState(game, this.eventBus),
+      mainMenu: new MainMenuState(game),
+      playing: new PlayingState(game),
+      gameComplete: new GameCompleteState(game),
+      leaderboard: new LeaderboardState(game),
+      levelComplete: new LevelCompleteState(game),
+      loading: new LoadingState(game),
+      readyToStart: new ReadyToStartState(game),
+      transition: new TransitionState(game),
     };
 
     this.eventBus.subscribe("changeState", (event: ChangeStateEvent) => {
@@ -72,8 +58,6 @@ export class GameStateSystem {
     ) {
       newState = new PausedState(
         this.game,
-        this.eventBus,
-        this.entityManager,
         (event.params as { previousState: State }).previousState
       );
     } else if (
@@ -82,17 +66,7 @@ export class GameStateSystem {
       "collidedObject" in (event.params as object) &&
       "collisionPosition" in (event.params as object)
     ) {
-      const params = event.params as {
-        collidedObject: Entity;
-        collisionPosition: Vector2;
-      };
-      newState = new GameOverState(
-        this.game,
-        this.eventBus,
-        this.entityManager,
-        params.collidedObject,
-        params.collisionPosition
-      );
+      newState = new GameOverState(this.game);
     } else {
       newState = this.states[event.newState];
     }

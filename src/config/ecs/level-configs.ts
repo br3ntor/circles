@@ -22,7 +22,6 @@ const particleEntity: EntityConfig = {
       duration: 1,
     },
     WallBounceComponent: {},
-    WallWrapComponent: {},
   },
 };
 
@@ -46,7 +45,7 @@ const createRandomParticle = (): EntityConfig => ({
       isVisible: true,
       isLit: false,
     },
-    WallWrapComponent: {},
+    WallBounceComponent: {},
   },
 });
 

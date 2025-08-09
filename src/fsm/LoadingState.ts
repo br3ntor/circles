@@ -1,24 +1,20 @@
 import { State } from "./State";
 import { Game } from "../game";
-import { EventBus } from "../systems/EventBus";
 import { ChangeStateEvent } from "../events/GameEvents";
-import { EntityManager, Entity } from "../systems/EntityManager";
+import { Entity } from "../systems/EntityManager";
 import { PositionComponent } from "../components/PositionComponent";
 import { TextComponent } from "../components/TextComponent";
 import { Vector2 } from "../lib/Vector2";
 
 export class LoadingState extends State {
-  private uiEntities: Entity[] = [];
+  private loadingUiEntities: Entity[] = [];
 
-  constructor(
-    game: Game,
-    private eventBus: EventBus,
-    private entityManager: EntityManager
-  ) {
+  constructor(game: Game) {
     super(game);
   }
 
   public enter(): void {
+    super.enter();
     const canvas = this.game.getCanvas();
 
     const loadingText = this.entityManager.createEntity();
@@ -30,7 +26,7 @@ export class LoadingState extends State {
       loadingText,
       new TextComponent("Loading...", "50px Arial", "#FFFFFF")
     );
-    this.uiEntities.push(loadingText);
+    this.loadingUiEntities.push(loadingText);
 
     // This is a placeholder. In a real game, you'd wait for assets to load.
     setTimeout(() => {
@@ -39,10 +35,11 @@ export class LoadingState extends State {
   }
 
   public exit(): void {
-    this.uiEntities.forEach((entity) => {
+    super.exit();
+    this.loadingUiEntities.forEach((entity) => {
       this.entityManager.destroyEntity(entity);
     });
-    this.uiEntities = [];
+    this.loadingUiEntities = [];
   }
 
   public update(deltaTime: number, time: number): void {

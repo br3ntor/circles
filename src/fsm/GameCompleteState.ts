@@ -1,9 +1,8 @@
 import { State } from "./State";
 import { Game } from "../game";
-import { EventBus } from "../systems/EventBus";
 import { ChangeStateEvent } from "../events/GameEvents";
 import { KeyDownEvent, ClickEvent } from "../events/InputEvents";
-import { EntityManager, Entity } from "../systems/EntityManager";
+import { Entity } from "../systems/EntityManager";
 import { PositionComponent } from "../components/PositionComponent";
 import { TextComponent } from "../components/TextComponent";
 import { gameConfig } from "../config/game-config";
@@ -12,19 +11,16 @@ import { ScoreSystem } from "../systems/ScoreSystem";
 
 export class GameCompleteState extends State {
   private fadeAlpha = 0;
-  private uiEntities: Entity[] = [];
+  private gameCompleteUiEntities: Entity[] = [];
   private scoreManager: ScoreSystem;
 
-  constructor(
-    game: Game,
-    private eventBus: EventBus,
-    private entityManager: EntityManager
-  ) {
+  constructor(game: Game) {
     super(game);
     this.scoreManager = ScoreSystem.getInstance();
   }
 
   public enter(): void {
+    super.enter();
     this.eventBus.subscribe("keyDown", this.handleKeyDown);
     this.eventBus.subscribe("click", this.handleClick);
 
@@ -49,7 +45,7 @@ export class GameCompleteState extends State {
         `rgba(0, 255, 0, 0)`
       )
     );
-    this.uiEntities.push(winText);
+    this.gameCompleteUiEntities.push(winText);
 
     // Total Time
     const timeText = this.entityManager.createEntity();
@@ -65,7 +61,7 @@ export class GameCompleteState extends State {
         `rgba(222, 222, 222, 0)`
       )
     );
-    this.uiEntities.push(timeText);
+    this.gameCompleteUiEntities.push(timeText);
 
     // Final Score
     const scoreText = this.entityManager.createEntity();
@@ -83,7 +79,7 @@ export class GameCompleteState extends State {
         `rgba(222, 222, 222, 0)`
       )
     );
-    this.uiEntities.push(scoreText);
+    this.gameCompleteUiEntities.push(scoreText);
 
     // "Click to return" text
     const returnText = this.entityManager.createEntity();
@@ -101,16 +97,17 @@ export class GameCompleteState extends State {
         `rgba(255, 255, 255, 0)`
       )
     );
-    this.uiEntities.push(returnText);
+    this.gameCompleteUiEntities.push(returnText);
   }
 
   public exit(): void {
+    super.exit();
     this.eventBus.unsubscribe("keyDown", this.handleKeyDown);
     this.eventBus.unsubscribe("click", this.handleClick);
-    this.uiEntities.forEach((entity) => {
+    this.gameCompleteUiEntities.forEach((entity) => {
       this.entityManager.destroyEntity(entity);
     });
-    this.uiEntities = [];
+    this.gameCompleteUiEntities = [];
   }
 
   public update(deltaTime: number, time: number): void {
@@ -124,7 +121,7 @@ export class GameCompleteState extends State {
       this.fadeAlpha = Math.min(this.fadeAlpha, 1);
     }
 
-    this.uiEntities.forEach((entity, index) => {
+    this.gameCompleteUiEntities.forEach((entity, index) => {
       const textComponent = this.entityManager.getComponent<TextComponent>(
         entity,
         "TextComponent"
@@ -142,7 +139,7 @@ export class GameCompleteState extends State {
     if (this.fadeAlpha >= 0.8) {
       const returnTextComponent =
         this.entityManager.getComponent<TextComponent>(
-          this.uiEntities[3],
+          this.gameCompleteUiEntities[3],
           "TextComponent"
         );
       if (returnTextComponent) {

@@ -44,11 +44,13 @@ export class UIRenderSystem {
           this.context.shadowOffsetY = textComponent.shadowOffsetY;
         }
 
+        this.context.textBaseline = "middle";
         this.context.fillText(
           textComponent.text,
           positionComponent.position.x,
           positionComponent.position.y
         );
+        this.context.textBaseline = "alphabetic";
         this.context.restore();
       }
     }

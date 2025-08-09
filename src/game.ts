@@ -104,6 +104,10 @@ export class Game {
     return this.audioSystem;
   }
 
+  public getEventBus(): EventBus {
+    return this.eventBus;
+  }
+
   public async init() {
     await this.loadSounds();
     this.eventBus.publish("changeState", new ChangeStateEvent("mainMenu"));

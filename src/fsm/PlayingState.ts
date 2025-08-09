@@ -1,10 +1,9 @@
 import { State } from "./State";
 import { Game } from "../game";
-import { EventBus } from "../systems/EventBus";
 import { ChangeStateEvent } from "../events/GameEvents";
 import { PlayMusicEvent } from "../events/AudioEvents";
 import { CollisionEvent } from "../events/CollisionEvents";
-import { EntityManager, Entity } from "../systems/EntityManager";
+import { Entity } from "../systems/EntityManager";
 import { Vector2 } from "../lib/Vector2";
 import { Timer } from "../lib/Timer";
 import { PositionComponent } from "../components/PositionComponent";
@@ -17,16 +16,13 @@ export class PlayingState extends State {
   private timerEntity!: Entity;
   private scoreManager: ScoreSystem;
 
-  constructor(
-    game: Game,
-    private eventBus: EventBus,
-    private entityManager: EntityManager
-  ) {
+  constructor(game: Game) {
     super(game);
     this.scoreManager = ScoreSystem.getInstance();
   }
 
   public enter(): void {
+    super.enter();
     this.eventBus.publish("playMusic", new PlayMusicEvent("level1"));
     this.eventBus.subscribe("collision", this.handleCollision);
 
@@ -45,6 +41,7 @@ export class PlayingState extends State {
   }
 
   public exit(): void {
+    super.exit();
     this.eventBus.unsubscribe("collision", this.handleCollision);
     this.entityManager.destroyEntity(this.timerEntity);
   }

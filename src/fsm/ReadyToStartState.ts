@@ -1,26 +1,22 @@
 import { State } from "./State";
 import { Game } from "../game";
-import { EventBus } from "../systems/EventBus";
 import { ChangeStateEvent } from "../events/GameEvents";
 import { KeyDownEvent, ClickEvent } from "../events/InputEvents";
-import { EntityManager, Entity } from "../systems/EntityManager";
+import { Entity } from "../systems/EntityManager";
 import { PositionComponent } from "../components/PositionComponent";
 import { TextComponent } from "../components/TextComponent";
 import { gameConfig } from "../config/game-config";
 import { Vector2 } from "../lib/Vector2";
 
 export class ReadyToStartState extends State {
-  private uiEntities: Entity[] = [];
+  private readyToStartUiEntities: Entity[] = [];
 
-  constructor(
-    game: Game,
-    private eventBus: EventBus,
-    private entityManager: EntityManager
-  ) {
+  constructor(game: Game) {
     super(game);
   }
 
   public enter(): void {
+    super.enter();
     this.eventBus.subscribe("keyDown", this.handleKeyDown);
     this.eventBus.subscribe("click", this.handleClick);
 
@@ -40,16 +36,17 @@ export class ReadyToStartState extends State {
         "#FFFFFF"
       )
     );
-    this.uiEntities.push(startMessage);
+    this.readyToStartUiEntities.push(startMessage);
   }
 
   public exit(): void {
+    super.exit();
     this.eventBus.unsubscribe("keyDown", this.handleKeyDown);
     this.eventBus.unsubscribe("click", this.handleClick);
-    this.uiEntities.forEach((entity) => {
+    this.readyToStartUiEntities.forEach((entity) => {
       this.entityManager.destroyEntity(entity);
     });
-    this.uiEntities = [];
+    this.readyToStartUiEntities = [];
   }
 
   public update(deltaTime: number, time: number): void {
