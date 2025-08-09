@@ -26,7 +26,40 @@ const particleEntity: EntityConfig = {
   },
 };
 
+const createRandomParticle = (): EntityConfig => ({
+  components: {
+    PositionComponent: {
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+    },
+    VelocityComponent: {
+      velocity: new Vector2(
+        (Math.random() - 0.5) * 200,
+        (Math.random() - 0.5) * 200
+      ),
+    },
+    RenderComponent: {
+      color: getRandomColorFromScheme("aurora"),
+      radius: Math.random() * 15 + 5,
+      opacity: 1,
+      fillOpacity: 0.3,
+      isVisible: true,
+      isLit: false,
+    },
+    WallWrapComponent: {},
+  },
+});
+
+const createRandomParticleSwarm = (count: number): EntityConfig[] => {
+  return Array.from({ length: count }, createRandomParticle);
+};
+
 const levelOne: LevelConfig = {
+  music: "level1",
+  entities: createRandomParticleSwarm(100),
+};
+
+const levelTwo: LevelConfig = {
   music: "level1",
   entities: [
     {
@@ -45,4 +78,4 @@ const levelOne: LevelConfig = {
   ],
 };
 
-export const levels: LevelConfig[] = [levelOne];
+export const levels: LevelConfig[] = [levelOne, levelTwo];
