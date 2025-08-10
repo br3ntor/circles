@@ -54,11 +54,15 @@ export class InputSystem {
           "ClickableComponent"
         )!;
 
+        const boundingBoxCenterY = position.y;
+        const boundingBoxTop = boundingBoxCenterY - boundingBox.height / 2;
+        const boundingBoxBottom = boundingBoxCenterY + boundingBox.height / 2;
+
         if (
           clickX > position.x &&
           clickX < position.x + boundingBox.width &&
-          clickY > position.y &&
-          clickY < position.y + boundingBox.height
+          clickY > boundingBoxTop &&
+          clickY < boundingBoxBottom
         ) {
           clickable.onClick();
           return; // Stop after the first clicked entity

@@ -50,7 +50,6 @@ export class UIRenderSystem {
           positionComponent.position.x,
           positionComponent.position.y
         );
-        this.context.textBaseline = "alphabetic";
         this.context.restore();
       }
     }
