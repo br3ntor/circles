@@ -80,8 +80,8 @@ export const gameConfig = {
       y: 100,
       width: 40,
       height: 40,
-      light: "icons/sun.png", // Assuming you will add these icons
-      dark: "icons/moon.png",
+      light: "icons/moon.png", // Assuming you will add these icons
+      dark: "icons/sun.png",
     },
   },
 };
