@@ -1,6 +1,8 @@
 import { EntityManager } from "./EntityManager";
 import { PositionComponent } from "../components/PositionComponent";
 import { RenderComponent } from "../components/RenderComponent";
+import { BoundingBoxComponent } from "../components/BoundingBoxComponent";
+import { gameConfig } from "../config/game-config";
 
 export class RenderSystem {
   constructor(
@@ -53,6 +55,39 @@ export class RenderSystem {
 
         this.context.closePath();
         this.context.restore();
+      }
+    }
+
+    if (gameConfig.debug.showBoundingBoxes) {
+      const clickableEntities = this.entityManager.queryEntities([
+        "PositionComponent",
+        "BoundingBoxComponent",
+      ]);
+
+      for (const entity of clickableEntities) {
+        const positionComponent =
+          this.entityManager.getComponent<PositionComponent>(
+            entity,
+            "PositionComponent"
+          );
+        const boundingBoxComponent =
+          this.entityManager.getComponent<BoundingBoxComponent>(
+            entity,
+            "BoundingBoxComponent"
+          );
+
+        if (positionComponent && boundingBoxComponent) {
+          this.context.save();
+          this.context.strokeStyle = "red";
+          this.context.lineWidth = 1;
+          this.context.strokeRect(
+            positionComponent.position.x - boundingBoxComponent.width / 2,
+            positionComponent.position.y - boundingBoxComponent.height / 2,
+            boundingBoxComponent.width,
+            boundingBoxComponent.height
+          );
+          this.context.restore();
+        }
       }
     }
   }

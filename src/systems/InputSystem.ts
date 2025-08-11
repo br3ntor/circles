@@ -54,13 +54,20 @@ export class InputSystem {
           "ClickableComponent"
         )!;
 
-        const boundingBoxCenterY = position.y;
-        const boundingBoxTop = boundingBoxCenterY - boundingBox.height / 2;
-        const boundingBoxBottom = boundingBoxCenterY + boundingBox.height / 2;
+        let boundingBoxLeft,
+          boundingBoxRight,
+          boundingBoxTop,
+          boundingBoxBottom;
+
+        // Position by center
+        boundingBoxLeft = position.x - boundingBox.width / 2;
+        boundingBoxRight = position.x + boundingBox.width / 2;
+        boundingBoxTop = position.y - boundingBox.height / 2;
+        boundingBoxBottom = position.y + boundingBox.height / 2;
 
         if (
-          clickX > position.x &&
-          clickX < position.x + boundingBox.width &&
+          clickX > boundingBoxLeft &&
+          clickX < boundingBoxRight &&
           clickY > boundingBoxTop &&
           clickY < boundingBoxBottom
         ) {

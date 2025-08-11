@@ -1,6 +1,7 @@
 node_modules/
 .vscode/
 dist/
+public/
 *.mp3
 *.wav
 *.ogg

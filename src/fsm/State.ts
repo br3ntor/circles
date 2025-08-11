@@ -1,7 +1,8 @@
 import { BoundingBoxComponent } from "../components/BoundingBoxComponent";
 import { ClickableComponent } from "../components/ClickableComponent";
 import { PositionComponent } from "../components/PositionComponent";
-import { TextComponent } from "../components/TextComponent";
+import { ImageComponent } from "../components/ImageComponent";
+import { UIComponent } from "../components/UIComponent";
 import { gameConfig } from "../config/game-config";
 import type { Game } from "../game";
 import { Vector2 } from "../lib/Vector2";
@@ -39,7 +40,12 @@ export abstract class State {
     );
     this.entityManager.addComponent(
       soundIcon,
-      new TextComponent("🔊", "30px Arial", "#FFFFFF", "left")
+      new ImageComponent(
+        gameConfig.ui.soundIcon.light.on,
+        gameConfig.ui.soundIcon.dark.on,
+        soundIconConfig.width,
+        soundIconConfig.height
+      )
     );
     this.entityManager.addComponent(
       soundIcon,
@@ -52,6 +58,7 @@ export abstract class State {
         this.updateSoundIcon();
       })
     );
+    this.entityManager.addComponent(soundIcon, new UIComponent());
     this.soundIconEntity = soundIcon;
     this.uiEntities.push(soundIcon);
 
@@ -64,7 +71,12 @@ export abstract class State {
     );
     this.entityManager.addComponent(
       themeIcon,
-      new TextComponent("🌙", "30px Arial", "#FFFFFF", "left")
+      new ImageComponent(
+        gameConfig.ui.themeIcon.light,
+        gameConfig.ui.themeIcon.dark,
+        themeIconConfig.width,
+        themeIconConfig.height
+      )
     );
     this.entityManager.addComponent(
       themeIcon,
@@ -77,6 +89,7 @@ export abstract class State {
         this.updateThemeIcon();
       })
     );
+    this.entityManager.addComponent(themeIcon, new UIComponent());
     this.themeIconEntity = themeIcon;
     this.uiEntities.push(themeIcon);
 
@@ -96,23 +109,30 @@ export abstract class State {
   public handleInput(event: MouseEvent | KeyboardEvent): void {}
 
   protected updateSoundIcon(): void {
-    const soundIconText = this.entityManager.getComponent<TextComponent>(
+    const soundIconImage = this.entityManager.getComponent<ImageComponent>(
       this.soundIconEntity,
-      "TextComponent"
+      "ImageComponent"
     );
-    if (soundIconText) {
-      soundIconText.text = this.audioSystem.getMuted() ? "🔇" : "🔊";
+    if (soundIconImage) {
+      const theme = this.themeManager.getCurrentTheme();
+      const iconSet = gameConfig.ui.soundIcon[theme];
+      soundIconImage.image.src = this.audioSystem.getMuted()
+        ? iconSet.off
+        : iconSet.on;
     }
   }
 
   protected updateThemeIcon(): void {
-    const themeIconText = this.entityManager.getComponent<TextComponent>(
+    const themeIconImage = this.entityManager.getComponent<ImageComponent>(
       this.themeIconEntity,
-      "TextComponent"
+      "ImageComponent"
     );
-    if (themeIconText) {
-      themeIconText.text =
-        this.themeManager.getCurrentTheme() === "dark" ? "🔆" : "🌙";
+    if (themeIconImage) {
+      const theme = this.themeManager.getCurrentTheme();
+      themeIconImage.image.src =
+        theme === "dark"
+          ? gameConfig.ui.themeIcon.dark
+          : gameConfig.ui.themeIcon.light;
     }
   }
 }

@@ -31,11 +31,12 @@ export class ThemeSystem {
 
   public subscribe(callback: (theme: Theme) => void): void {
     this.subscribers.push(callback);
+    callback(this.currentTheme); // Immediately notify the new subscriber
   }
 
   private publish(): void {
-    this.subscribers.forEach((callback) => {
+    for (const callback of this.subscribers) {
       callback(this.currentTheme);
-    });
+    }
   }
 }

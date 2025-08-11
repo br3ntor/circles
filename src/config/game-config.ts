@@ -1,5 +1,8 @@
 export const gameConfig = {
   useRandomLevelForMainMenu: false,
+  debug: {
+    showBoundingBoxes: true,
+  },
   player: {
     radius: 30,
   },
@@ -58,7 +61,27 @@ export const gameConfig = {
     finalScoreDetailFont:
       "32px Consolas, Monaco, 'Lucida Console', 'Courier New', monospace",
     finalScoreOverlayColor: "rgba(0, 0, 0, 0.7)",
-    soundIcon: { x: 20, y: 30, width: 40, height: 30 },
-    themeIcon: { x: 20, y: 90, width: 40, height: 30 },
+    soundIcon: {
+      x: 40,
+      y: 40,
+      width: 40,
+      height: 40,
+      light: {
+        on: "icons/volume-2-b.png",
+        off: "icons/volume-x-b.png",
+      },
+      dark: {
+        on: "icons/volume-2-w.png",
+        off: "icons/volume-x-w.png",
+      },
+    },
+    themeIcon: {
+      x: 40,
+      y: 100,
+      width: 40,
+      height: 40,
+      light: "icons/sun.png", // Assuming you will add these icons
+      dark: "icons/moon.png",
+    },
   },
 };
