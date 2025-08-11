@@ -9,7 +9,6 @@ import { AudioSystem } from "./systems/AudioSystem";
 import { MovementSystem } from "./systems/MovementSystem";
 import { RenderSystem } from "./systems/RenderSystem";
 import { UIRenderSystem } from "./systems/UIRenderSystem";
-import { ImageRenderSystem } from "./systems/ImageRenderSystem";
 import { CollisionSystem } from "./systems/CollisionSystem";
 import { LifetimeSystem } from "./systems/LifetimeSystem";
 import { EmitterSystem } from "./systems/EmitterSystem";
@@ -45,7 +44,6 @@ export class Game {
   private movementSystem = new MovementSystem(this.entityManager);
   private renderSystem: RenderSystem;
   private uiRenderSystem: UIRenderSystem;
-  private imageRenderSystem: ImageRenderSystem;
   private collisionSystem: CollisionSystem;
   private lifetimeSystem = new LifetimeSystem(this.entityManager);
   private emitterSystem = new EmitterSystem(this.entityManager);
@@ -73,11 +71,11 @@ export class Game {
     ThemeSystem.getInstance().setCanvas(this.canvas);
     ThemeSystem.getInstance().setEventBus(this.eventBus);
     this.renderSystem = new RenderSystem(this.entityManager, this.ctx);
-    this.uiRenderSystem = new UIRenderSystem(this.entityManager, this.ctx);
-    this.imageRenderSystem = new ImageRenderSystem(
+    this.uiRenderSystem = new UIRenderSystem(
       this.entityManager,
       this.ctx,
-      this.eventBus
+      this.eventBus,
+      this.audioSystem
     );
     this.collisionSystem = new CollisionSystem(
       this.entityManager,
@@ -119,6 +117,7 @@ export class Game {
 
   public async init() {
     await this.loadSounds();
+    // this.createPersistentEntities();
     this.eventBus.publish("changeState", new ChangeStateEvent("mainMenu"));
     this.animate();
   }
@@ -200,6 +199,5 @@ export class Game {
     this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
     this.renderSystem.update();
     this.uiRenderSystem.update();
-    this.imageRenderSystem.update();
   }
 }

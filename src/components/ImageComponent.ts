@@ -6,7 +6,8 @@ export class ImageComponent {
     public lightSrc: string,
     public darkSrc: string,
     public width: number,
-    public height: number
+    public height: number,
+    public name?: string
   ) {
     this.image.onload = () => {
       this.isLoaded = true;

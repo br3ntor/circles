@@ -13,3 +13,5 @@ export class PauseMusicEvent {}
 export class ResumeMusicEvent {}
 
 export class StopAllSoundsEvent {}
+
+export class ToggleMuteEvent {}
