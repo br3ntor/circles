@@ -1,3 +1,9 @@
 export class ClickableComponent {
-  constructor(public onClick: () => void) {}
+  public isHovered = false;
+
+  constructor(
+    public onClick: () => void,
+    public onMouseEnter?: () => void,
+    public onMouseLeave?: () => void
+  ) {}
 }
