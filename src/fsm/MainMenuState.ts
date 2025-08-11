@@ -3,6 +3,8 @@ import { State } from "./State";
 import { ChangeStateEvent } from "../events/GameEvents";
 import { PlayMusicEvent } from "../events/AudioEvents";
 import { KeyDownEvent } from "../events/InputEvents";
+import { ThemeChangedEvent } from "../events/ThemeEvents";
+import { ThemeSystem } from "../systems/ThemeSystem";
 import { Entity } from "../systems/EntityManager";
 import { PositionComponent } from "../components/PositionComponent";
 import { TextComponent } from "../components/TextComponent";
@@ -60,6 +62,7 @@ export class MainMenuState extends State {
     super.enter();
     this.eventBus.publish("playMusic", new PlayMusicEvent("level1"));
     this.eventBus.subscribe("keyDown", this.handleKeyDown);
+    this.eventBus.subscribe("themeChanged", this.handleThemeChange);
     this.loadBackground();
 
     const canvas = this.game.getCanvas();
@@ -114,6 +117,7 @@ export class MainMenuState extends State {
   public exit(): void {
     super.exit();
     this.eventBus.unsubscribe("keyDown", this.handleKeyDown);
+    this.eventBus.unsubscribe("themeChanged", this.handleThemeChange);
     [...this.menuUiEntities, ...this.backgroundEntities].forEach((entity) => {
       this.entityManager.destroyEntity(entity);
     });
@@ -166,13 +170,17 @@ export class MainMenuState extends State {
     }
   }
 
+  private handleThemeChange = (_event: ThemeChangedEvent) => {
+    this.updateTitleShadow();
+  };
+
   private updateTitleShadow(): void {
     const titleTextComponent = this.entityManager.getComponent<TextComponent>(
       this.titleEntity,
       "TextComponent"
     );
     if (titleTextComponent) {
-      const themeColors = this.themeManager.getThemeColors();
+      const themeColors = ThemeSystem.getInstance().getThemeColors();
       titleTextComponent.shadowColor = themeColors.shadow;
     }
   }

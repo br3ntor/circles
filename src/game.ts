@@ -71,11 +71,13 @@ export class Game {
     this.canvas.width = window.innerWidth;
     this.canvas.height = window.innerHeight;
     ThemeSystem.getInstance().setCanvas(this.canvas);
+    ThemeSystem.getInstance().setEventBus(this.eventBus);
     this.renderSystem = new RenderSystem(this.entityManager, this.ctx);
     this.uiRenderSystem = new UIRenderSystem(this.entityManager, this.ctx);
     this.imageRenderSystem = new ImageRenderSystem(
       this.entityManager,
-      this.ctx
+      this.ctx,
+      this.eventBus
     );
     this.collisionSystem = new CollisionSystem(
       this.entityManager,

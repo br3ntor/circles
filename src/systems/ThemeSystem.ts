@@ -1,12 +1,30 @@
 import { gameConfig } from "../config/game-config";
+import { ThemeChangedEvent } from "../events/ThemeEvents";
+import { EventBus } from "./EventBus";
 
 export type Theme = "light" | "dark";
+
+export interface ThemeColors {
+  background: string;
+  player: string;
+  wall: string;
+  goal: string;
+  primary: string;
+  muted: string;
+  shadow: string;
+  pause: string;
+  particle: {
+    initialOpacity: number;
+    collisionOpacity: number;
+    fadeSpeed: number;
+  };
+}
 
 export class ThemeSystem {
   private static instance: ThemeSystem;
   private currentTheme: Theme = gameConfig.theme.defaultTheme as Theme;
-  private subscribers: ((theme: Theme) => void)[] = [];
   private canvas: HTMLCanvasElement | null = null;
+  private eventBus: EventBus | null = null;
 
   private constructor() {}
 
@@ -22,6 +40,10 @@ export class ThemeSystem {
     this.updateCanvasBackground();
   }
 
+  public setEventBus(eventBus: EventBus): void {
+    this.eventBus = eventBus;
+  }
+
   private updateCanvasBackground(): void {
     if (this.canvas) {
       const themeColors = this.getThemeColors();
@@ -31,26 +53,20 @@ export class ThemeSystem {
 
   public toggleTheme(): void {
     this.currentTheme = this.currentTheme === "light" ? "dark" : "light";
-    this.publish();
     this.updateCanvasBackground();
+    if (this.eventBus) {
+      this.eventBus.publish(
+        "themeChanged",
+        new ThemeChangedEvent(this.getThemeColors())
+      );
+    }
   }
 
   public getCurrentTheme(): Theme {
     return this.currentTheme;
   }
 
-  public getThemeColors(): any {
+  public getThemeColors(): ThemeColors {
     return gameConfig.theme[this.currentTheme];
-  }
-
-  public subscribe(callback: (theme: Theme) => void): void {
-    this.subscribers.push(callback);
-    callback(this.currentTheme); // Immediately notify the new subscriber
-  }
-
-  private publish(): void {
-    for (const callback of this.subscribers) {
-      callback(this.currentTheme);
-    }
   }
 }

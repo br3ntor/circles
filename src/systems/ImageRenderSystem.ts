@@ -1,21 +1,27 @@
 import { EntityManager } from "./EntityManager";
 import { PositionComponent } from "../components/PositionComponent";
 import { ImageComponent } from "../components/ImageComponent";
-import { Theme, ThemeSystem } from "./ThemeSystem";
+import { ThemeSystem } from "./ThemeSystem";
+import { EventBus } from "./EventBus";
+import { ThemeChangedEvent } from "../events/ThemeEvents";
 
 export class ImageRenderSystem {
   private themeSystem: ThemeSystem;
 
   constructor(
     private entityManager: EntityManager,
-    private context: CanvasRenderingContext2D
+    private context: CanvasRenderingContext2D,
+    private eventBus: EventBus
   ) {
     this.themeSystem = ThemeSystem.getInstance();
-    this.themeSystem.subscribe(this.handleThemeChange);
-    this.handleThemeChange(this.themeSystem.getCurrentTheme());
+    this.eventBus.subscribe("themeChanged", this.handleThemeChange);
+    this.handleThemeChange(
+      new ThemeChangedEvent(this.themeSystem.getThemeColors())
+    );
   }
 
-  private handleThemeChange = (theme: Theme): void => {
+  private handleThemeChange = (event: ThemeChangedEvent): void => {
+    const theme = this.themeSystem.getCurrentTheme();
     const entities = this.entityManager.queryEntities(["ImageComponent"]);
 
     for (const entity of entities) {
