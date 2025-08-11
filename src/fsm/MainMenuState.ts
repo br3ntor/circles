@@ -172,11 +172,8 @@ export class MainMenuState extends State {
       "TextComponent"
     );
     if (titleTextComponent) {
-      const currentTheme = this.themeManager.getCurrentTheme();
-      titleTextComponent.shadowColor =
-        currentTheme === "dark"
-          ? "rgba(255, 255, 255, 0.5)"
-          : "rgba(0, 0, 0, 0.5)";
+      const themeColors = this.themeManager.getThemeColors();
+      titleTextComponent.shadowColor = themeColors.shadow;
     }
   }
 

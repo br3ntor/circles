@@ -25,6 +25,7 @@ export const gameConfig = {
       goal: "#1A1A1A",
       primary: "#1A1A1A",
       muted: "#888888",
+      shadow: "rgba(0, 0, 0, 0.5)",
       // menu: "#E0E0E0",
       pause: "rgba(255, 255, 255, 0.8)",
       particle: {
@@ -40,6 +41,7 @@ export const gameConfig = {
       goal: "#DEDEDE",
       primary: "#DEDEDE",
       muted: "#888888",
+      shadow: "rgba(255, 255, 255, 0.5)",
       // menu: "#333333",
       pause: "rgba(0, 0, 0, 0.5)",
       particle: {

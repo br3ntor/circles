@@ -2,6 +2,7 @@ import { EventBus } from "./systems/EventBus";
 import { EntityManager } from "./systems/EntityManager";
 import { createEntityFromConfig } from "./entity-factories/createEntity";
 import { TimeSystem } from "./systems/TimeSystem";
+import { ThemeSystem } from "./systems/ThemeSystem";
 import { InputSystem } from "./systems/InputSystem";
 import { GameStateSystem } from "./systems/GameStateSystem";
 import { AudioSystem } from "./systems/AudioSystem";
@@ -69,7 +70,7 @@ export class Game {
     this.ctx = this.canvas.getContext("2d")!;
     this.canvas.width = window.innerWidth;
     this.canvas.height = window.innerHeight;
-    this.canvas.style.background = "#0c0c0c";
+    ThemeSystem.getInstance().setCanvas(this.canvas);
     this.renderSystem = new RenderSystem(this.entityManager, this.ctx);
     this.uiRenderSystem = new UIRenderSystem(this.entityManager, this.ctx);
     this.imageRenderSystem = new ImageRenderSystem(
