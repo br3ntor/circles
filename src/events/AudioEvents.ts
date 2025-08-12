@@ -14,4 +14,6 @@ export class ResumeMusicEvent {}
 
 export class StopAllSoundsEvent {}
 
-export class ToggleMuteEvent {}
+export class MuteStateChangedEvent {
+  constructor(public isMuted: boolean) {}
+}

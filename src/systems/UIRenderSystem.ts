@@ -5,7 +5,7 @@ import { ImageComponent } from "../components/ImageComponent";
 import { EventBus } from "./EventBus";
 import { ThemeSystem } from "./ThemeSystem";
 import { ThemeChangedEvent } from "../events/ThemeEvents";
-import { ToggleMuteEvent } from "../events/AudioEvents";
+import { MuteStateChangedEvent } from "../events/AudioEvents";
 import { AudioSystem } from "./AudioSystem";
 import { gameConfig } from "../config/game-config";
 
@@ -22,14 +22,16 @@ export class UIRenderSystem {
     this.audioSystem = audioSystem;
     this.themeSystem = ThemeSystem.getInstance();
     this.eventBus.subscribe("themeChanged", this.handleThemeChange.bind(this));
-    this.eventBus.subscribe("toggleMute", this.handleToggleMute.bind(this));
+    this.eventBus.subscribe(
+      "muteStateChanged",
+      this.handleMuteStateChanged.bind(this)
+    );
     this.handleThemeChange(
       new ThemeChangedEvent(this.themeSystem.getThemeColors())
     );
   }
 
-  private updateSoundIcon(): void {
-    const isMuted = this.audioSystem.getMuted();
+  private updateSoundIcon(isMuted: boolean): void {
     const theme = this.themeSystem.getCurrentTheme();
     const soundIconConfig = gameConfig.ui.soundIcon;
 
@@ -48,8 +50,8 @@ export class UIRenderSystem {
     }
   }
 
-  private handleToggleMute(event: ToggleMuteEvent): void {
-    this.updateSoundIcon();
+  private handleMuteStateChanged(event: MuteStateChangedEvent): void {
+    this.updateSoundIcon(event.isMuted);
   }
 
   private handleThemeChange(event: ThemeChangedEvent): void {
@@ -63,7 +65,7 @@ export class UIRenderSystem {
       );
       if (imageComponent) {
         if (imageComponent.name === "sound-icon") {
-          this.updateSoundIcon();
+          this.updateSoundIcon(this.audioSystem.getMuted());
         } else {
           imageComponent.image.src =
             theme === "dark" ? imageComponent.darkSrc : imageComponent.lightSrc;

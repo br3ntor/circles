@@ -1,5 +1,10 @@
 import { EventBus } from "./EventBus";
-import { PlayMusicEvent, PlaySoundEvent } from "../events/AudioEvents";
+import {
+  MuteStateChangedEvent,
+  PlayMusicEvent,
+  PlaySoundEvent,
+} from "../events/AudioEvents";
+import { KeyDownEvent } from "../events/InputEvents";
 
 export class AudioSystem {
   private audioContext: AudioContext;
@@ -28,7 +33,11 @@ export class AudioSystem {
     this.eventBus.subscribe("pauseMusic", () => this.pauseMusic());
     this.eventBus.subscribe("resumeMusic", () => this.resumeMusic());
     this.eventBus.subscribe("stopAllSounds", () => this.stopAllSounds());
-    this.eventBus.subscribe("toggleMute", () => this.toggleMute());
+    this.eventBus.subscribe("keyDown", (event: KeyDownEvent) => {
+      if (event.key === "m") {
+        this.toggleMute();
+      }
+    });
   }
 
   public resumeAudioContext(): void {
@@ -133,6 +142,10 @@ export class AudioSystem {
     this.resumeAudioContext();
     this.isMuted = !this.isMuted;
     this.gainNode.gain.value = this.isMuted ? 0 : 1;
+    this.eventBus.publish(
+      "muteStateChanged",
+      new MuteStateChangedEvent(this.isMuted)
+    );
     if (!this.isMuted && this.currentMusic) {
       this.playMusic(this.currentMusic);
     }

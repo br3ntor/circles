@@ -80,16 +80,6 @@ export class InputSystem {
     });
 
     addEventListener("keydown", (event) => {
-      if (event.key === "m") {
-        this.eventBus.publish("toggleMute", new ToggleMuteEvent());
-        return;
-      }
-
-      if (event.key === "Escape") {
-        this.eventBus.publish("pauseGame", new PauseGameEvent());
-        return;
-      }
-
       this.eventBus.publish("keyDown", new KeyDownEvent(event.key));
     });
 

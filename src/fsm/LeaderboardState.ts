@@ -1,4 +1,4 @@
-import { State } from "./State";
+import { MenuState } from "./MenuState";
 import { Game } from "../game";
 import { ChangeStateEvent } from "../events/GameEvents";
 import { KeyDownEvent } from "../events/InputEvents";
@@ -7,7 +7,7 @@ import { PositionComponent } from "../components/PositionComponent";
 import { TextComponent } from "../components/TextComponent";
 import { Vector2 } from "../lib/Vector2";
 
-export class LeaderboardState extends State {
+export class LeaderboardState extends MenuState {
   private leaderboardUiEntities: Entity[] = [];
   private leaderboard: { name: string; score: number }[] = [
     { name: "Player 1", score: 1000 },

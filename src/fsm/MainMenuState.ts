@@ -1,5 +1,5 @@
 import { Game } from "../game";
-import { State } from "./State";
+import { MenuState } from "./MenuState";
 import { ChangeStateEvent } from "../events/GameEvents";
 import { PlayMusicEvent } from "../events/AudioEvents";
 import { KeyDownEvent } from "../events/InputEvents";
@@ -11,17 +11,13 @@ import { TextComponent } from "../components/TextComponent";
 import { UIComponent } from "../components/UIComponent";
 import { Vector2 } from "../lib/Vector2";
 import { AnimatedGradientComponent } from "../components/AnimatedGradientComponent";
-import { levels } from "../config/ecs/level-configs";
-import { EntityConfig } from "../entity-factories/types";
-import { createEntityFromConfig } from "../entity-factories/createEntity";
 import { ClickableComponent } from "../components/ClickableComponent";
 import { BoundingBoxComponent } from "../components/BoundingBoxComponent";
 import { ClickableSystem } from "../systems/ClickableSystem";
 
-export class MainMenuState extends State {
+export class MainMenuState extends MenuState {
   private options = ["Start Game", "Leaderboards"];
   private menuUiEntities: Entity[] = [];
-  private backgroundEntities: Entity[] = [];
   private _selectedOption = 0;
   private titleEntity!: Entity;
   private clickableSystem: ClickableSystem;
@@ -58,12 +54,12 @@ export class MainMenuState extends State {
 
     this.eventBus.publish("playSound", { name: "menu-select" });
   }
+
   public enter(): void {
     super.enter();
     this.eventBus.publish("playMusic", new PlayMusicEvent("level1"));
     this.eventBus.subscribe("keyDown", this.handleKeyDown);
     this.eventBus.subscribe("themeChanged", this.handleThemeChange);
-    this.loadBackground();
 
     const canvas = this.game.getCanvas();
 
@@ -137,11 +133,11 @@ export class MainMenuState extends State {
     super.exit();
     this.eventBus.unsubscribe("keyDown", this.handleKeyDown);
     this.eventBus.unsubscribe("themeChanged", this.handleThemeChange);
-    [...this.menuUiEntities, ...this.backgroundEntities].forEach((entity) => {
+
+    this.menuUiEntities.forEach((entity) => {
       this.entityManager.destroyEntity(entity);
     });
     this.menuUiEntities = [];
-    this.backgroundEntities = [];
   }
 
   public update(deltaTime: number, time: number): void {
@@ -181,6 +177,7 @@ export class MainMenuState extends State {
 
   private selectOption(option: string) {
     if (option === "Start Game") {
+      MenuState.cleanup(this.entityManager);
       this.eventBus.publish(
         "changeState",
         new ChangeStateEvent("readyToStart")
@@ -203,15 +200,5 @@ export class MainMenuState extends State {
       const themeColors = ThemeSystem.getInstance().getThemeColors();
       titleTextComponent.shadowColor = themeColors.shadow;
     }
-  }
-
-  private loadBackground(): void {
-    const level = levels[0];
-    if (!level) return;
-
-    level.entities.forEach((config: EntityConfig) => {
-      const entity = createEntityFromConfig(this.entityManager, config);
-      this.backgroundEntities.push(entity);
-    });
   }
 }

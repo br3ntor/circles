@@ -44,7 +44,8 @@ export abstract class State {
         gameConfig.ui.soundIcon.light.on,
         gameConfig.ui.soundIcon.dark.on,
         soundIconConfig.width,
-        soundIconConfig.height
+        soundIconConfig.height,
+        "sound-icon"
       )
     );
     this.entityManager.addComponent(
@@ -75,7 +76,8 @@ export abstract class State {
         gameConfig.ui.themeIcon.light,
         gameConfig.ui.themeIcon.dark,
         themeIconConfig.width,
-        themeIconConfig.height
+        themeIconConfig.height,
+        "theme-icon"
       )
     );
     this.entityManager.addComponent(
