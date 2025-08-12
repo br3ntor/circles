@@ -1,13 +1,22 @@
 import { EntityManager } from "./EntityManager";
 import { WanderBehaviorComponent } from "../components/WanderBehaviorComponent";
-import { VelocityComponent } from "../components/VelocityComponent";
+import { VelocityComponent } from "../components";
 import { Vector2 } from "../lib/Vector2";
+import { System } from "./System";
+import { SystemContext } from "./SystemContext";
+import { EventBus } from "./EventBus";
 
-export class BehaviorSystem {
-  constructor(private entityManager: EntityManager) {}
+export class BehaviorSystem extends System {
+  constructor(
+    entityManager: EntityManager,
+    eventBus: EventBus,
+    canvas: HTMLCanvasElement
+  ) {
+    super(entityManager, eventBus, canvas);
+  }
 
-  public update(deltaTime: number): void {
-    this.updateWanderBehavior(deltaTime);
+  public update(context: SystemContext): void {
+    this.updateWanderBehavior(context.deltaTime);
   }
 
   private updateWanderBehavior(deltaTime: number): void {

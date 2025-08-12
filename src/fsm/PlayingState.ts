@@ -6,7 +6,7 @@ import { CollisionEvent } from "../events/CollisionEvents";
 import { Entity } from "../systems/EntityManager";
 import { Vector2 } from "../lib/Vector2";
 import { Timer } from "../lib/Timer";
-import { PositionComponent } from "../components/PositionComponent";
+import { PositionComponent } from "../components";
 import { TextComponent } from "../components/TextComponent";
 import { gameConfig } from "../config/game-config";
 import { ScoreSystem } from "../systems/ScoreSystem";

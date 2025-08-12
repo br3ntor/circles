@@ -1,6 +1,6 @@
 import { BoundingBoxComponent } from "../components/BoundingBoxComponent";
 import { ClickableComponent } from "../components/ClickableComponent";
-import { PositionComponent } from "../components/PositionComponent";
+import { PositionComponent } from "../components";
 import { ImageComponent } from "../components/ImageComponent";
 import { UIComponent } from "../components/UIComponent";
 import { gameConfig } from "../config/game-config";

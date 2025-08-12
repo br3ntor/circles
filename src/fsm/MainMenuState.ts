@@ -6,7 +6,7 @@ import { KeyDownEvent } from "../events/InputEvents";
 import { ThemeChangedEvent } from "../events/ThemeEvents";
 import { ThemeSystem } from "../systems/ThemeSystem";
 import { Entity } from "../systems/EntityManager";
-import { PositionComponent } from "../components/PositionComponent";
+import { PositionComponent } from "../components";
 import { TextComponent } from "../components/TextComponent";
 import { UIComponent } from "../components/UIComponent";
 import { Vector2 } from "../lib/Vector2";
@@ -26,7 +26,8 @@ export class MainMenuState extends MenuState {
     super(game);
     this.clickableSystem = new ClickableSystem(
       this.entityManager,
-      this.eventBus
+      this.eventBus,
+      this.game.getCanvas()
     );
   }
 
@@ -141,7 +142,11 @@ export class MainMenuState extends MenuState {
   }
 
   public update(deltaTime: number, time: number): void {
-    this.clickableSystem.update(deltaTime);
+    this.clickableSystem.update({
+      deltaTime,
+      unscaledDeltaTime: 0,
+      ctx: this.game.getCanvas().getContext("2d")!,
+    });
     // Update text colors based on selection
     this.menuUiEntities.forEach((entity) => {
       const uiComponent = this.entityManager.getComponent<UIComponent>(

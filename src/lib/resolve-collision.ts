@@ -1,8 +1,10 @@
 import { Vector2 } from "./Vector2";
 import { Entity } from "../systems/EntityManager";
-import { PositionComponent } from "../components/PositionComponent";
-import { VelocityComponent } from "../components/VelocityComponent";
-import { RenderComponent } from "../components/RenderComponent";
+import {
+  PositionComponent,
+  VelocityComponent,
+  RenderComponent,
+} from "../components";
 
 export interface Collidable {
   id: Entity;

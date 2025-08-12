@@ -1,10 +1,20 @@
 import { EntityManager } from "./EntityManager";
-import { LifetimeComponent } from "../components/LifetimeComponent";
+import { LifetimeComponent } from "../components";
+import { System } from "./System";
+import { SystemContext } from "./SystemContext";
+import { EventBus } from "./EventBus";
 
-export class LifetimeSystem {
-  constructor(private entityManager: EntityManager) {}
+export class LifetimeSystem extends System {
+  constructor(
+    entityManager: EntityManager,
+    eventBus: EventBus,
+    canvas: HTMLCanvasElement
+  ) {
+    super(entityManager, eventBus, canvas);
+  }
 
-  public update(deltaTime: number): void {
+  public update(context: SystemContext): void {
+    const { deltaTime } = context;
     const entities = this.entityManager.queryEntities(["LifetimeComponent"]);
 
     for (const entity of entities) {

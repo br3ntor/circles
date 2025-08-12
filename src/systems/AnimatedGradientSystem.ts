@@ -2,18 +2,21 @@ import { EntityManager } from "./EntityManager";
 import { AnimatedGradientComponent } from "../components/AnimatedGradientComponent";
 import { TextComponent } from "../components/TextComponent";
 import { getColorScheme } from "../config/color-schemes";
-import { Game } from "../game";
+import { System } from "./System";
+import { SystemContext } from "./SystemContext";
+import { EventBus } from "./EventBus";
 
-export class AnimatedGradientSystem {
-  private entityManager: EntityManager;
-  private game: Game;
-
-  constructor(entityManager: EntityManager, game: Game) {
-    this.entityManager = entityManager;
-    this.game = game;
+export class AnimatedGradientSystem extends System {
+  constructor(
+    entityManager: EntityManager,
+    eventBus: EventBus,
+    canvas: HTMLCanvasElement
+  ) {
+    super(entityManager, eventBus, canvas);
   }
 
-  public update(deltaTime: number): void {
+  public update(context: SystemContext): void {
+    const { deltaTime } = context;
     const entities = this.entityManager.queryEntities([
       "AnimatedGradientComponent",
       "TextComponent",
@@ -43,7 +46,7 @@ export class AnimatedGradientSystem {
         animatedGradient.gradientAnimationTime +=
           animatedGradient.gradientSpeed * deltaTime;
 
-        const canvas = this.game.getCanvas();
+        const canvas = this.canvas;
         const ctx = canvas.getContext("2d");
         if (!ctx) continue;
 

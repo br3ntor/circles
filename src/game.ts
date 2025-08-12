@@ -6,23 +6,13 @@ import { ThemeSystem } from "./systems/ThemeSystem";
 import { InputSystem } from "./systems/InputSystem";
 import { GameStateSystem } from "./systems/GameStateSystem";
 import { AudioSystem } from "./systems/AudioSystem";
-import { MovementSystem } from "./systems/MovementSystem";
-import { RenderSystem } from "./systems/RenderSystem";
-import { UIRenderSystem } from "./systems/UIRenderSystem";
-import { CollisionSystem } from "./systems/CollisionSystem";
-import { LifetimeSystem } from "./systems/LifetimeSystem";
-import { EmitterSystem } from "./systems/EmitterSystem";
-import { PatternSystem } from "./systems/PatternSystem";
-import { CleanupSystem } from "./systems/CleanupSystem";
-import { AnimatedGradientSystem } from "./systems/AnimatedGradientSystem";
-import { BehaviorSystem } from "./systems/BehaviorSystem";
-import { FollowMouseSystem } from "./systems/FollowMouseSystem";
-import { WallBounceSystem } from "./systems/WallBounceSystem";
-import { WallWrapSystem } from "./systems/WallWrapSystem";
-import { WallSeamlessWrapSystem } from "./systems/WallSeamlessWrapSystem";
 import { levels } from "./config/ecs/level-configs";
 import { ChangeStateEvent } from "./events/GameEvents";
 import { PlayMusicEvent } from "./events/AudioEvents";
+import { ALL_SYSTEMS } from "./systems";
+import { System } from "./systems/System";
+import { RenderSystem, UIRenderSystem } from "./systems";
+import { SystemContext } from "./systems/SystemContext";
 
 const isDev = import.meta.env.DEV;
 const baseAssetsPath = isDev
@@ -41,23 +31,8 @@ export class Game {
     this,
     this.entityManager
   );
-  private movementSystem = new MovementSystem(this.entityManager);
-  private renderSystem: RenderSystem;
-  private uiRenderSystem: UIRenderSystem;
-  private collisionSystem: CollisionSystem;
-  private lifetimeSystem = new LifetimeSystem(this.entityManager);
-  private emitterSystem = new EmitterSystem(this.entityManager);
-  private patternSystem = new PatternSystem(this.entityManager);
-  private cleanupSystem = new CleanupSystem(this.entityManager);
-  private behaviorSystem = new BehaviorSystem(this.entityManager);
-  private followMouseSystem: FollowMouseSystem;
-  private wallBounceSystem: WallBounceSystem;
-  private wallWrapSystem: WallWrapSystem;
-  private wallSeamlessWrapSystem: WallSeamlessWrapSystem;
-  private animatedGradientSystem = new AnimatedGradientSystem(
-    this.entityManager,
-    this
-  );
+  private logicSystems: System[] = [];
+  private renderSystems: System[] = [];
 
   private frameRequest: number;
   private isFrozen = false;
@@ -70,32 +45,25 @@ export class Game {
     this.canvas.height = window.innerHeight;
     ThemeSystem.getInstance().setCanvas(this.canvas);
     ThemeSystem.getInstance().setEventBus(this.eventBus);
-    this.renderSystem = new RenderSystem(this.entityManager, this.ctx);
-    this.uiRenderSystem = new UIRenderSystem(
-      this.entityManager,
-      this.ctx,
-      this.eventBus,
-      this.audioSystem
-    );
-    this.collisionSystem = new CollisionSystem(
-      this.entityManager,
-      this.eventBus,
-      this.canvas
-    );
-    this.wallBounceSystem = new WallBounceSystem(
-      this.entityManager,
-      this.canvas
-    );
-    this.wallWrapSystem = new WallWrapSystem(this.entityManager, this.canvas);
-    this.wallSeamlessWrapSystem = new WallSeamlessWrapSystem(
-      this.entityManager,
-      this.canvas
-    );
-    this.followMouseSystem = new FollowMouseSystem(
-      this.entityManager,
-      this.eventBus
-    );
     new InputSystem(this.eventBus, this.entityManager);
+
+    for (const SystemClass of ALL_SYSTEMS) {
+      let system;
+      // @ts-ignore
+      const s = new SystemClass(
+        this.entityManager,
+        this.eventBus,
+        this.canvas,
+        this.audioSystem
+      );
+      system = s;
+
+      if (system instanceof RenderSystem || system instanceof UIRenderSystem) {
+        this.renderSystems.push(system);
+      } else {
+        this.logicSystems.push(system);
+      }
+    }
     this.frameRequest = 0;
   }
 
@@ -180,24 +148,26 @@ export class Game {
   }
 
   private update(deltaTime: number) {
+    const context: SystemContext = {
+      deltaTime,
+      unscaledDeltaTime: this.timeSystem.unscaledDeltaTime,
+      ctx: this.ctx,
+    };
     this.gameStateSystem.update(deltaTime, this.timeSystem.unscaledDeltaTime);
-    this.movementSystem.update(deltaTime);
-    this.collisionSystem.update(deltaTime);
-    this.wallBounceSystem.update();
-    this.wallWrapSystem.update();
-    this.wallSeamlessWrapSystem.update();
-    this.lifetimeSystem.update(deltaTime);
-    this.emitterSystem.update(deltaTime);
-    this.patternSystem.update();
-    this.behaviorSystem.update(deltaTime);
-    this.animatedGradientSystem.update(deltaTime);
-    this.followMouseSystem.update(deltaTime);
-    this.cleanupSystem.update();
+    for (const system of this.logicSystems) {
+      system.update(context);
+    }
   }
 
   private draw() {
     this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-    this.renderSystem.update();
-    this.uiRenderSystem.update();
+    const context: SystemContext = {
+      deltaTime: this.timeSystem.deltaTime,
+      unscaledDeltaTime: this.timeSystem.unscaledDeltaTime,
+      ctx: this.ctx,
+    };
+    for (const system of this.renderSystems) {
+      system.draw(context);
+    }
   }
 }

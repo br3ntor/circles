@@ -4,18 +4,22 @@ import { CollisionEvent } from "../events/CollisionEvents";
 import {
   BehaviorComponent,
   LightingBehaviorConfig,
-} from "../components/BehaviorComponent";
-import { RenderComponent } from "../components/RenderComponent";
+  RenderComponent,
+} from "../components";
 import { gameConfig } from "../config/game-config";
+import { System } from "./System";
+import { SystemContext } from "./SystemContext";
 
-export class LightingSystem {
+export class LightingSystem extends System {
   private fadeSpeed: number;
   private collisionOpacity: number;
 
   constructor(
-    private entityManager: EntityManager,
-    private eventBus: EventBus
+    entityManager: EntityManager,
+    eventBus: EventBus,
+    canvas: HTMLCanvasElement
   ) {
+    super(entityManager, eventBus, canvas);
     this.eventBus.subscribe("collision", this.handleCollision.bind(this));
 
     // Define a type that only includes the theme names (e.g., 'light', 'dark')
@@ -62,7 +66,7 @@ export class LightingSystem {
     }
   }
 
-  public update(deltaTime: number): void {
+  public update(context: SystemContext): void {
     const entities = this.entityManager.queryEntities(["RenderComponent"]);
 
     for (const entity of entities) {

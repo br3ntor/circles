@@ -1,11 +1,20 @@
-import { EntityManager } from "./EntityManager";
-import { PositionComponent } from "../components/PositionComponent";
-import { VelocityComponent } from "../components/VelocityComponent";
+import { EntityManager } from "../EntityManager";
+import { PositionComponent, VelocityComponent } from "../../components";
+import { System } from "../System";
+import { SystemContext } from "../SystemContext";
+import { EventBus } from "../EventBus";
 
-export class MovementSystem {
-  constructor(private entityManager: EntityManager) {}
+export class MovementSystem extends System {
+  constructor(
+    entityManager: EntityManager,
+    eventBus: EventBus,
+    canvas: HTMLCanvasElement
+  ) {
+    super(entityManager, eventBus, canvas);
+  }
 
-  public update(deltaTime: number): void {
+  public update(context: SystemContext): void {
+    const { deltaTime } = context;
     const entities = this.entityManager.queryEntities([
       "PositionComponent",
       "VelocityComponent",

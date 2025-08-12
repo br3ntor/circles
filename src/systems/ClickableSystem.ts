@@ -1,20 +1,27 @@
 import { EntityManager } from "./EntityManager";
-import { ClickableComponent } from "../components/ClickableComponent";
-import { BoundingBoxComponent } from "../components/BoundingBoxComponent";
-import { PositionComponent } from "../components/PositionComponent";
-import { TextComponent } from "../components/TextComponent";
+import {
+  ClickableComponent,
+  BoundingBoxComponent,
+  PositionComponent,
+  TextComponent,
+} from "../components";
 import { EventBus } from "./EventBus";
 import { MouseMoveEvent, ClickEvent } from "../events/InputEvents";
 import { Vector2 } from "../lib/Vector2";
+import { System } from "./System";
 
-export class ClickableSystem {
+import { SystemContext } from "./SystemContext";
+
+export class ClickableSystem extends System {
   private mousePosition: Vector2 = new Vector2(0, 0);
   private isMouseDown = false;
 
   constructor(
-    private entityManager: EntityManager,
-    private eventBus: EventBus
+    entityManager: EntityManager,
+    eventBus: EventBus,
+    canvas: HTMLCanvasElement
   ) {
+    super(entityManager, eventBus, canvas);
     this.eventBus.subscribe("mouseMove", this.handleMouseMove.bind(this));
     this.eventBus.subscribe("click", this.handleMouseClick.bind(this));
   }
@@ -28,7 +35,7 @@ export class ClickableSystem {
     this.isMouseDown = true;
   }
 
-  update(deltaTime: number) {
+  update(context: SystemContext) {
     const entities = this.entityManager.queryEntities([
       "ClickableComponent",
       "BoundingBoxComponent",

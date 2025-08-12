@@ -1,18 +1,20 @@
-import { PositionComponent } from "../components/PositionComponent";
-import { FollowMouseComponent } from "../components/FollowMouseComponent";
+import { PositionComponent, FollowMouseComponent } from "../components";
 import { EventBus } from "./EventBus";
 import { MouseMoveEvent } from "../events/InputEvents";
 import { EntityManager } from "./EntityManager";
 import { Vector2 } from "../lib/Vector2";
+import { System } from "./System";
+import { SystemContext } from "./SystemContext";
 
-export class FollowMouseSystem {
+export class FollowMouseSystem extends System {
   private mousePosition: Vector2 = new Vector2(0, 0);
-  private entityManager: EntityManager;
-  private eventBus: EventBus;
 
-  constructor(entityManager: EntityManager, eventBus: EventBus) {
-    this.entityManager = entityManager;
-    this.eventBus = eventBus;
+  constructor(
+    entityManager: EntityManager,
+    eventBus: EventBus,
+    canvas: HTMLCanvasElement
+  ) {
+    super(entityManager, eventBus, canvas);
 
     this.eventBus.subscribe("mouseMove", this.handleMouseMove.bind(this));
   }
@@ -22,7 +24,7 @@ export class FollowMouseSystem {
     this.mousePosition.y = event.y;
   }
 
-  update(deltaTime: number): void {
+  update(context: SystemContext): void {
     const entities = this.entityManager.queryEntities([
       FollowMouseComponent.name,
     ]);

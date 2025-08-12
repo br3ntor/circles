@@ -1,7 +1,6 @@
 import { EntityManager } from "../systems/EntityManager";
 import { EntityConfig, RenderComponentConfig } from "./types";
-import { PositionComponent } from "../components/PositionComponent";
-import { VelocityComponent } from "../components/VelocityComponent";
+import { PositionComponent, VelocityComponent } from "../components";
 import { RenderComponent } from "../components/RenderComponent";
 import { BehaviorComponent } from "../components/BehaviorComponent";
 import { EmitterComponent } from "../components/EmitterComponent";

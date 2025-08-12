@@ -1,15 +1,26 @@
 import { EntityManager } from "./EntityManager";
-import { PatternComponent } from "../components/PatternComponent";
-import { PositionComponent } from "../components/PositionComponent";
-import { VelocityComponent } from "../components/VelocityComponent";
-import { RenderComponent } from "../components/RenderComponent";
-import { LifetimeComponent } from "../components/LifetimeComponent";
+import {
+  PatternComponent,
+  PositionComponent,
+  VelocityComponent,
+  RenderComponent,
+  LifetimeComponent,
+} from "../components";
 import { Vector2 } from "../lib/Vector2";
+import { System } from "./System";
+import { SystemContext } from "./SystemContext";
+import { EventBus } from "./EventBus";
 
-export class PatternSystem {
-  constructor(private entityManager: EntityManager) {}
+export class PatternSystem extends System {
+  constructor(
+    entityManager: EntityManager,
+    eventBus: EventBus,
+    canvas: HTMLCanvasElement
+  ) {
+    super(entityManager, eventBus, canvas);
+  }
 
-  public update(): void {
+  public update(context: SystemContext): void {
     const entities = this.entityManager.queryEntities([
       "PatternComponent",
       "PositionComponent",

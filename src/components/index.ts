@@ -6,20 +6,22 @@ export * from "./CollisionComponent";
 export * from "./EmitterComponent";
 export * from "./EnemyTagComponent";
 export * from "./HealthComponent";
+export * from "./ImageComponent";
 export * from "./LifetimeComponent";
 export * from "./PatternComponent";
 export * from "./PlayerTagComponent";
-export * from "./PositionComponent";
 export * from "./RenderComponent";
 export * from "./SeekBehaviorComponent";
 export * from "./TextComponent";
 export * from "./TimerComponent";
 export * from "./TriggerComponent";
 export * from "./UIComponent";
-export * from "./VelocityComponent";
 export * from "./WanderBehaviorComponent";
-export * from "./WallBounceComponent";
-export * from "./WallWrapComponent";
-export * from "./WallSeamlessWrapComponent";
-
 export * from "./FollowMouseComponent";
+
+export * from "./core/PositionComponent";
+export * from "./core/VelocityComponent";
+
+export * from "./wall/WallBounceComponent";
+export * from "./wall/WallWrapComponent";
+export * from "./wall/WallSeamlessWrapComponent";

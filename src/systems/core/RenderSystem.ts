@@ -1,16 +1,25 @@
-import { EntityManager } from "./EntityManager";
-import { PositionComponent } from "../components/PositionComponent";
-import { RenderComponent } from "../components/RenderComponent";
-import { BoundingBoxComponent } from "../components/BoundingBoxComponent";
-import { gameConfig } from "../config/game-config";
+import { EntityManager } from "../EntityManager";
+import {
+  PositionComponent,
+  RenderComponent,
+  BoundingBoxComponent,
+} from "../../components";
+import { gameConfig } from "../../config/game-config";
+import { System } from "../System";
+import { SystemContext } from "../SystemContext";
+import { EventBus } from "../EventBus";
 
-export class RenderSystem {
+export class RenderSystem extends System {
   constructor(
-    private entityManager: EntityManager,
-    private context: CanvasRenderingContext2D
-  ) {}
+    entityManager: EntityManager,
+    eventBus: EventBus,
+    canvas: HTMLCanvasElement
+  ) {
+    super(entityManager, eventBus, canvas);
+  }
 
-  public update(): void {
+  public draw(context: SystemContext): void {
+    const { ctx } = context;
     const entities = this.entityManager.queryEntities([
       "PositionComponent",
       "RenderComponent",
@@ -28,11 +37,11 @@ export class RenderSystem {
       );
 
       if (positionComponent && renderComponent && renderComponent.isVisible) {
-        this.context.save();
-        this.context.globalAlpha = renderComponent.opacity;
+        ctx.save();
+        ctx.globalAlpha = renderComponent.opacity;
 
-        this.context.beginPath();
-        this.context.arc(
+        ctx.beginPath();
+        ctx.arc(
           positionComponent.position.x,
           positionComponent.position.y,
           renderComponent.radius,
@@ -42,19 +51,19 @@ export class RenderSystem {
         );
 
         if (renderComponent.fillOpacity && renderComponent.fillOpacity > 0) {
-          this.context.save();
-          this.context.globalAlpha = renderComponent.fillOpacity;
-          this.context.fillStyle = renderComponent.color;
-          this.context.fill();
-          this.context.restore();
+          ctx.save();
+          ctx.globalAlpha = renderComponent.fillOpacity;
+          ctx.fillStyle = renderComponent.color;
+          ctx.fill();
+          ctx.restore();
         }
 
-        this.context.lineWidth = 2;
-        this.context.strokeStyle = renderComponent.color;
-        this.context.stroke();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = renderComponent.color;
+        ctx.stroke();
 
-        this.context.closePath();
-        this.context.restore();
+        ctx.closePath();
+        ctx.restore();
       }
     }
 
@@ -77,16 +86,16 @@ export class RenderSystem {
           );
 
         if (positionComponent && boundingBoxComponent) {
-          this.context.save();
-          this.context.strokeStyle = "red";
-          this.context.lineWidth = 1;
-          this.context.strokeRect(
+          ctx.save();
+          ctx.strokeStyle = "red";
+          ctx.lineWidth = 1;
+          ctx.strokeRect(
             positionComponent.position.x - boundingBoxComponent.width / 2,
             positionComponent.position.y - boundingBoxComponent.height / 2,
             boundingBoxComponent.width,
             boundingBoxComponent.height
           );
-          this.context.restore();
+          ctx.restore();
         }
       }
     }

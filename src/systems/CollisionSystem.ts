@@ -1,13 +1,16 @@
 import { EntityManager, Entity } from "./EntityManager";
 import { EventBus } from "./EventBus";
-import { PositionComponent } from "../components/PositionComponent";
-import { VelocityComponent } from "../components/VelocityComponent";
-import { RenderComponent } from "../components/RenderComponent";
-import { BehaviorComponent } from "../components/BehaviorComponent";
+import {
+  PositionComponent,
+  VelocityComponent,
+  RenderComponent,
+  BehaviorComponent,
+} from "../components";
 import { CollisionEvent } from "../events/CollisionEvents";
 import { Quadtree } from "../lib/Quadtree";
 import resolveCollision, { Collidable } from "../lib/resolve-collision";
 import { Vector2 } from "../lib/Vector2";
+import { System } from "./System";
 
 type QuadtreeObject = {
   id: Entity;
@@ -15,15 +18,18 @@ type QuadtreeObject = {
   radius: number;
 };
 
-export class CollisionSystem {
+import { SystemContext } from "./SystemContext";
+
+export class CollisionSystem extends System {
   private quadtree: Quadtree<QuadtreeObject>;
   private activeCollisions = new Set<string>();
 
   constructor(
-    private entityManager: EntityManager,
-    private eventBus: EventBus,
-    private canvas: HTMLCanvasElement
+    entityManager: EntityManager,
+    eventBus: EventBus,
+    canvas: HTMLCanvasElement
   ) {
+    super(entityManager, eventBus, canvas);
     const boundary = {
       x: 0,
       y: 0,
@@ -39,7 +45,7 @@ export class CollisionSystem {
       : `${entityB}-${entityA}`;
   }
 
-  public update(deltaTime: number): void {
+  public update(context: SystemContext): void {
     const entities = this.entityManager.queryEntities([
       "PositionComponent",
       "VelocityComponent",

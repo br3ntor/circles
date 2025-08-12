@@ -1,13 +1,19 @@
-import { EntityManager } from "./EntityManager";
-import { PositionComponent, RenderComponent } from "../components";
+import { EntityManager } from "../EntityManager";
+import { PositionComponent, RenderComponent } from "../../components";
+import { System } from "../System";
+import { SystemContext } from "../SystemContext";
+import { EventBus } from "../EventBus";
 
-export class WallWrapSystem {
+export class WallWrapSystem extends System {
   constructor(
-    private entityManager: EntityManager,
-    private canvas: HTMLCanvasElement
-  ) {}
+    entityManager: EntityManager,
+    eventBus: EventBus,
+    canvas: HTMLCanvasElement
+  ) {
+    super(entityManager, eventBus, canvas);
+  }
 
-  public update(): void {
+  public update(context: SystemContext): void {
     const entities = this.entityManager.queryEntities([
       "PositionComponent",
       "WallWrapComponent",

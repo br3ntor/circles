@@ -1,10 +1,20 @@
 import { EntityManager } from "./EntityManager";
-import { HealthComponent } from "../components/HealthComponent";
+import { HealthComponent } from "../components";
+import { System } from "./System";
 
-export class CleanupSystem {
-  constructor(private entityManager: EntityManager) {}
+import { EventBus } from "./EventBus";
+import { SystemContext } from "./SystemContext";
 
-  public update(): void {
+export class CleanupSystem extends System {
+  constructor(
+    entityManager: EntityManager,
+    eventBus: EventBus,
+    canvas: HTMLCanvasElement
+  ) {
+    super(entityManager, eventBus, canvas);
+  }
+
+  public update(context: SystemContext): void {
     const entities = this.entityManager.queryEntities(["HealthComponent"]);
 
     for (const entity of entities) {

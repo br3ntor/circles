@@ -1,4 +1,4 @@
-import { Vector2 } from "../lib/Vector2";
+import { Vector2 } from "../../lib/Vector2";
 
 export class PositionComponent {
   public position: Vector2;

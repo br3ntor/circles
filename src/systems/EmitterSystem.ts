@@ -1,12 +1,21 @@
-import { EmitterComponent } from "../components/EmitterComponent";
-import { PositionComponent } from "../components/PositionComponent";
+import { EmitterComponent, PositionComponent } from "../components";
 import { EntityManager } from "./EntityManager";
 import { createEntityFromConfig } from "../entity-factories/createEntity";
+import { System } from "./System";
+import { SystemContext } from "./SystemContext";
+import { EventBus } from "./EventBus";
 
-export class EmitterSystem {
-  constructor(private entityManager: EntityManager) {}
+export class EmitterSystem extends System {
+  constructor(
+    entityManager: EntityManager,
+    eventBus: EventBus,
+    canvas: HTMLCanvasElement
+  ) {
+    super(entityManager, eventBus, canvas);
+  }
 
-  public update(deltaTime: number): void {
+  public update(context: SystemContext): void {
+    const { deltaTime } = context;
     const entities = this.entityManager.queryEntities([
       "EmitterComponent",
       "PositionComponent",

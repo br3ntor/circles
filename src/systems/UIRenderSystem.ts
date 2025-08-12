@@ -1,24 +1,29 @@
 import { EntityManager } from "./EntityManager";
-import { PositionComponent } from "../components/PositionComponent";
-import { TextComponent } from "../components/TextComponent";
-import { ImageComponent } from "../components/ImageComponent";
+import {
+  PositionComponent,
+  TextComponent,
+  ImageComponent,
+} from "../components";
 import { EventBus } from "./EventBus";
 import { ThemeSystem } from "./ThemeSystem";
 import { ThemeChangedEvent } from "../events/ThemeEvents";
 import { MuteStateChangedEvent } from "../events/AudioEvents";
 import { AudioSystem } from "./AudioSystem";
 import { gameConfig } from "../config/game-config";
+import { System } from "./System";
+import { SystemContext } from "./SystemContext";
 
-export class UIRenderSystem {
+export class UIRenderSystem extends System {
   private themeSystem: ThemeSystem;
   private audioSystem: AudioSystem;
 
   constructor(
-    private entityManager: EntityManager,
-    private context: CanvasRenderingContext2D,
-    private eventBus: EventBus,
+    entityManager: EntityManager,
+    eventBus: EventBus,
+    canvas: HTMLCanvasElement,
     audioSystem: AudioSystem
   ) {
+    super(entityManager, eventBus, canvas);
     this.audioSystem = audioSystem;
     this.themeSystem = ThemeSystem.getInstance();
     this.eventBus.subscribe("themeChanged", this.handleThemeChange.bind(this));
@@ -74,12 +79,13 @@ export class UIRenderSystem {
     }
   }
 
-  public update(): void {
-    this.renderTextElements();
-    this.renderImageElements();
+  public draw(context: SystemContext): void {
+    this.renderTextElements(context);
+    this.renderImageElements(context);
   }
 
-  private renderTextElements(): void {
+  private renderTextElements(context: SystemContext): void {
+    const { ctx } = context;
     const entities = this.entityManager.queryEntities([
       "PositionComponent",
       "TextComponent",
@@ -97,36 +103,37 @@ export class UIRenderSystem {
       );
 
       if (positionComponent && textComponent) {
-        this.context.save();
-        this.context.fillStyle = textComponent.color;
-        this.context.font = textComponent.font;
-        this.context.textAlign = textComponent.alignment;
+        ctx.save();
+        ctx.fillStyle = textComponent.color;
+        ctx.font = textComponent.font;
+        ctx.textAlign = textComponent.alignment;
 
         if (textComponent.shadowColor) {
-          this.context.shadowColor = textComponent.shadowColor;
+          ctx.shadowColor = textComponent.shadowColor;
         }
         if (textComponent.shadowBlur) {
-          this.context.shadowBlur = textComponent.shadowBlur;
+          ctx.shadowBlur = textComponent.shadowBlur;
         }
         if (textComponent.shadowOffsetX) {
-          this.context.shadowOffsetX = textComponent.shadowOffsetX;
+          ctx.shadowOffsetX = textComponent.shadowOffsetX;
         }
         if (textComponent.shadowOffsetY) {
-          this.context.shadowOffsetY = textComponent.shadowOffsetY;
+          ctx.shadowOffsetY = textComponent.shadowOffsetY;
         }
 
-        this.context.textBaseline = "middle";
-        this.context.fillText(
+        ctx.textBaseline = "middle";
+        ctx.fillText(
           textComponent.text,
           positionComponent.position.x,
           positionComponent.position.y
         );
-        this.context.restore();
+        ctx.restore();
       }
     }
   }
 
-  private renderImageElements(): void {
+  private renderImageElements(context: SystemContext): void {
+    const { ctx } = context;
     const entities = this.entityManager.queryEntities([
       "PositionComponent",
       "ImageComponent",
@@ -143,7 +150,7 @@ export class UIRenderSystem {
         "ImageComponent"
       );
       if (positionComponent && imageComponent && imageComponent.isLoaded) {
-        this.context.drawImage(
+        ctx.drawImage(
           imageComponent.image,
           positionComponent.position.x - imageComponent.width / 2,
           positionComponent.position.y - imageComponent.height / 2,

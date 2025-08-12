@@ -3,15 +3,15 @@ import {
   ClickEvent,
   KeyDownEvent,
   MouseMoveEvent,
-  PauseGameEvent,
   RightClickEvent,
-  ToggleMuteEvent,
   VisibilityChangeEvent,
 } from "../events/InputEvents";
 import { EntityManager } from "./EntityManager";
-import { PositionComponent } from "../components/PositionComponent";
-import { BoundingBoxComponent } from "../components/BoundingBoxComponent";
-import { ClickableComponent } from "../components/ClickableComponent";
+import {
+  PositionComponent,
+  BoundingBoxComponent,
+  ClickableComponent,
+} from "../components";
 
 export class InputSystem {
   constructor(
