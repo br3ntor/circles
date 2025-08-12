@@ -9,6 +9,7 @@ export * from "./EntityManager";
 export * from "./EventBus";
 export * from "./FollowMouseSystem";
 export * from "./GameStateSystem";
+export * from "./HoverSystem";
 export * from "./InputSystem";
 export * from "./LifetimeSystem";
 export * from "./LightingSystem";
@@ -32,6 +33,7 @@ import { ClickableSystem } from "./ClickableSystem";
 import { CollisionSystem } from "./CollisionSystem";
 import { EmitterSystem } from "./EmitterSystem";
 import { FollowMouseSystem } from "./FollowMouseSystem";
+import { HoverSystem } from "./HoverSystem";
 import { LifetimeSystem } from "./LifetimeSystem";
 import { LightingSystem } from "./LightingSystem";
 import { PatternSystem } from "./PatternSystem";
@@ -50,6 +52,7 @@ export const ALL_SYSTEMS = [
   CollisionSystem,
   EmitterSystem,
   FollowMouseSystem,
+  HoverSystem,
   LifetimeSystem,
   LightingSystem,
   MovementSystem,

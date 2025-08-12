@@ -55,8 +55,8 @@ export abstract class State {
     this.entityManager.addComponent(
       soundIcon,
       new ClickableComponent(() => {
+        console.log("ClickableComponent onclick");
         this.eventBus.publish("toggleMute");
-        this.updateSoundIcon();
       })
     );
     this.entityManager.addComponent(soundIcon, new UIComponent());

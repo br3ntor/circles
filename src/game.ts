@@ -45,7 +45,9 @@ export class Game {
     this.canvas.height = window.innerHeight;
     ThemeSystem.getInstance().setCanvas(this.canvas);
     ThemeSystem.getInstance().setEventBus(this.eventBus);
-    new InputSystem(this.eventBus, this.entityManager);
+
+    // Event listeners for input setup here
+    new InputSystem(this.eventBus);
 
     for (const SystemClass of ALL_SYSTEMS) {
       let system;

@@ -103,22 +103,34 @@ export class UIRenderSystem extends System {
       );
 
       if (positionComponent && textComponent) {
+        const isHovered = this.entityManager.hasComponent(
+          entity,
+          "HoveredComponent"
+        );
+
         ctx.save();
-        ctx.fillStyle = textComponent.color;
+        ctx.fillStyle = isHovered ? "yellow" : textComponent.color;
         ctx.font = textComponent.font;
         ctx.textAlign = textComponent.alignment;
 
-        if (textComponent.shadowColor) {
-          ctx.shadowColor = textComponent.shadowColor;
-        }
-        if (textComponent.shadowBlur) {
-          ctx.shadowBlur = textComponent.shadowBlur;
-        }
-        if (textComponent.shadowOffsetX) {
-          ctx.shadowOffsetX = textComponent.shadowOffsetX;
-        }
-        if (textComponent.shadowOffsetY) {
-          ctx.shadowOffsetY = textComponent.shadowOffsetY;
+        if (isHovered) {
+          ctx.shadowColor = "rgba(255, 255, 0, 0.7)";
+          ctx.shadowBlur = 10;
+          ctx.shadowOffsetX = 0;
+          ctx.shadowOffsetY = 0;
+        } else {
+          if (textComponent.shadowColor) {
+            ctx.shadowColor = textComponent.shadowColor;
+          }
+          if (textComponent.shadowBlur) {
+            ctx.shadowBlur = textComponent.shadowBlur;
+          }
+          if (textComponent.shadowOffsetX) {
+            ctx.shadowOffsetX = textComponent.shadowOffsetX;
+          }
+          if (textComponent.shadowOffsetY) {
+            ctx.shadowOffsetY = textComponent.shadowOffsetY;
+          }
         }
 
         ctx.textBaseline = "middle";

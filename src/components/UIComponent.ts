@@ -1,4 +1,4 @@
 export class UIComponent {
-  public isSelected = false;
-  constructor(public onClickAction?: () => void) {}
+  // This is a "tag" component. Its presence on an entity indicates that it is
+  // part of the UI layer.
 }

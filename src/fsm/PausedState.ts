@@ -8,6 +8,8 @@ import { TextComponent } from "../components/TextComponent";
 import { UIComponent } from "../components/UIComponent";
 import { Vector2 } from "../lib/Vector2";
 import { gameConfig } from "../config/game-config";
+import { ClickableComponent } from "../components/ClickableComponent";
+import { BoundingBoxComponent } from "../components/BoundingBoxComponent";
 
 export class PausedState extends State {
   private options = ["Resume", "Quit"];
@@ -28,25 +30,28 @@ export class PausedState extends State {
     if (this._selectedOption === value) return;
 
     // Deselect old option
-    const oldOptionEntity = this.pausedUiEntities[this._selectedOption + 1]; // +1 to skip title
-    const oldUiComponent = this.entityManager.getComponent<UIComponent>(
-      oldOptionEntity,
-      "UIComponent"
-    );
-    if (oldUiComponent) {
-      oldUiComponent.isSelected = false;
+    const oldOptionEntity = this.pausedUiEntities[this._selectedOption + 1];
+    if (oldOptionEntity) {
+      const textComponent = this.entityManager.getComponent<TextComponent>(
+        oldOptionEntity,
+        "TextComponent"
+      );
+      if (textComponent) {
+        textComponent.color = "#FFFFFF";
+      }
     }
 
     this._selectedOption = value;
 
-    // Select new option
-    const newOptionEntity = this.pausedUiEntities[this._selectedOption + 1]; // +1 to skip title
-    const newUiComponent = this.entityManager.getComponent<UIComponent>(
-      newOptionEntity,
-      "UIComponent"
-    );
-    if (newUiComponent) {
-      newUiComponent.isSelected = true;
+    const newOptionEntity = this.pausedUiEntities[this._selectedOption + 1];
+    if (newOptionEntity) {
+      const textComponent = this.entityManager.getComponent<TextComponent>(
+        newOptionEntity,
+        "TextComponent"
+      );
+      if (textComponent) {
+        textComponent.color = "#FFD700";
+      }
     }
 
     this.eventBus.publish("playSound", { name: "menu-select" });
@@ -82,15 +87,21 @@ export class PausedState extends State {
           new Vector2(canvas.width / 2, canvas.height / 2 - 50 + index * 50)
         )
       );
+      const textComponent = new TextComponent(option, "30px Arial", "#FFFFFF");
+      this.entityManager.addComponent(entity, textComponent);
+      this.entityManager.addComponent(entity, new UIComponent());
       this.entityManager.addComponent(
         entity,
-        new TextComponent(option, "30px Arial", "#FFFFFF")
+        new BoundingBoxComponent(200, 30)
       );
-      const uiComponent = new UIComponent(() => this.selectOption(option));
+      this.entityManager.addComponent(
+        entity,
+        new ClickableComponent(() => this.selectOption(option))
+      );
+
       if (index === this.selectedOption) {
-        uiComponent.isSelected = true;
+        textComponent.color = "#FFD700";
       }
-      this.entityManager.addComponent(entity, uiComponent);
       this.pausedUiEntities.push(entity);
     });
   }
@@ -111,19 +122,7 @@ export class PausedState extends State {
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     // Update text colors based on selection
-    this.pausedUiEntities.forEach((entity) => {
-      const uiComponent = this.entityManager.getComponent<UIComponent>(
-        entity,
-        "UIComponent"
-      );
-      const textComponent = this.entityManager.getComponent<TextComponent>(
-        entity,
-        "TextComponent"
-      );
-      if (uiComponent && textComponent && entity !== this.pausedUiEntities[0]) {
-        textComponent.color = uiComponent.isSelected ? "#FFD700" : "#FFFFFF";
-      }
-    });
+    // This logic is now handled in the selectedOption setter
   }
 
   private handleKeyDown = (event: KeyDownEvent) => {

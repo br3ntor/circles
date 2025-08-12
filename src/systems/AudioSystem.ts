@@ -38,6 +38,7 @@ export class AudioSystem {
         this.toggleMute();
       }
     });
+    this.eventBus.subscribe("toggleMute", () => this.toggleMute());
   }
 
   public resumeAudioContext(): void {

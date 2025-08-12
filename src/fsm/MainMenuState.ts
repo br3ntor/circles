@@ -8,27 +8,20 @@ import { ThemeSystem } from "../systems/ThemeSystem";
 import { Entity } from "../systems/EntityManager";
 import { PositionComponent } from "../components";
 import { TextComponent } from "../components/TextComponent";
-import { UIComponent } from "../components/UIComponent";
 import { Vector2 } from "../lib/Vector2";
 import { AnimatedGradientComponent } from "../components/AnimatedGradientComponent";
 import { ClickableComponent } from "../components/ClickableComponent";
 import { BoundingBoxComponent } from "../components/BoundingBoxComponent";
-import { ClickableSystem } from "../systems/ClickableSystem";
+import { UIComponent } from "../components/UIComponent";
 
 export class MainMenuState extends MenuState {
   private options = ["Start Game", "Leaderboards"];
   private menuUiEntities: Entity[] = [];
   private _selectedOption = 0;
   private titleEntity!: Entity;
-  private clickableSystem: ClickableSystem;
 
   constructor(game: Game) {
     super(game);
-    this.clickableSystem = new ClickableSystem(
-      this.entityManager,
-      this.eventBus,
-      this.game.getCanvas()
-    );
   }
 
   private get selectedOption(): number {
@@ -43,12 +36,13 @@ export class MainMenuState extends MenuState {
     this.menuUiEntities.forEach((entity, index) => {
       if (index > 0) {
         // Skip title
-        const uiComponent = this.entityManager.getComponent<UIComponent>(
+        const textComponent = this.entityManager.getComponent<TextComponent>(
           entity,
-          "UIComponent"
+          "TextComponent"
         );
-        if (uiComponent) {
-          uiComponent.isSelected = index - 1 === this._selectedOption;
+        if (textComponent) {
+          textComponent.color =
+            index - 1 === this._selectedOption ? "#FFD700" : "#FFFFFF";
         }
       }
     });
@@ -98,11 +92,10 @@ export class MainMenuState extends MenuState {
       );
       const textComponent = new TextComponent(option, "30px Arial", "#FFFFFF");
       this.entityManager.addComponent(entity, textComponent);
-      const uiComponent = new UIComponent(() => this.selectOption(option));
+      this.entityManager.addComponent(entity, new UIComponent());
       if (index === this.selectedOption) {
-        uiComponent.isSelected = true;
+        textComponent.color = "#FFD700";
       }
-      this.entityManager.addComponent(entity, uiComponent);
 
       // FIXME: This is a temporary solution. The bounding box should be
       // calculated dynamically based on the rendered text width.
@@ -113,15 +106,7 @@ export class MainMenuState extends MenuState {
 
       this.entityManager.addComponent(
         entity,
-        new ClickableComponent(
-          () => this.selectOption(option),
-          () => {
-            this.selectedOption = index;
-          },
-          () => {
-            // Do nothing on mouse leave to keep the selection
-          }
-        )
+        new ClickableComponent(() => this.selectOption(option))
       );
 
       this.menuUiEntities.push(entity);
@@ -141,26 +126,8 @@ export class MainMenuState extends MenuState {
     this.menuUiEntities = [];
   }
 
-  public update(deltaTime: number, time: number): void {
-    this.clickableSystem.update({
-      deltaTime,
-      unscaledDeltaTime: 0,
-      ctx: this.game.getCanvas().getContext("2d")!,
-    });
-    // Update text colors based on selection
-    this.menuUiEntities.forEach((entity) => {
-      const uiComponent = this.entityManager.getComponent<UIComponent>(
-        entity,
-        "UIComponent"
-      );
-      const textComponent = this.entityManager.getComponent<TextComponent>(
-        entity,
-        "TextComponent"
-      );
-      if (uiComponent && textComponent && entity !== this.titleEntity) {
-        textComponent.color = uiComponent.isSelected ? "#FFD700" : "#FFFFFF";
-      }
-    });
+  public update(_deltaTime: number, _time: number): void {
+    // No-op
   }
 
   private handleKeyDown = (event: KeyDownEvent) => {
@@ -171,12 +138,7 @@ export class MainMenuState extends MenuState {
       this.selectedOption = (this.selectedOption + 1) % this.options.length;
     } else if (event.key === "Enter" || event.key === " ") {
       this.eventBus.publish("playSound", { name: "menu-select" });
-      const selectedEntity = this.menuUiEntities[this.selectedOption + 1];
-      const uiComponent = this.entityManager.getComponent<UIComponent>(
-        selectedEntity,
-        "UIComponent"
-      );
-      uiComponent?.onClickAction?.();
+      this.selectOption(this.options[this.selectedOption]);
     }
   };
 
