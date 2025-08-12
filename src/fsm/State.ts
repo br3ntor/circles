@@ -87,9 +87,7 @@ export abstract class State {
     this.entityManager.addComponent(
       themeIcon,
       new ClickableComponent(() => {
-        this.themeManager.toggleTheme();
-        this.updateThemeIcon();
-        this.updateSoundIcon();
+        this.eventBus.publish("toggleTheme");
       })
     );
     this.entityManager.addComponent(themeIcon, new UIComponent());

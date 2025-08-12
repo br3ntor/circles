@@ -42,6 +42,9 @@ export class ThemeSystem {
 
   public setEventBus(eventBus: EventBus): void {
     this.eventBus = eventBus;
+    this.eventBus.subscribe("toggleTheme", () => {
+      this.toggleTheme();
+    });
   }
 
   private updateCanvasBackground(): void {
