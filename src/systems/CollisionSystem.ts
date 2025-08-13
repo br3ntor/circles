@@ -1,5 +1,6 @@
-import { EntityManager, Entity } from "./EntityManager";
-import { EventBus } from "./EventBus";
+import { AssetManager } from "../managers/AssetManager";
+import { EntityManager, Entity } from "../core/EntityManager";
+import { EventBus } from "../core/EventBus";
 import {
   PositionComponent,
   VelocityComponent,
@@ -18,7 +19,7 @@ type QuadtreeObject = {
   radius: number;
 };
 
-import { SystemContext } from "./SystemContext";
+import { SystemContext } from "../core/SystemContext";
 
 export class CollisionSystem extends System {
   private quadtree: Quadtree<QuadtreeObject>;
@@ -27,9 +28,10 @@ export class CollisionSystem extends System {
   constructor(
     entityManager: EntityManager,
     eventBus: EventBus,
-    canvas: HTMLCanvasElement
+    canvas: HTMLCanvasElement,
+    assetManager: AssetManager
   ) {
-    super(entityManager, eventBus, canvas);
+    super(entityManager, eventBus, canvas, assetManager);
     const boundary = {
       x: 0,
       y: 0,
@@ -53,7 +55,7 @@ export class CollisionSystem extends System {
     ]);
 
     // Check for seamless behavior, which is incompatible with the quadtree
-    const hasSeamlessBehavior = entities.some((entity) => {
+    const hasSeamlessBehavior = entities.some((entity: Entity) => {
       const behavior = this.entityManager.getComponent<BehaviorComponent>(
         entity,
         "BehaviorComponent"

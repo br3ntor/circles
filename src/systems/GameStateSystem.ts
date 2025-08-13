@@ -1,5 +1,5 @@
-import { EntityManager } from "./EntityManager";
-import { EventBus } from "./EventBus";
+import { EntityManager } from "../core/EntityManager";
+import { EventBus } from "../core/EventBus";
 import { StateMachine } from "../fsm/StateMachine";
 import { State } from "../fsm/State";
 import { ChangeStateEvent } from "../events/GameEvents";

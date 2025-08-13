@@ -1,4 +1,4 @@
-import { EntityManager } from "../systems/EntityManager";
+import { EntityManager } from "../core/EntityManager";
 import { EntityConfig, RenderComponentConfig } from "./types";
 import { PositionComponent, VelocityComponent } from "../components";
 import { RenderComponent } from "../components/RenderComponent";
@@ -13,7 +13,7 @@ import {
   WallSeamlessWrapComponent,
   WallWrapComponent,
 } from "../components";
-import { AssetManager } from "../systems/AssetManager";
+import { AssetManager } from "../managers/AssetManager";
 // Import other components as needed
 
 export function createEntityFromConfig(

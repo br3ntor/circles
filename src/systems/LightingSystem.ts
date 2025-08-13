@@ -1,5 +1,6 @@
-import { EntityManager } from "./EntityManager";
-import { EventBus } from "./EventBus";
+import { AssetManager } from "../managers/AssetManager";
+import { EntityManager } from "../core/EntityManager";
+import { EventBus } from "../core/EventBus";
 import { CollisionEvent } from "../events/CollisionEvents";
 import {
   BehaviorComponent,
@@ -8,7 +9,7 @@ import {
 } from "../components";
 import { gameConfig } from "../config/game-config";
 import { System } from "./System";
-import { SystemContext } from "./SystemContext";
+import { SystemContext } from "../core/SystemContext";
 
 export class LightingSystem extends System {
   private fadeSpeed: number;
@@ -17,9 +18,10 @@ export class LightingSystem extends System {
   constructor(
     entityManager: EntityManager,
     eventBus: EventBus,
-    canvas: HTMLCanvasElement
+    canvas: HTMLCanvasElement,
+    assetManager: AssetManager
   ) {
-    super(entityManager, eventBus, canvas);
+    super(entityManager, eventBus, canvas, assetManager);
     this.eventBus.subscribe("collision", this.handleCollision.bind(this));
 
     // Define a type that only includes the theme names (e.g., 'light', 'dark')
@@ -51,7 +53,7 @@ export class LightingSystem extends System {
     if (!behaviorComponent) return;
 
     const lightingBehavior = behaviorComponent.behaviors.find(
-      (b) => b.type === "lighting"
+      (b: { type: string }) => b.type === "lighting"
     ) as LightingBehaviorConfig | undefined;
 
     if (lightingBehavior?.mode === "lightUp") {

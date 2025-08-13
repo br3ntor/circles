@@ -1,5 +1,5 @@
 import { Vector2 } from "./Vector2";
-import { Entity } from "../systems/EntityManager";
+import { Entity } from "../core/EntityManager";
 import {
   PositionComponent,
   VelocityComponent,

@@ -1,11 +1,11 @@
-import { EventBus } from "./EventBus";
+import { EventBus } from "../core/EventBus";
 import {
   MuteStateChangedEvent,
   PlayMusicEvent,
   PlaySoundEvent,
 } from "../events/AudioEvents";
 import { KeyDownEvent } from "../events/InputEvents";
-import { AssetManager } from "./AssetManager";
+import { AssetManager } from "../managers/AssetManager";
 
 export class AudioSystem {
   private audioContext: AudioContext;

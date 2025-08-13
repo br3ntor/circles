@@ -6,7 +6,7 @@ import { PlayMusicEvent } from "../events/AudioEvents";
 import { KeyDownEvent } from "../events/InputEvents";
 import { ThemeChangedEvent } from "../events/ThemeEvents";
 import { ThemeSystem } from "../systems/ThemeSystem";
-import { Entity } from "../systems/EntityManager";
+import { Entity } from "../core/EntityManager";
 import { PositionComponent } from "../components";
 import { TextComponent } from "../components/TextComponent";
 import { Vector2 } from "../lib/Vector2";
@@ -36,7 +36,7 @@ export class MainMenuState extends MenuState {
     this._selectedOption = value;
 
     this.updateMenuColors();
-    this.eventBus.publish("playSound", { name: "menu-select" });
+    this.eventBus.publish("playSound", { name: "menuSelect" });
   }
 
   public enter(): void {
@@ -134,7 +134,7 @@ export class MainMenuState extends MenuState {
     } else if (event.key === "ArrowDown") {
       this.selectedOption = (this.selectedOption + 1) % this.options.length;
     } else if (event.key === "Enter" || event.key === " ") {
-      this.eventBus.publish("playSound", { name: "menu-select" });
+      this.eventBus.publish("playSound", { name: "menuSelect" });
       this.selectOption(this.options[this.selectedOption]);
     }
   };

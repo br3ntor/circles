@@ -1,3 +1,4 @@
+import { AssetManager } from "../managers/AssetManager";
 import {
   BoundingBoxComponent,
   PositionComponent,
@@ -5,8 +6,8 @@ import {
 } from "../components";
 import { MenuOptionHoveredEvent } from "../events/UIEvents";
 import { MouseMoveEvent } from "../events/InputEvents";
-import { Entity, EntityManager } from "./EntityManager";
-import { EventBus } from "./EventBus";
+import { Entity, EntityManager } from "../core/EntityManager";
+import { EventBus } from "../core/EventBus";
 import { System } from "./System";
 
 export class HoverSystem extends System {
@@ -15,9 +16,10 @@ export class HoverSystem extends System {
   constructor(
     entityManager: EntityManager,
     eventBus: EventBus,
-    canvas: HTMLCanvasElement
+    canvas: HTMLCanvasElement,
+    assetManager: AssetManager
   ) {
-    super(entityManager, eventBus, canvas);
+    super(entityManager, eventBus, canvas, assetManager);
     this.eventBus.subscribe("mouseMove", this.handleMouseMove.bind(this));
   }
 

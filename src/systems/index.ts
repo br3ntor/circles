@@ -5,8 +5,6 @@ export * from "./CleanupSystem";
 export * from "./ClickableSystem";
 export * from "./CollisionSystem";
 export * from "./EmitterSystem";
-export * from "./EntityManager";
-export * from "./EventBus";
 export * from "./FollowMouseSystem";
 export * from "./GameStateSystem";
 export * from "./HoverSystem";

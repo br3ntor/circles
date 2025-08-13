@@ -1,10 +1,11 @@
+import { AssetManager } from "../managers/AssetManager";
 import { PositionComponent, FollowMouseComponent } from "../components";
-import { EventBus } from "./EventBus";
+import { EventBus } from "../core/EventBus";
 import { MouseMoveEvent } from "../events/InputEvents";
-import { EntityManager } from "./EntityManager";
+import { EntityManager } from "../core/EntityManager";
 import { Vector2 } from "../lib/Vector2";
 import { System } from "./System";
-import { SystemContext } from "./SystemContext";
+import { SystemContext } from "../core/SystemContext";
 
 export class FollowMouseSystem extends System {
   private mousePosition: Vector2 = new Vector2(0, 0);
@@ -12,9 +13,10 @@ export class FollowMouseSystem extends System {
   constructor(
     entityManager: EntityManager,
     eventBus: EventBus,
-    canvas: HTMLCanvasElement
+    canvas: HTMLCanvasElement,
+    assetManager: AssetManager
   ) {
-    super(entityManager, eventBus, canvas);
+    super(entityManager, eventBus, canvas, assetManager);
 
     this.eventBus.subscribe("mouseMove", this.handleMouseMove.bind(this));
   }

@@ -1,17 +1,19 @@
 import { EmitterComponent, PositionComponent } from "../components";
-import { EntityManager } from "./EntityManager";
+import { EntityManager } from "../core/EntityManager";
 import { createEntityFromConfig } from "../entity-factories/createEntity";
 import { System } from "./System";
-import { SystemContext } from "./SystemContext";
-import { EventBus } from "./EventBus";
+import { SystemContext } from "../core/SystemContext";
+import { EventBus } from "../core/EventBus";
+import { AssetManager } from "../managers/AssetManager";
 
 export class EmitterSystem extends System {
   constructor(
     entityManager: EntityManager,
     eventBus: EventBus,
-    canvas: HTMLCanvasElement
+    canvas: HTMLCanvasElement,
+    assetManager: AssetManager
   ) {
-    super(entityManager, eventBus, canvas);
+    super(entityManager, eventBus, canvas, assetManager);
   }
 
   public update(context: SystemContext): void {
@@ -38,6 +40,7 @@ export class EmitterSystem extends System {
         if (emitter.timeSinceLastEmission >= emissionInterval) {
           const particle = createEntityFromConfig(
             this.entityManager,
+            this.assetManager,
             emitter.particleEntity
           );
           const particlePosition =

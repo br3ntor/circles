@@ -1,22 +1,21 @@
-import { EntityManager } from "./EntityManager";
+import { EntityManager } from "../core/EntityManager";
 import {
   PositionComponent,
   TextComponent,
   ImageComponent,
 } from "../components";
-import { EventBus } from "./EventBus";
+import { EventBus } from "../core/EventBus";
 import { ThemeSystem } from "./ThemeSystem";
 import { ThemeChangedEvent } from "../events/ThemeEvents";
 import { MuteStateChangedEvent } from "../events/AudioEvents";
 import { AudioSystem } from "./AudioSystem";
-import { AssetManager } from "./AssetManager";
+import { AssetManager } from "../managers/AssetManager";
 import { System } from "./System";
-import { SystemContext } from "./SystemContext";
+import { SystemContext } from "../core/SystemContext";
 
 export class UIRenderSystem extends System {
   private themeSystem: ThemeSystem;
   private audioSystem: AudioSystem;
-  private assetManager: AssetManager;
 
   constructor(
     entityManager: EntityManager,
@@ -25,9 +24,8 @@ export class UIRenderSystem extends System {
     audioSystem: AudioSystem,
     assetManager: AssetManager
   ) {
-    super(entityManager, eventBus, canvas);
+    super(entityManager, eventBus, canvas, assetManager);
     this.audioSystem = audioSystem;
-    this.assetManager = assetManager;
     this.themeSystem = ThemeSystem.getInstance();
     this.eventBus.subscribe("themeChanged", this.handleThemeChange.bind(this));
     this.eventBus.subscribe(

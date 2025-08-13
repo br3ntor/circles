@@ -1,4 +1,4 @@
-import { EventBus } from "./systems/EventBus";
+import { EventBus } from "./core/EventBus";
 import {
   BoundingBoxComponent,
   ClickableComponent,
@@ -6,8 +6,8 @@ import {
   PositionComponent,
   UIComponent,
 } from "./components";
-import { EntityManager } from "./systems/EntityManager";
-import { AssetManager } from "./systems/AssetManager";
+import { EntityManager } from "./core/EntityManager";
+import { AssetManager } from "./managers/AssetManager";
 import { createEntityFromConfig } from "./entity-factories/createEntity";
 import { TimeSystem } from "./systems/TimeSystem";
 import { ThemeSystem } from "./systems/ThemeSystem";
@@ -20,7 +20,7 @@ import { PlayMusicEvent } from "./events/AudioEvents";
 import { ALL_SYSTEMS } from "./systems";
 import { System } from "./systems/System";
 import { RenderSystem, UIRenderSystem } from "./systems";
-import { SystemContext } from "./systems/SystemContext";
+import { SystemContext } from "./core/SystemContext";
 import { gameConfig } from "./config/game-config";
 import { Vector2 } from "./lib/Vector2";
 
@@ -58,7 +58,7 @@ export class Game {
     for (const SystemClass of ALL_SYSTEMS) {
       let system;
       if (SystemClass.name === "UIRenderSystem") {
-        system = new SystemClass(
+        system = new UIRenderSystem(
           this.entityManager,
           this.eventBus,
           this.canvas,
@@ -71,13 +71,13 @@ export class Game {
           this.entityManager,
           this.eventBus,
           this.canvas,
-          this.audioSystem
+          this.assetManager
         );
       }
 
       if (system instanceof RenderSystem || system instanceof UIRenderSystem) {
         this.renderSystems.push(system);
-      } else {
+      } else if (system) {
         this.logicSystems.push(system);
       }
     }

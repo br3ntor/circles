@@ -1,15 +1,8 @@
-import { BoundingBoxComponent } from "../components/BoundingBoxComponent";
-import { ClickableComponent } from "../components/ClickableComponent";
-import { PositionComponent } from "../components";
-import { ImageComponent } from "../components/ImageComponent";
-import { UIComponent } from "../components/UIComponent";
-import { gameConfig } from "../config/game-config";
 import type { Game } from "../game";
-import { Vector2 } from "../lib/Vector2";
-import { AssetManager } from "../systems/AssetManager";
+import { AssetManager } from "../managers/AssetManager";
 import { AudioSystem } from "../systems/AudioSystem";
-import { EntityManager, Entity } from "../systems/EntityManager";
-import { EventBus } from "../systems/EventBus";
+import { EntityManager, Entity } from "../core/EntityManager";
+import { EventBus } from "../core/EventBus";
 import { ThemeSystem } from "../systems/ThemeSystem";
 
 export abstract class State {

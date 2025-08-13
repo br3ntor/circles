@@ -1,16 +1,18 @@
-import { EntityManager } from "../EntityManager";
+import { EntityManager } from "../../core/EntityManager";
 import { PositionComponent } from "../../components";
 import { System } from "../System";
-import { SystemContext } from "../SystemContext";
-import { EventBus } from "../EventBus";
+import { SystemContext } from "../../core/SystemContext";
+import { EventBus } from "../../core/EventBus";
+import { AssetManager } from "../../managers/AssetManager";
 
 export class WallSeamlessWrapSystem extends System {
   constructor(
     entityManager: EntityManager,
     eventBus: EventBus,
-    canvas: HTMLCanvasElement
+    canvas: HTMLCanvasElement,
+    assetManager: AssetManager
   ) {
-    super(entityManager, eventBus, canvas);
+    super(entityManager, eventBus, canvas, assetManager);
   }
 
   public update(context: SystemContext): void {

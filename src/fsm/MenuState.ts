@@ -1,5 +1,5 @@
 import { Game } from "../game";
-import { Entity } from "../systems/EntityManager";
+import { Entity } from "../core/EntityManager";
 import { State } from "./State";
 import { levels } from "../config/ecs/level-configs";
 import { EntityConfig } from "../entity-factories/types";

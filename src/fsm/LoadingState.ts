@@ -1,7 +1,7 @@
 import { State } from "./State";
 import { Game } from "../game";
 import { ChangeStateEvent } from "../events/GameEvents";
-import { Entity } from "../systems/EntityManager";
+import { Entity } from "../core/EntityManager";
 import { PositionComponent } from "../components";
 import { TextComponent } from "../components/TextComponent";
 import { Vector2 } from "../lib/Vector2";

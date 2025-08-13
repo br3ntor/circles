@@ -1,6 +1,6 @@
 import { gameConfig } from "../config/game-config";
 import { ThemeChangedEvent } from "../events/ThemeEvents";
-import { EventBus } from "./EventBus";
+import { EventBus } from "../core/EventBus";
 
 export type Theme = "light" | "dark";
 
