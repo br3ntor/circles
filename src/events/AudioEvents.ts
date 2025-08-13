@@ -17,3 +17,5 @@ export class StopAllSoundsEvent {}
 export class MuteStateChangedEvent {
   constructor(public isMuted: boolean) {}
 }
+
+export class ToggleMuteEvent {}

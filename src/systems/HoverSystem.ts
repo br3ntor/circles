@@ -3,7 +3,7 @@ import {
   PositionComponent,
   TextComponent,
 } from "../components";
-import { MenuOptionHoveredEvent } from "../events/GameEvents";
+import { MenuOptionHoveredEvent } from "../events/UIEvents";
 import { MouseMoveEvent } from "../events/InputEvents";
 import { Entity, EntityManager } from "./EntityManager";
 import { EventBus } from "./EventBus";

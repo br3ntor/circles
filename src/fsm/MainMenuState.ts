@@ -1,6 +1,7 @@
 import { Game } from "../game";
 import { MenuState } from "./MenuState";
-import { ChangeStateEvent, MenuOptionHoveredEvent } from "../events/GameEvents";
+import { ChangeStateEvent } from "../events/GameEvents";
+import { MenuOptionHoveredEvent } from "../events/UIEvents";
 import { PlayMusicEvent } from "../events/AudioEvents";
 import { KeyDownEvent } from "../events/InputEvents";
 import { ThemeChangedEvent } from "../events/ThemeEvents";
