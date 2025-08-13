@@ -14,6 +14,7 @@ import { AnimatedGradientComponent } from "../components/AnimatedGradientCompone
 import { ClickableComponent } from "../components/ClickableComponent";
 import { BoundingBoxComponent } from "../components/BoundingBoxComponent";
 import { UIComponent } from "../components/UIComponent";
+import { gameConfig } from "../config/game-config";
 
 export class MainMenuState extends MenuState {
   private options = ["Start Game", "Leaderboards"];
@@ -34,20 +35,7 @@ export class MainMenuState extends MenuState {
 
     this._selectedOption = value;
 
-    this.menuUiEntities.forEach((entity, index) => {
-      if (index > 0) {
-        // Skip title
-        const textComponent = this.entityManager.getComponent<TextComponent>(
-          entity,
-          "TextComponent"
-        );
-        if (textComponent) {
-          textComponent.color =
-            index - 1 === this._selectedOption ? "#FFD700" : "#FFFFFF";
-        }
-      }
-    });
-
+    this.updateMenuColors();
     this.eventBus.publish("playSound", { name: "menu-select" });
   }
 
@@ -92,12 +80,15 @@ export class MainMenuState extends MenuState {
           new Vector2(canvas.width / 2, canvas.height / 2 - 50 + index * 50)
         )
       );
-      const textComponent = new TextComponent(option, "30px Arial", "#FFFFFF");
+      const theme = ThemeSystem.getInstance().getCurrentTheme();
+      const color =
+        index === this.selectedOption
+          ? gameConfig.theme[theme].primary
+          : gameConfig.theme[theme].muted;
+
+      const textComponent = new TextComponent(option, "30px Arial", color);
       this.entityManager.addComponent(entity, textComponent);
       this.entityManager.addComponent(entity, new UIComponent());
-      if (index === this.selectedOption) {
-        textComponent.color = "#FFD700";
-      }
 
       // FIXME: This is a temporary solution. The bounding box should be
       // calculated dynamically based on the rendered text width.
@@ -172,7 +163,27 @@ export class MainMenuState extends MenuState {
 
   private handleThemeChange = (_event: ThemeChangedEvent) => {
     this.updateTitleShadow();
+    this.updateMenuColors();
   };
+
+  private updateMenuColors(): void {
+    this.menuUiEntities.forEach((entity, index) => {
+      if (index > 0) {
+        // Skip title
+        const textComponent = this.entityManager.getComponent<TextComponent>(
+          entity,
+          "TextComponent"
+        );
+        if (textComponent) {
+          const theme = ThemeSystem.getInstance().getCurrentTheme();
+          textComponent.color =
+            index - 1 === this._selectedOption
+              ? gameConfig.theme[theme].primary
+              : gameConfig.theme[theme].muted;
+        }
+      }
+    });
+  }
 
   private updateTitleShadow(): void {
     const titleTextComponent = this.entityManager.getComponent<TextComponent>(
