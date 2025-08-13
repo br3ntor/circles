@@ -17,3 +17,10 @@ export class RightClickEvent {
 export class VisibilityChangeEvent {
   constructor(public isVisible: boolean) {}
 }
+
+export class ResizeEvent {
+  constructor(public width: number, public height: number) {}
+}
+
+export class ResizeStartEvent {}
+export class ResizeEndEvent {}

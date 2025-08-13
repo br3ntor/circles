@@ -3,9 +3,13 @@ import {
   ClickEvent,
   KeyDownEvent,
   MouseMoveEvent,
+  ResizeEndEvent,
+  ResizeEvent,
+  ResizeStartEvent,
   RightClickEvent,
   VisibilityChangeEvent,
 } from "../events/InputEvents";
+import { debounce } from "../lib/utils";
 
 export class InputSystem {
   constructor(private eventBus: EventBus) {
@@ -44,6 +48,25 @@ export class InputSystem {
         "visibilityChange",
         new VisibilityChangeEvent(!document.hidden)
       );
+    });
+
+    let isResizing = false;
+
+    const debouncedResize = debounce(() => {
+      this.eventBus.publish(
+        "resize",
+        new ResizeEvent(window.innerWidth, window.innerHeight)
+      );
+      this.eventBus.publish("resizeEnd", new ResizeEndEvent());
+      isResizing = false; // Reset the flag here
+    }, 250);
+
+    addEventListener("resize", () => {
+      if (!isResizing) {
+        this.eventBus.publish("resizeStart", new ResizeStartEvent());
+        isResizing = true;
+      }
+      debouncedResize();
     });
   }
 }

@@ -5,6 +5,7 @@ import {
   ImageComponent,
   PositionComponent,
   UIComponent,
+  PersistentUIComponent,
 } from "./components";
 import { EntityManager } from "./core/EntityManager";
 import { AssetManager } from "./managers/AssetManager";
@@ -16,7 +17,13 @@ import { GameStateSystem } from "./systems/GameStateSystem";
 import { AudioSystem } from "./systems/AudioSystem";
 import { levels } from "./config/ecs/level-configs";
 import { ChangeStateEvent } from "./events/GameEvents";
+import {
+  ResizeEndEvent,
+  ResizeEvent,
+  ResizeStartEvent,
+} from "./events/InputEvents";
 import { PlayMusicEvent } from "./events/AudioEvents";
+import { MainMenuState } from "./fsm/MainMenuState";
 import { ALL_SYSTEMS } from "./systems";
 import { System } from "./systems/System";
 import { RenderSystem, UIRenderSystem } from "./systems";
@@ -54,6 +61,26 @@ export class Game {
 
     // Event listeners for input setup here
     new InputSystem(this.eventBus);
+
+    this.eventBus.subscribe("resize", (event: ResizeEvent) => {
+      this.canvas.width = event.width;
+      this.canvas.height = event.height;
+
+      const currentState = this.gameStateSystem.currentState;
+      if (currentState instanceof MainMenuState) {
+        this.reloadLevel();
+      } else {
+        this.reset();
+      }
+    });
+
+    this.eventBus.subscribe("resizeStart", () => {
+      this.freezeSimulation();
+    });
+
+    this.eventBus.subscribe("resizeEnd", () => {
+      this.unfreezeSimulation();
+    });
 
     for (const SystemClass of ALL_SYSTEMS) {
       let system;
@@ -94,6 +121,10 @@ export class Game {
 
   public getAudioSystem(): AudioSystem {
     return this.audioSystem;
+  }
+
+  public getGameStateSystem(): GameStateSystem {
+    return this.gameStateSystem;
   }
 
   public getEventBus(): EventBus {
@@ -166,6 +197,34 @@ export class Game {
     this.timeSystem.reset();
   }
 
+  public reloadLevel() {
+    const persistentEntities = this.entityManager.queryEntities([
+      "PersistentUIComponent",
+    ]);
+
+    const newEntityManager = new EntityManager();
+
+    for (const entity of persistentEntities) {
+      const components = this.entityManager.getAllComponents(entity);
+      if (components) {
+        newEntityManager.createEntity(); // Creates a placeholder
+        (newEntityManager as any).entities.set(entity, components);
+      }
+    }
+
+    this.entityManager = newEntityManager;
+    this.gameStateSystem.entityManager = newEntityManager;
+
+    // Re-enter the current state to rebuild its specific UI
+    const currentState = this.gameStateSystem.currentState;
+    if (currentState) {
+      currentState.exit();
+      currentState.enter();
+    }
+
+    this.loadLevel(this.currentLevel);
+  }
+
   private loadLevel(levelIndex: number) {
     this.currentLevel = levelIndex;
     const level = levels[levelIndex];
@@ -217,6 +276,7 @@ export class Game {
         })
       );
       this.entityManager.addComponent(soundIcon, new UIComponent());
+      this.entityManager.addComponent(soundIcon, new PersistentUIComponent());
     }
 
     // Theme Icon
@@ -248,6 +308,7 @@ export class Game {
         })
       );
       this.entityManager.addComponent(themeIcon, new UIComponent());
+      this.entityManager.addComponent(themeIcon, new PersistentUIComponent());
     }
   }
 
