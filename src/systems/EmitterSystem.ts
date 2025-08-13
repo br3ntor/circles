@@ -24,6 +24,9 @@ export class EmitterSystem extends System {
     ]);
 
     for (const entity of entities) {
+      if (this.entityManager.hasComponent(entity, "FrozenComponent")) {
+        continue;
+      }
       const emitter = this.entityManager.getComponent<EmitterComponent>(
         entity,
         "EmitterComponent"

@@ -25,7 +25,7 @@ export abstract class MenuState extends State {
     const level = levels[0];
     if (!level) return;
 
-    level.entities.forEach((config: EntityConfig) => {
+    level.particles.forEach((config: EntityConfig) => {
       if (config) {
         const entity = createEntityFromConfig(
           this.entityManager,

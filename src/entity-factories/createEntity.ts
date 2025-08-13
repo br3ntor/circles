@@ -12,6 +12,10 @@ import {
   WallBounceComponent,
   WallSeamlessWrapComponent,
   WallWrapComponent,
+  ClickableComponent,
+  BoundingBoxComponent,
+  PlayerTagComponent,
+  EnemyTagComponent,
 } from "../components";
 import { AssetManager } from "../managers/AssetManager";
 // Import other components as needed
@@ -122,6 +126,25 @@ export function createEntityFromConfig(
         break;
       case "FollowMouseComponent":
         component = new FollowMouseComponent();
+        break;
+      case "ClickableComponent":
+        if ("onClick" in componentConfig) {
+          component = new ClickableComponent(componentConfig.onClick);
+        }
+        break;
+      case "BoundingBoxComponent":
+        if ("width" in componentConfig && "height" in componentConfig) {
+          component = new BoundingBoxComponent(
+            componentConfig.width,
+            componentConfig.height
+          );
+        }
+        break;
+      case "PlayerTagComponent":
+        component = new PlayerTagComponent();
+        break;
+      case "EnemyTagComponent":
+        component = new EnemyTagComponent();
         break;
     }
 

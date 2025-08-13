@@ -23,6 +23,7 @@ export * from "./core/RenderSystem";
 export * from "./wall/WallBounceSystem";
 export * from "./wall/WallSeamlessWrapSystem";
 export * from "./wall/WallWrapSystem";
+export * from "./wall/WallRenderSystem";
 
 import { AnimatedGradientSystem } from "./AnimatedGradientSystem";
 import { BehaviorSystem } from "./BehaviorSystem";
@@ -41,8 +42,10 @@ import { RenderSystem } from "./core/RenderSystem";
 import { WallBounceSystem } from "./wall/WallBounceSystem";
 import { WallSeamlessWrapSystem } from "./wall/WallSeamlessWrapSystem";
 import { WallWrapSystem } from "./wall/WallWrapSystem";
+import { WallRenderSystem } from "./wall/WallRenderSystem";
+import { System } from "./System";
 
-export const ALL_SYSTEMS = [
+export const ALL_SYSTEMS: (new (...args: any[]) => System)[] = [
   AnimatedGradientSystem,
   BehaviorSystem,
   CleanupSystem,
@@ -60,4 +63,5 @@ export const ALL_SYSTEMS = [
   WallBounceSystem,
   WallSeamlessWrapSystem,
   WallWrapSystem,
+  WallRenderSystem,
 ];

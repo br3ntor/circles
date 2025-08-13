@@ -1,7 +1,10 @@
 import { EntityConfig } from "../../entity-factories/types";
 
 export interface LevelConfig {
-  entities: EntityConfig[];
+  player: EntityConfig;
+  goal: EntityConfig;
+  guardians: EntityConfig[];
+  particles: EntityConfig[];
   music?: string;
 }
 

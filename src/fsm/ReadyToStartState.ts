@@ -1,14 +1,20 @@
 import { State } from "./State";
 import { Game } from "../game";
 import { ChangeStateEvent } from "../events/GameEvents";
-import { KeyDownEvent, ClickEvent } from "../events/InputEvents";
+import { KeyDownEvent } from "../events/InputEvents";
 import { Entity } from "../core/EntityManager";
-import { PositionComponent } from "../components";
+import { ClickableComponent, PositionComponent } from "../components";
 import { TextComponent } from "../components/TextComponent";
 import { gameConfig } from "../config/game-config";
 import { Vector2 } from "../lib/Vector2";
+import { levels } from "../config/ecs/level-configs";
+import { createEntityFromConfig } from "../entity-factories/createEntity";
+import { WallComponent } from "../components/wall/WallComponent";
 
 export class ReadyToStartState extends State {
+  private player: Entity | null = null;
+  private levelEntities: Entity[] = [];
+  private wallEntity: Entity | null = null;
   private readyToStartUiEntities: Entity[] = [];
 
   constructor(game: Game) {
@@ -17,10 +23,65 @@ export class ReadyToStartState extends State {
 
   public enter(): void {
     super.enter();
+    this.game.freezeSimulation();
     this.eventBus.subscribe("keyDown", this.handleKeyDown);
-    this.eventBus.subscribe("click", this.handleClick);
 
     const canvas = this.game.getCanvas();
+
+    // Load level 1
+    const levelConfig = levels[0];
+
+    // Create Player
+    const player = createEntityFromConfig(
+      this.entityManager,
+      this.game.getAssetManager(),
+      levelConfig.player
+    );
+    this.player = player;
+    const clickable = this.entityManager.getComponent<ClickableComponent>(
+      this.player,
+      "ClickableComponent"
+    );
+    if (clickable) {
+      clickable.onClick = this.startGame.bind(this);
+    }
+    this.levelEntities.push(this.player);
+
+    // Create Goal
+    const goal = createEntityFromConfig(
+      this.entityManager,
+      this.game.getAssetManager(),
+      levelConfig.goal
+    );
+    this.levelEntities.push(goal);
+
+    // Create Guardians
+    levelConfig.guardians.forEach((guardianConfig) => {
+      const guardian = createEntityFromConfig(
+        this.entityManager,
+        this.game.getAssetManager(),
+        guardianConfig
+      );
+      this.levelEntities.push(guardian);
+    });
+
+    // Create Particles
+    levelConfig.particles.forEach((entityConfig) => {
+      const entity = createEntityFromConfig(
+        this.entityManager,
+        this.game.getAssetManager(),
+        entityConfig
+      );
+      this.levelEntities.push(entity);
+    });
+
+    // Create Wall
+    this.wallEntity = this.entityManager.createEntity();
+    this.entityManager.addComponent(this.wallEntity, new WallComponent());
+    this.entityManager.addComponent(
+      this.wallEntity,
+      new PositionComponent(new Vector2(0, 0))
+    );
 
     // Start Message
     const startMessage = this.entityManager.createEntity();
@@ -41,27 +102,21 @@ export class ReadyToStartState extends State {
 
   public exit(): void {
     super.exit();
+    this.game.unfreezeSimulation();
     this.eventBus.unsubscribe("keyDown", this.handleKeyDown);
-    this.eventBus.unsubscribe("click", this.handleClick);
+
+    // Destroy the wall
+    if (this.wallEntity) {
+      this.entityManager.destroyEntity(this.wallEntity);
+    }
+
     this.readyToStartUiEntities.forEach((entity) => {
       this.entityManager.destroyEntity(entity);
     });
     this.readyToStartUiEntities = [];
   }
 
-  public update(deltaTime: number, time: number): void {
-    // The barrier is drawn directly since it's a simple line and doesn't fit the ECS model well
-    const ctx = this.game.getCanvas().getContext("2d")!;
-    ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(100, 0);
-    ctx.lineTo(100, this.game.getCanvas().height);
-    ctx.lineWidth = 10;
-    ctx.strokeStyle = "#DEDEDE"; // This should come from a theme manager later
-    ctx.stroke();
-    ctx.closePath();
-    ctx.restore();
-  }
+  public update(deltaTime: number, time: number): void {}
 
   private handleKeyDown = (event: KeyDownEvent) => {
     if (event.key === " " || event.key === "Space") {
@@ -69,11 +124,7 @@ export class ReadyToStartState extends State {
     }
   };
 
-  private handleClick = (event: ClickEvent) => {
-    this.startGame();
-  };
-
-  private startGame(): void {
+  private startGame = () => {
     this.eventBus.publish("changeState", new ChangeStateEvent("playing"));
-  }
+  };
 }

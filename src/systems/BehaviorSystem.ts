@@ -28,6 +28,9 @@ export class BehaviorSystem extends System {
     ]);
 
     for (const entity of entities) {
+      if (this.entityManager.hasComponent(entity, "FrozenComponent")) {
+        continue;
+      }
       const wander = this.entityManager.getComponent<WanderBehaviorComponent>(
         entity,
         "WanderBehaviorComponent"

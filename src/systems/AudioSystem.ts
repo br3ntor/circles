@@ -156,4 +156,12 @@ export class AudioSystem {
     const sources = this.playingSources.get(name);
     return !!sources && sources.length > 0;
   }
+
+  public suspend(): void {
+    this.audioContext.suspend();
+  }
+
+  public resume(): void {
+    this.audioContext.resume();
+  }
 }

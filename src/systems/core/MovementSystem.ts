@@ -23,6 +23,9 @@ export class MovementSystem extends System {
     ]);
 
     for (const entity of entities) {
+      if (this.entityManager.hasComponent(entity, "FrozenComponent")) {
+        continue;
+      }
       const positionComponent =
         this.entityManager.getComponent<PositionComponent>(
           entity,

@@ -148,13 +148,21 @@ export class Game {
 
   public freeze() {
     this.isFrozen = true;
-    this.audioSystem.mute();
+    this.audioSystem.suspend();
   }
 
   public unfreeze() {
     this.isFrozen = false;
-    this.audioSystem.unmute();
+    this.audioSystem.resume();
     this.timeSystem.reset();
+  }
+
+  public freezeSimulation() {
+    this.isFrozen = true;
+  }
+
+  public unfreezeSimulation() {
+    this.isFrozen = false;
   }
 
   private loadLevel(levelIndex: number) {
@@ -163,7 +171,7 @@ export class Game {
     if (level.music) {
       this.eventBus.publish("playMusic", new PlayMusicEvent(level.music));
     }
-    for (const entityConfig of level.entities) {
+    for (const entityConfig of level.particles) {
       createEntityFromConfig(
         this.entityManager,
         this.assetManager,

@@ -19,6 +19,10 @@ export type EmitterComponentConfig = {
 export type LifetimeComponentConfig = { duration: number };
 export type WallCollisionComponentConfig = { mode: string };
 export type FollowMouseComponentConfig = Record<string, never>;
+export type ClickableComponentConfig = { onClick: () => void };
+export type BoundingBoxComponentConfig = { width: number; height: number };
+export type PlayerTagComponentConfig = Record<string, never>;
+export type EnemyTagComponentConfig = Record<string, never>;
 
 export type ComponentConfig =
   | PositionComponentConfig
@@ -28,7 +32,11 @@ export type ComponentConfig =
   | EmitterComponentConfig
   | LifetimeComponentConfig
   | WallCollisionComponentConfig
-  | FollowMouseComponentConfig;
+  | FollowMouseComponentConfig
+  | ClickableComponentConfig
+  | BoundingBoxComponentConfig
+  | PlayerTagComponentConfig
+  | EnemyTagComponentConfig;
 
 export type EntityConfig = {
   components: { [componentName: string]: ComponentConfig };
