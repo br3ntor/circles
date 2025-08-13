@@ -125,6 +125,27 @@ export class Game {
     this.eventBus.publish("changeState", new ChangeStateEvent("readyToStart"));
   }
 
+  public pause() {
+    this.audioSystem.pauseMusic();
+    this.eventBus.publish("changeState", new ChangeStateEvent("paused"));
+  }
+
+  public resume() {
+    this.audioSystem.resumeMusic();
+    this.eventBus.publish("changeState", new ChangeStateEvent("playing"));
+  }
+
+  public freeze() {
+    this.isFrozen = true;
+    this.audioSystem.mute();
+  }
+
+  public unfreeze() {
+    this.isFrozen = false;
+    this.audioSystem.unmute();
+    this.timeSystem.reset();
+  }
+
   private loadLevel(levelIndex: number) {
     this.currentLevel = levelIndex;
     const level = levels[levelIndex];

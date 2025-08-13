@@ -27,7 +27,7 @@ export class TimeSystem {
   }
 
   public reset(): void {
-    this.lastTime = 0;
+    this.lastTime = performance.now();
     this._deltaTime = 0;
   }
 }

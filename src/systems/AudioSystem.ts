@@ -109,14 +109,14 @@ export class AudioSystem {
     }
   }
 
-  private pauseMusic(): void {
+  public pauseMusic(): void {
     if (this.currentMusic) {
       this.pausedMusic = this.currentMusic;
       this.stopMusic();
     }
   }
 
-  private resumeMusic(): void {
+  public resumeMusic(): void {
     if (this.pausedMusic) {
       this.playMusic(this.pausedMusic);
       this.pausedMusic = null;
@@ -154,6 +154,16 @@ export class AudioSystem {
 
   public getMuted(): boolean {
     return this.isMuted;
+  }
+
+  public mute(): void {
+    this.gainNode.gain.value = 0;
+  }
+
+  public unmute(): void {
+    if (!this.isMuted) {
+      this.gainNode.gain.value = 1;
+    }
   }
 
   private isPlaying(name: string): boolean {

@@ -3,6 +3,7 @@ import { EventBus } from "./EventBus";
 import { StateMachine } from "../fsm/StateMachine";
 import { State } from "../fsm/State";
 import { ChangeStateEvent } from "../events/GameEvents";
+import { VisibilityChangeEvent } from "../events/InputEvents";
 import { MainMenuState } from "../fsm/MainMenuState";
 import { PlayingState } from "../fsm/PlayingState";
 import { PausedState } from "../fsm/PausedState";
@@ -42,6 +43,25 @@ export class GameStateSystem {
     this.eventBus.subscribe("changeState", (event: ChangeStateEvent) => {
       this.onChangeState(event);
     });
+
+    this.eventBus.subscribe(
+      "visibilityChange",
+      (event: VisibilityChangeEvent) => {
+        this.onVisibilityChange(event);
+      }
+    );
+  }
+
+  private onVisibilityChange(event: VisibilityChangeEvent): void {
+    if (event.isVisible) {
+      this.game.unfreeze();
+    } else {
+      if (this.stateMachine.currentState instanceof PlayingState) {
+        this.game.pause();
+      } else {
+        this.game.freeze();
+      }
+    }
   }
 
   public update(deltaTime: number, time: number): void {
