@@ -1,6 +1,6 @@
 import { Game } from "../game";
 import { MenuState } from "./MenuState";
-import { ChangeStateEvent } from "../events/GameEvents";
+import { ChangeStateEvent, MenuOptionHoveredEvent } from "../events/GameEvents";
 import { PlayMusicEvent } from "../events/AudioEvents";
 import { KeyDownEvent } from "../events/InputEvents";
 import { ThemeChangedEvent } from "../events/ThemeEvents";
@@ -55,6 +55,7 @@ export class MainMenuState extends MenuState {
     this.eventBus.publish("playMusic", new PlayMusicEvent("level1"));
     this.eventBus.subscribe("keyDown", this.handleKeyDown);
     this.eventBus.subscribe("themeChanged", this.handleThemeChange);
+    this.eventBus.subscribe("menuOptionHovered", this.handleMenuOptionHovered);
 
     const canvas = this.game.getCanvas();
 
@@ -119,6 +120,10 @@ export class MainMenuState extends MenuState {
     super.exit();
     this.eventBus.unsubscribe("keyDown", this.handleKeyDown);
     this.eventBus.unsubscribe("themeChanged", this.handleThemeChange);
+    this.eventBus.unsubscribe(
+      "menuOptionHovered",
+      this.handleMenuOptionHovered
+    );
 
     this.menuUiEntities.forEach((entity) => {
       this.entityManager.destroyEntity(entity);
@@ -139,6 +144,16 @@ export class MainMenuState extends MenuState {
     } else if (event.key === "Enter" || event.key === " ") {
       this.eventBus.publish("playSound", { name: "menu-select" });
       this.selectOption(this.options[this.selectedOption]);
+    }
+  };
+
+  private handleMenuOptionHovered = (event: MenuOptionHoveredEvent) => {
+    const index = this.menuUiEntities.findIndex(
+      (entity) => entity === event.entityId
+    );
+    // The first entity is the title, so we subtract 1 to get the correct option index
+    if (index > 0) {
+      this.selectedOption = index - 1;
     }
   };
 

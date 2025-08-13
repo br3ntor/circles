@@ -1,9 +1,9 @@
 import {
   BoundingBoxComponent,
-  HoveredComponent,
   PositionComponent,
   TextComponent,
 } from "../components";
+import { MenuOptionHoveredEvent } from "../events/GameEvents";
 import { MouseMoveEvent } from "../events/InputEvents";
 import { Entity, EntityManager } from "./EntityManager";
 import { EventBus } from "./EventBus";
@@ -53,22 +53,12 @@ export class HoverSystem extends System {
 
     // Handle state changes
     if (this.lastHoveredEntity !== currentlyHoveredEntity) {
-      // Remove hover component from the last hovered entity
-      if (this.lastHoveredEntity) {
-        this.entityManager.removeComponent(
-          this.lastHoveredEntity,
-          "HoveredComponent"
-        );
-      }
-
-      // Add hover component to the new hovered entity
       if (currentlyHoveredEntity) {
-        this.entityManager.addComponent(
-          currentlyHoveredEntity,
-          new HoveredComponent()
+        this.eventBus.publish(
+          "menuOptionHovered",
+          new MenuOptionHoveredEvent(currentlyHoveredEntity)
         );
       }
-
       this.lastHoveredEntity = currentlyHoveredEntity;
     }
   }

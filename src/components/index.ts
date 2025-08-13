@@ -25,5 +25,3 @@ export * from "./core/VelocityComponent";
 export * from "./wall/WallBounceComponent";
 export * from "./wall/WallWrapComponent";
 export * from "./wall/WallSeamlessWrapComponent";
-
-export * from "./HoveredComponent";
