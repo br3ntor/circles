@@ -14,7 +14,6 @@ export class AudioSystem {
   private isMuted = true;
   private isStarted = false;
   private currentMusic: string | null = null;
-  private pausedMusic: string | null = null;
 
   constructor(private eventBus: EventBus, private assetManager: AssetManager) {
     this.audioContext = new (window.AudioContext ||
@@ -96,17 +95,11 @@ export class AudioSystem {
   }
 
   public pauseMusic(): void {
-    if (this.currentMusic) {
-      this.pausedMusic = this.currentMusic;
-      this.stopMusic();
-    }
+    this.audioContext.suspend();
   }
 
   public resumeMusic(): void {
-    if (this.pausedMusic) {
-      this.playMusic(this.pausedMusic);
-      this.pausedMusic = null;
-    }
+    this.audioContext.resume();
   }
 
   private stopSound(name: string): void {

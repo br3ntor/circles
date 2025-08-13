@@ -2,12 +2,6 @@ import { LevelConfig } from "./types";
 import { Vector2 } from "../../lib/Vector2";
 import { getRandomColorFromScheme } from "../color-schemes";
 import { EntityConfig } from "../../entity-factories/types";
-import {
-  BoundingBoxComponent,
-  ClickableComponent,
-  PlayerTagComponent,
-} from "../../components";
-import { EnemyTagComponent } from "../../components/EnemyTagComponent";
 
 const particleEntity: EntityConfig = {
   components: {

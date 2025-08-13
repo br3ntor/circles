@@ -163,6 +163,7 @@ export class Game {
 
   public unfreezeSimulation() {
     this.isFrozen = false;
+    this.timeSystem.reset();
   }
 
   private loadLevel(levelIndex: number) {

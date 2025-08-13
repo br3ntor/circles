@@ -53,13 +53,23 @@ export class GameStateSystem {
   }
 
   private onVisibilityChange(event: VisibilityChangeEvent): void {
-    if (event.isVisible) {
-      this.game.unfreeze();
-    } else {
-      if (this.stateMachine.currentState instanceof PlayingState) {
-        this.game.pause();
+    const currentState = this.stateMachine.currentState;
+    const isVisible = event.isVisible;
+
+    if (
+      currentState instanceof MainMenuState ||
+      currentState instanceof PlayingState
+    ) {
+      if (isVisible) {
+        this.game.unfreeze();
       } else {
         this.game.freeze();
+      }
+    } else if (currentState instanceof ReadyToStartState) {
+      if (isVisible) {
+        this.game.getAudioSystem().resume();
+      } else {
+        this.game.getAudioSystem().suspend();
       }
     }
   }
