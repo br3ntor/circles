@@ -9,22 +9,25 @@ import { ThemeSystem } from "./ThemeSystem";
 import { ThemeChangedEvent } from "../events/ThemeEvents";
 import { MuteStateChangedEvent } from "../events/AudioEvents";
 import { AudioSystem } from "./AudioSystem";
-import { gameConfig } from "../config/game-config";
+import { AssetManager } from "./AssetManager";
 import { System } from "./System";
 import { SystemContext } from "./SystemContext";
 
 export class UIRenderSystem extends System {
   private themeSystem: ThemeSystem;
   private audioSystem: AudioSystem;
+  private assetManager: AssetManager;
 
   constructor(
     entityManager: EntityManager,
     eventBus: EventBus,
     canvas: HTMLCanvasElement,
-    audioSystem: AudioSystem
+    audioSystem: AudioSystem,
+    assetManager: AssetManager
   ) {
     super(entityManager, eventBus, canvas);
     this.audioSystem = audioSystem;
+    this.assetManager = assetManager;
     this.themeSystem = ThemeSystem.getInstance();
     this.eventBus.subscribe("themeChanged", this.handleThemeChange.bind(this));
     this.eventBus.subscribe(
@@ -38,9 +41,8 @@ export class UIRenderSystem extends System {
 
   private updateSoundIcon(isMuted: boolean): void {
     const theme = this.themeSystem.getCurrentTheme();
-    const soundIconConfig = gameConfig.ui.soundIcon;
-
     const entities = this.entityManager.queryEntities(["ImageComponent"]);
+
     for (const entity of entities) {
       const imageComponent = this.entityManager.getComponent<ImageComponent>(
         entity,
@@ -48,9 +50,11 @@ export class UIRenderSystem extends System {
       );
 
       if (imageComponent && imageComponent.name === "sound-icon") {
-        const themeConfig =
-          theme === "dark" ? soundIconConfig.dark : soundIconConfig.light;
-        imageComponent.image.src = isMuted ? themeConfig.off : themeConfig.on;
+        const iconName = `sound-${isMuted ? "off" : "on"}-${theme}`;
+        const image = this.assetManager.getImage(iconName);
+        if (image) {
+          imageComponent.image = image;
+        }
       }
     }
   }
@@ -71,9 +75,12 @@ export class UIRenderSystem extends System {
       if (imageComponent) {
         if (imageComponent.name === "sound-icon") {
           this.updateSoundIcon(this.audioSystem.getMuted());
-        } else {
-          imageComponent.image.src =
-            theme === "dark" ? imageComponent.darkSrc : imageComponent.lightSrc;
+        } else if (imageComponent.name === "theme-icon") {
+          const iconName = `theme-${theme}`;
+          const image = this.assetManager.getImage(iconName);
+          if (image) {
+            imageComponent.image = image;
+          }
         }
       }
     }
@@ -161,7 +168,7 @@ export class UIRenderSystem extends System {
         entity,
         "ImageComponent"
       );
-      if (positionComponent && imageComponent && imageComponent.isLoaded) {
+      if (positionComponent && imageComponent) {
         ctx.drawImage(
           imageComponent.image,
           positionComponent.position.x - imageComponent.width / 2,

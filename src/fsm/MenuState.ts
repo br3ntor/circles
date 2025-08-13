@@ -26,8 +26,14 @@ export abstract class MenuState extends State {
     if (!level) return;
 
     level.entities.forEach((config: EntityConfig) => {
-      const entity = createEntityFromConfig(this.entityManager, config);
-      MenuState.backgroundEntities.push(entity);
+      if (config) {
+        const entity = createEntityFromConfig(
+          this.entityManager,
+          this.assetManager,
+          config
+        );
+        MenuState.backgroundEntities.push(entity);
+      }
     });
   }
 

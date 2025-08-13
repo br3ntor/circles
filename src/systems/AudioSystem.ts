@@ -5,10 +5,10 @@ import {
   PlaySoundEvent,
 } from "../events/AudioEvents";
 import { KeyDownEvent } from "../events/InputEvents";
+import { AssetManager } from "./AssetManager";
 
 export class AudioSystem {
   private audioContext: AudioContext;
-  private soundBuffers: Map<string, AudioBuffer> = new Map();
   private playingSources: Map<string, AudioBufferSourceNode[]> = new Map();
   private gainNode: GainNode;
   private isMuted = true;
@@ -16,7 +16,7 @@ export class AudioSystem {
   private currentMusic: string | null = null;
   private pausedMusic: string | null = null;
 
-  constructor(private eventBus: EventBus) {
+  constructor(private eventBus: EventBus, private assetManager: AssetManager) {
     this.audioContext = new (window.AudioContext ||
       (window as any).webkitAudioContext)();
     this.gainNode = this.audioContext.createGain();
@@ -48,23 +48,9 @@ export class AudioSystem {
     this.isStarted = true;
   }
 
-  public async loadSound(name: string, url: string): Promise<void> {
-    if (this.soundBuffers.has(name)) {
-      return;
-    }
-    try {
-      const response = await fetch(url);
-      const arrayBuffer = await response.arrayBuffer();
-      const audioBuffer = await this.audioContext.decodeAudioData(arrayBuffer);
-      this.soundBuffers.set(name, audioBuffer);
-    } catch (error) {
-      console.error(`Failed to load sound: ${name}`, error);
-    }
-  }
-
   private playSound(name: string, loop = false): void {
     if (!this.isStarted || this.isMuted) return;
-    const audioBuffer = this.soundBuffers.get(name);
+    const audioBuffer = this.assetManager.getSound(name);
     if (!audioBuffer) {
       console.warn(`Sound not found: ${name}`);
       return;

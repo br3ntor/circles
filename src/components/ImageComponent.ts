@@ -1,16 +1,24 @@
 export class ImageComponent {
-  public image: HTMLImageElement = new Image();
-  public isLoaded: boolean = false;
+  public image: HTMLImageElement;
+  public width: number;
+  public height: number;
+  public name?: string;
+  public darkSrc?: string;
+  public lightSrc?: string;
 
   constructor(
-    public lightSrc: string,
-    public darkSrc: string,
-    public width: number,
-    public height: number,
-    public name?: string
+    image: HTMLImageElement,
+    width: number,
+    height: number,
+    name?: string,
+    darkSrc?: string,
+    lightSrc?: string
   ) {
-    this.image.onload = () => {
-      this.isLoaded = true;
-    };
+    this.image = image;
+    this.width = width;
+    this.height = height;
+    this.name = name;
+    this.darkSrc = darkSrc;
+    this.lightSrc = lightSrc;
   }
 }

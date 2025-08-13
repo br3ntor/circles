@@ -82,8 +82,16 @@ export const gameConfig = {
       y: 100,
       width: 40,
       height: 40,
-      light: "icons/moon.png", // Assuming you will add these icons
+      light: "icons/moon.png",
       dark: "icons/sun.png",
+    },
+    sounds: {
+      level1: "sounds/Half-Life02.mp3",
+      level2: "sounds/Half-Life19.mp3",
+      playerDeath: "sounds/squeaky.ogg",
+      particleCollision: "sounds/match-ready.ogg",
+      levelComplete: "sounds/cow_moo_1.ogg",
+      menuSelect: "sounds/wpn_select.wav",
     },
   },
 };

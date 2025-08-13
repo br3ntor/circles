@@ -8,17 +8,34 @@ import { Vector2 } from "../lib/Vector2";
 import { LifetimeComponent } from "../components/LifetimeComponent";
 import {
   FollowMouseComponent,
+  ImageComponent,
   WallBounceComponent,
   WallSeamlessWrapComponent,
   WallWrapComponent,
 } from "../components";
+import { AssetManager } from "../systems/AssetManager";
 // Import other components as needed
 
 export function createEntityFromConfig(
   entityManager: EntityManager,
+  assetManager: AssetManager,
   config: EntityConfig
 ): number {
+  if (!config) {
+    console.error(
+      "createEntityFromConfig was called with an undefined config."
+    );
+    return -1; // Return an invalid entity ID
+  }
   const entity = entityManager.createEntity();
+
+  if (!config.components) {
+    console.error(
+      "createEntityFromConfig was called with a config that has no components.",
+      config
+    );
+    return entity; // Return the entity without components
+  }
 
   for (const componentName in config.components) {
     const componentConfig = config.components[componentName];
@@ -72,6 +89,25 @@ export function createEntityFromConfig(
       case "LifetimeComponent":
         if ("duration" in componentConfig) {
           component = new LifetimeComponent(componentConfig.duration);
+        }
+        break;
+      case "ImageComponent":
+        if (
+          "width" in componentConfig &&
+          "height" in componentConfig &&
+          "name" in componentConfig
+        ) {
+          const image = assetManager.getImage(componentConfig.name);
+          if (image) {
+            component = new ImageComponent(
+              image,
+              componentConfig.width,
+              componentConfig.height,
+              componentConfig.name,
+              componentConfig.darkSrc,
+              componentConfig.lightSrc
+            );
+          }
         }
         break;
       // Add other component cases here

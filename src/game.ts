@@ -1,5 +1,13 @@
 import { EventBus } from "./systems/EventBus";
+import {
+  BoundingBoxComponent,
+  ClickableComponent,
+  ImageComponent,
+  PositionComponent,
+  UIComponent,
+} from "./components";
 import { EntityManager } from "./systems/EntityManager";
+import { AssetManager } from "./systems/AssetManager";
 import { createEntityFromConfig } from "./entity-factories/createEntity";
 import { TimeSystem } from "./systems/TimeSystem";
 import { ThemeSystem } from "./systems/ThemeSystem";
@@ -13,19 +21,17 @@ import { ALL_SYSTEMS } from "./systems";
 import { System } from "./systems/System";
 import { RenderSystem, UIRenderSystem } from "./systems";
 import { SystemContext } from "./systems/SystemContext";
-
-const isDev = import.meta.env.DEV;
-const baseAssetsPath = isDev
-  ? "/circles/sounds"
-  : "https://westcoastnoobs.com/assets";
+import { gameConfig } from "./config/game-config";
+import { Vector2 } from "./lib/Vector2";
 
 export class Game {
   private canvas: HTMLCanvasElement;
   private ctx: CanvasRenderingContext2D;
   private eventBus = new EventBus();
   private entityManager = new EntityManager();
+  private assetManager = new AssetManager();
   private timeSystem = new TimeSystem();
-  private audioSystem = new AudioSystem(this.eventBus);
+  private audioSystem = new AudioSystem(this.eventBus, this.assetManager);
   private gameStateSystem = new GameStateSystem(
     this.eventBus,
     this,
@@ -51,14 +57,23 @@ export class Game {
 
     for (const SystemClass of ALL_SYSTEMS) {
       let system;
-      // @ts-ignore
-      const s = new SystemClass(
-        this.entityManager,
-        this.eventBus,
-        this.canvas,
-        this.audioSystem
-      );
-      system = s;
+      if (SystemClass.name === "UIRenderSystem") {
+        system = new SystemClass(
+          this.entityManager,
+          this.eventBus,
+          this.canvas,
+          this.audioSystem,
+          this.assetManager
+        );
+      } else {
+        // @ts-ignore
+        system = new SystemClass(
+          this.entityManager,
+          this.eventBus,
+          this.canvas,
+          this.audioSystem
+        );
+      }
 
       if (system instanceof RenderSystem || system instanceof UIRenderSystem) {
         this.renderSystems.push(system);
@@ -85,38 +100,34 @@ export class Game {
     return this.eventBus;
   }
 
+  public getAssetManager(): AssetManager {
+    return this.assetManager;
+  }
+
   public async init() {
-    await this.loadSounds();
-    // this.createPersistentEntities();
+    await this.loadAssets();
+    this.createPersistentEntities();
     this.eventBus.publish("changeState", new ChangeStateEvent("mainMenu"));
     this.animate();
   }
 
-  private async loadSounds() {
-    await this.audioSystem.loadSound(
-      "level1",
-      `${baseAssetsPath}/Half-Life02.mp3`
+  private async loadAssets() {
+    const { sounds, soundIcon, themeIcon } = gameConfig.ui;
+
+    const soundPromises = Object.entries(sounds).map(([name, path]) =>
+      this.assetManager.loadSound(name, path)
     );
-    await this.audioSystem.loadSound(
-      "level2",
-      `${baseAssetsPath}/Half-Life19.mp3`
-    );
-    await this.audioSystem.loadSound(
-      "player-death",
-      `${baseAssetsPath}/squeaky.ogg`
-    );
-    await this.audioSystem.loadSound(
-      "particle-collision",
-      `${baseAssetsPath}/match-ready.ogg`
-    );
-    await this.audioSystem.loadSound(
-      "level-complete",
-      `${baseAssetsPath}/cow_moo_1.ogg`
-    );
-    await this.audioSystem.loadSound(
-      "menu-select",
-      `${baseAssetsPath}/wpn_select.wav`
-    );
+
+    const imagePromises = [
+      this.assetManager.loadImage("sound-on-light", soundIcon.light.on),
+      this.assetManager.loadImage("sound-off-light", soundIcon.light.off),
+      this.assetManager.loadImage("sound-on-dark", soundIcon.dark.on),
+      this.assetManager.loadImage("sound-off-dark", soundIcon.dark.off),
+      this.assetManager.loadImage("theme-light", themeIcon.light),
+      this.assetManager.loadImage("theme-dark", themeIcon.dark),
+    ];
+
+    await Promise.all([...soundPromises, ...imagePromises]);
   }
 
   public reset() {
@@ -153,7 +164,81 @@ export class Game {
       this.eventBus.publish("playMusic", new PlayMusicEvent(level.music));
     }
     for (const entityConfig of level.entities) {
-      createEntityFromConfig(this.entityManager, entityConfig);
+      createEntityFromConfig(
+        this.entityManager,
+        this.assetManager,
+        entityConfig
+      );
+    }
+  }
+
+  private createPersistentEntities() {
+    // Sound Icon
+    const soundIcon = this.entityManager.createEntity();
+    const soundIconConfig = gameConfig.ui.soundIcon;
+    const initialTheme = ThemeSystem.getInstance().getCurrentTheme();
+    const initialMuteState = this.audioSystem.getMuted();
+    const initialIconName = `sound-${
+      initialMuteState ? "off" : "on"
+    }-${initialTheme}`;
+    const soundIconImage = this.assetManager.getImage(initialIconName);
+
+    if (soundIconImage) {
+      this.entityManager.addComponent(
+        soundIcon,
+        new PositionComponent(new Vector2(soundIconConfig.x, soundIconConfig.y))
+      );
+      this.entityManager.addComponent(
+        soundIcon,
+        new ImageComponent(
+          soundIconImage,
+          soundIconConfig.width,
+          soundIconConfig.height,
+          "sound-icon"
+        )
+      );
+      this.entityManager.addComponent(
+        soundIcon,
+        new BoundingBoxComponent(soundIconConfig.width, soundIconConfig.height)
+      );
+      this.entityManager.addComponent(
+        soundIcon,
+        new ClickableComponent(() => {
+          this.eventBus.publish("toggleMute");
+        })
+      );
+      this.entityManager.addComponent(soundIcon, new UIComponent());
+    }
+
+    // Theme Icon
+    const themeIcon = this.entityManager.createEntity();
+    const themeIconConfig = gameConfig.ui.themeIcon;
+    const themeIconImage = this.assetManager.getImage("theme-dark"); // Default image
+    if (themeIconImage) {
+      this.entityManager.addComponent(
+        themeIcon,
+        new PositionComponent(new Vector2(themeIconConfig.x, themeIconConfig.y))
+      );
+      this.entityManager.addComponent(
+        themeIcon,
+        new ImageComponent(
+          themeIconImage,
+          themeIconConfig.width,
+          themeIconConfig.height,
+          "theme-icon"
+        )
+      );
+      this.entityManager.addComponent(
+        themeIcon,
+        new BoundingBoxComponent(themeIconConfig.width, themeIconConfig.height)
+      );
+      this.entityManager.addComponent(
+        themeIcon,
+        new ClickableComponent(() => {
+          this.eventBus.publish("toggleTheme");
+        })
+      );
+      this.entityManager.addComponent(themeIcon, new UIComponent());
     }
   }
 
