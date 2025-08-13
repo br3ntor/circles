@@ -6,6 +6,9 @@ import { Entity } from "../core/EntityManager";
 import { PositionComponent } from "../components";
 import { TextComponent } from "../components/TextComponent";
 import { Vector2 } from "../lib/Vector2";
+import { gameConfig } from "../config/game-config";
+import { AnimatedGradientComponent } from "../components/AnimatedGradientComponent";
+import { ThemeSystem } from "../systems/ThemeSystem";
 
 export class LeaderboardState extends MenuState {
   private leaderboardUiEntities: Entity[] = [];
@@ -37,11 +40,23 @@ export class LeaderboardState extends MenuState {
     );
     this.entityManager.addComponent(
       title,
-      new TextComponent("Leaderboard", "50px Arial", "#FFFFFF")
+      new TextComponent(
+        "Leaderboard",
+        gameConfig.ui.leaderboard.titleFont,
+        "#FFFFFF", // This color will be overridden by the gradient
+        "center",
+        gameConfig.theme[ThemeSystem.getInstance().getCurrentTheme()].shadow,
+        6, // shadowBlur
+        0, // shadowOffsetX
+        0 // shadowOffsetY
+      )
     );
+    this.entityManager.addComponent(title, new AnimatedGradientComponent());
     this.leaderboardUiEntities.push(title);
 
     // Leaderboard Entries
+    const theme = ThemeSystem.getInstance().getCurrentTheme();
+    const primaryColor = gameConfig.theme[theme].primary;
     this.leaderboard.forEach((entry, index) => {
       const entity = this.entityManager.createEntity();
       this.entityManager.addComponent(
@@ -54,8 +69,8 @@ export class LeaderboardState extends MenuState {
         entity,
         new TextComponent(
           `${entry.name}: ${entry.score}`,
-          "30px Arial",
-          "#FFFFFF"
+          gameConfig.ui.leaderboard.entryFont,
+          primaryColor
         )
       );
       this.leaderboardUiEntities.push(entity);
@@ -69,7 +84,11 @@ export class LeaderboardState extends MenuState {
     );
     this.entityManager.addComponent(
       returnText,
-      new TextComponent("Press Enter to return", "20px Arial", "#FFFFFF")
+      new TextComponent(
+        "Press Enter to return",
+        gameConfig.ui.leaderboard.returnFont,
+        primaryColor
+      )
     );
     this.leaderboardUiEntities.push(returnText);
   }

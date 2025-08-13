@@ -19,14 +19,13 @@ export const gameConfig = {
   theme: {
     defaultTheme: "dark",
     light: {
-      background: "#cececeff",
+      background: "#b9b9b9ff",
       player: "#1A1A1A",
       wall: "#1A1A1A",
       goal: "#1A1A1A",
       primary: "#1A1A1A",
       muted: "#888888",
       shadow: "rgba(0, 0, 0, 0.5)",
-      // menu: "#E0E0E0",
       pause: "rgba(255, 255, 255, 0.8)",
       particle: {
         initialOpacity: 0.9,
@@ -42,7 +41,6 @@ export const gameConfig = {
       primary: "#DEDEDE",
       muted: "#888888",
       shadow: "rgba(255, 255, 255, 0.5)",
-      // menu: "#333333",
       pause: "rgba(0, 0, 0, 0.5)",
       particle: {
         initialOpacity: 0.3,
@@ -92,6 +90,11 @@ export const gameConfig = {
       particleCollision: "sounds/match-ready.ogg",
       levelComplete: "sounds/cow_moo_1.ogg",
       menuSelect: "sounds/wpn_select.wav",
+    },
+    leaderboard: {
+      titleFont: "100px Arial",
+      entryFont: "30px Arial",
+      returnFont: "20px Arial",
     },
   },
 };
