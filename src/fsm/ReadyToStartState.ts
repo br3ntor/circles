@@ -4,7 +4,6 @@ import { ChangeStateEvent } from "../events/GameEvents";
 import { KeyDownEvent } from "../events/InputEvents";
 import { Entity } from "../core/EntityManager";
 import { ClickableComponent, PositionComponent } from "../components";
-import { FrozenComponent } from "../components/FrozenComponent";
 import { TextComponent } from "../components/TextComponent";
 import { gameConfig } from "../config/game-config";
 import { Vector2 } from "../lib/Vector2";
@@ -81,11 +80,13 @@ export class ReadyToStartState extends State {
     const levelConfig = levels[0];
 
     // Create Player
-    const playerConfig = levelConfig.player(width, height);
+    const playerConfig = levelConfig.player;
     const player = createEntityFromConfig(
       this.entityManager,
       this.game.getAssetManager(),
-      playerConfig
+      playerConfig,
+      width,
+      height
     );
     this.player = player;
     const clickable = this.entityManager.getComponent<ClickableComponent>(
@@ -95,28 +96,29 @@ export class ReadyToStartState extends State {
     if (clickable) {
       clickable.onClick = this.startGame.bind(this);
     }
-    this.entityManager.addComponent(this.player, new FrozenComponent());
     this.levelEntities.push(this.player);
 
     // Create Goal
-    const goalConfig = levelConfig.goal(width, height);
+    const goalConfig = levelConfig.goal;
     const goal = createEntityFromConfig(
       this.entityManager,
       this.game.getAssetManager(),
-      goalConfig
+      goalConfig,
+      width,
+      height
     );
-    this.entityManager.addComponent(goal, new FrozenComponent());
     this.levelEntities.push(goal);
 
     // Create Guardians
-    const guardianConfigs = levelConfig.guardians(width, height);
+    const guardianConfigs = levelConfig.guardians;
     guardianConfigs.forEach((guardianConfig) => {
       const guardian = createEntityFromConfig(
         this.entityManager,
         this.game.getAssetManager(),
-        guardianConfig
+        guardianConfig,
+        width,
+        height
       );
-      this.entityManager.addComponent(guardian, new FrozenComponent());
       this.levelEntities.push(guardian);
     });
 
@@ -125,17 +127,10 @@ export class ReadyToStartState extends State {
       const entity = createEntityFromConfig(
         this.entityManager,
         this.game.getAssetManager(),
-        entityConfig
+        entityConfig,
+        width,
+        height
       );
-      const position = this.entityManager.getComponent<PositionComponent>(
-        entity,
-        "PositionComponent"
-      );
-      if (position) {
-        position.position.x = Math.random() * canvas.width;
-        position.position.y = Math.random() * canvas.height;
-      }
-      this.entityManager.addComponent(entity, new FrozenComponent());
       this.levelEntities.push(entity);
     });
 

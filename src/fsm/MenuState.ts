@@ -7,7 +7,7 @@ import { createEntityFromConfig } from "../entity-factories/createEntity";
 
 export abstract class MenuState extends State {
   protected static backgroundEntities: Entity[] = [];
-  protected static isLoaded = false;
+  protected uiEntities: Entity[] = [];
 
   constructor(game: Game) {
     super(game);
@@ -15,11 +15,27 @@ export abstract class MenuState extends State {
 
   public enter(): void {
     super.enter();
-    if (!MenuState.isLoaded) {
+    if (MenuState.backgroundEntities.length === 0) {
       this.loadBackground();
-      MenuState.isLoaded = true;
     }
+    this.createUI();
   }
+
+  public exit(): void {
+    super.exit();
+    this.cleanupUI();
+  }
+
+  public onResize(width: number, height: number): void {
+    MenuState.cleanupBackground(this.entityManager);
+    this.loadBackground();
+
+    this.cleanupUI();
+    this.createUI();
+  }
+
+  protected abstract createUI(): void;
+  protected abstract cleanupUI(): void;
 
   protected loadBackground(): void {
     const level = levels[0];
@@ -27,21 +43,23 @@ export abstract class MenuState extends State {
 
     level.particles.forEach((config: EntityConfig) => {
       if (config) {
+        const canvas = this.game.getCanvas();
         const entity = createEntityFromConfig(
           this.entityManager,
           this.assetManager,
-          config
+          config,
+          canvas.width,
+          canvas.height
         );
         MenuState.backgroundEntities.push(entity);
       }
     });
   }
 
-  public static cleanup(entityManager: any): void {
+  public static cleanupBackground(entityManager: any): void {
     MenuState.backgroundEntities.forEach((entity) => {
       entityManager.destroyEntity(entity);
     });
     MenuState.backgroundEntities = [];
-    MenuState.isLoaded = false;
   }
 }

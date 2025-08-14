@@ -2,7 +2,6 @@ import { MenuState } from "./MenuState";
 import { Game } from "../game";
 import { ChangeStateEvent } from "../events/GameEvents";
 import { KeyDownEvent } from "../events/InputEvents";
-import { Entity } from "../core/EntityManager";
 import { PositionComponent } from "../components";
 import { TextComponent } from "../components/TextComponent";
 import { Vector2 } from "../lib/Vector2";
@@ -11,7 +10,6 @@ import { AnimatedGradientComponent } from "../components/AnimatedGradientCompone
 import { ThemeSystem } from "../systems/ThemeSystem";
 
 export class LeaderboardState extends MenuState {
-  private leaderboardUiEntities: Entity[] = [];
   private leaderboard: { name: string; score: number }[] = [
     { name: "Player 1", score: 1000 },
     { name: "Player 2", score: 900 },
@@ -27,7 +25,18 @@ export class LeaderboardState extends MenuState {
   public enter(): void {
     super.enter();
     this.eventBus.subscribe("keyDown", this.handleKeyDown);
+  }
 
+  public exit(): void {
+    super.exit();
+    this.eventBus.unsubscribe("keyDown", this.handleKeyDown);
+  }
+
+  public update(deltaTime: number, time: number): void {
+    //
+  }
+
+  protected createUI(): void {
     const canvas = this.game.getCanvas();
 
     // Title
@@ -52,7 +61,7 @@ export class LeaderboardState extends MenuState {
       )
     );
     this.entityManager.addComponent(title, new AnimatedGradientComponent());
-    this.leaderboardUiEntities.push(title);
+    this.uiEntities.push(title);
 
     // Leaderboard Entries
     const theme = ThemeSystem.getInstance().getCurrentTheme();
@@ -73,7 +82,7 @@ export class LeaderboardState extends MenuState {
           primaryColor
         )
       );
-      this.leaderboardUiEntities.push(entity);
+      this.uiEntities.push(entity);
     });
 
     // Return Text
@@ -90,20 +99,14 @@ export class LeaderboardState extends MenuState {
         primaryColor
       )
     );
-    this.leaderboardUiEntities.push(returnText);
+    this.uiEntities.push(returnText);
   }
 
-  public exit(): void {
-    super.exit();
-    this.eventBus.unsubscribe("keyDown", this.handleKeyDown);
-    this.leaderboardUiEntities.forEach((entity) => {
+  protected cleanupUI(): void {
+    this.uiEntities.forEach((entity) => {
       this.entityManager.destroyEntity(entity);
     });
-    this.leaderboardUiEntities = [];
-  }
-
-  public update(deltaTime: number, time: number): void {
-    //
+    this.uiEntities = [];
   }
 
   private handleKeyDown = (event: KeyDownEvent) => {

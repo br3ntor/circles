@@ -20,10 +20,28 @@ import {
 import { AssetManager } from "../managers/AssetManager";
 // Import other components as needed
 
+function resolveValue<T>(
+  value: T | ((width: number, height: number) => T) | (() => T),
+  width: number,
+  height: number
+): T {
+  if (typeof value === "function") {
+    // Check if the function expects arguments
+    if (value.length > 0) {
+      return (value as (width: number, height: number) => T)(width, height);
+    } else {
+      return (value as () => T)();
+    }
+  }
+  return value;
+}
+
 export function createEntityFromConfig(
   entityManager: EntityManager,
   assetManager: AssetManager,
-  config: EntityConfig
+  config: EntityConfig,
+  width: number,
+  height: number
 ): number {
   if (!config) {
     console.error(
@@ -31,6 +49,7 @@ export function createEntityFromConfig(
     );
     return -1; // Return an invalid entity ID
   }
+
   const entity = entityManager.createEntity();
 
   if (!config.components) {
@@ -48,29 +67,29 @@ export function createEntityFromConfig(
     switch (componentName) {
       case "PositionComponent":
         if ("x" in componentConfig && "y" in componentConfig) {
-          component = new PositionComponent(
-            new Vector2(componentConfig.x, componentConfig.y)
-          );
+          const x = resolveValue(componentConfig.x, width, height);
+          const y = resolveValue(componentConfig.y, width, height);
+          component = new PositionComponent(new Vector2(x, y));
         }
         break;
       case "VelocityComponent":
         if ("velocity" in componentConfig) {
-          const velocity =
-            typeof componentConfig.velocity === "function"
-              ? componentConfig.velocity()
-              : componentConfig.velocity;
+          const velocity = resolveValue(
+            componentConfig.velocity,
+            width,
+            height
+          );
           component = new VelocityComponent(velocity);
         }
         break;
       case "RenderComponent":
         if ("color" in componentConfig && "radius" in componentConfig) {
-          const color =
-            typeof componentConfig.color === "function"
-              ? componentConfig.color()
-              : componentConfig.color;
+          const color = resolveValue(componentConfig.color, width, height);
+          const radius = resolveValue(componentConfig.radius, width, height);
           component = new RenderComponent({
             ...(componentConfig as RenderComponentConfig),
             color,
+            radius,
           });
         }
         break;

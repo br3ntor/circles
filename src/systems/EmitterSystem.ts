@@ -44,7 +44,9 @@ export class EmitterSystem extends System {
           const particle = createEntityFromConfig(
             this.entityManager,
             this.assetManager,
-            emitter.particleEntity
+            emitter.particleEntity,
+            this.canvas.width,
+            this.canvas.height
           );
           const particlePosition =
             this.entityManager.getComponent<PositionComponent>(

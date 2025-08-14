@@ -1,10 +1,16 @@
 import { Vector2 } from "../lib/Vector2";
 
-export type PositionComponentConfig = { x: number; y: number };
-export type VelocityComponentConfig = { velocity: Vector2 | (() => Vector2) };
+export type Dynamic<T> = T | ((width: number, height: number) => T);
+export type Factory<T> = T | (() => T);
+
+export type PositionComponentConfig = {
+  x: Dynamic<number>;
+  y: Dynamic<number>;
+};
+export type VelocityComponentConfig = { velocity: Factory<Vector2> };
 export type RenderComponentConfig = {
-  color: string | (() => string);
-  radius: number;
+  color: Factory<string>;
+  radius: Factory<number>;
   opacity?: number;
   isVisible?: boolean;
   isLit?: boolean;

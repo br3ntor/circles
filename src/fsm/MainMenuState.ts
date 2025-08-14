@@ -18,7 +18,6 @@ import { gameConfig } from "../config/game-config";
 
 export class MainMenuState extends MenuState {
   private options = ["Start Game", "Leaderboards"];
-  private menuUiEntities: Entity[] = [];
   private _selectedOption = 0;
   private titleEntity!: Entity;
 
@@ -45,9 +44,6 @@ export class MainMenuState extends MenuState {
     this.eventBus.subscribe("keyDown", this.handleKeyDown);
     this.eventBus.subscribe("themeChanged", this.handleThemeChange);
     this.eventBus.subscribe("menuOptionHovered", this.handleMenuOptionHovered);
-    this.eventBus.subscribe("resizeStart", this.handleResizeStart);
-    this.eventBus.subscribe("resizeEnd", this.handleResizeEnd);
-    this.createMenuEntities();
   }
 
   public exit(): void {
@@ -58,108 +54,13 @@ export class MainMenuState extends MenuState {
       "menuOptionHovered",
       this.handleMenuOptionHovered
     );
-    this.eventBus.unsubscribe("resizeStart", this.handleResizeStart);
-    this.eventBus.unsubscribe("resizeEnd", this.handleResizeEnd);
-
-    this.menuUiEntities.forEach((entity) => {
-      this.entityManager.destroyEntity(entity);
-    });
-    this.menuUiEntities = [];
   }
 
   public update(_deltaTime: number, _time: number): void {
     // No-op
   }
 
-  public onResize(width: number, height: number): void {
-    this.menuUiEntities.forEach((entity) => {
-      this.entityManager.destroyEntity(entity);
-    });
-    this.menuUiEntities = [];
-
-    MenuState.cleanup(this.entityManager);
-    this.loadBackground();
-
-    this.createMenuEntities();
-  }
-
-  private handleResizeStart = () => {
-    this.game.freezeSimulation();
-  };
-
-  private handleResizeEnd = () => {
-    this.game.unfreezeSimulation();
-  };
-
-  private handleKeyDown = (event: KeyDownEvent) => {
-    if (event.key === "ArrowUp") {
-      this.selectedOption =
-        (this.selectedOption - 1 + this.options.length) % this.options.length;
-    } else if (event.key === "ArrowDown") {
-      this.selectedOption = (this.selectedOption + 1) % this.options.length;
-    } else if (event.key === "Enter" || event.key === " ") {
-      this.eventBus.publish("playSound", { name: "menuSelect" });
-      this.selectOption(this.options[this.selectedOption]);
-    }
-  };
-
-  private handleMenuOptionHovered = (event: MenuOptionHoveredEvent) => {
-    const index = this.menuUiEntities.findIndex(
-      (entity) => entity === event.entityId
-    );
-    // The first entity is the title, so we subtract 1 to get the correct option index
-    if (index > 0) {
-      this.selectedOption = index - 1;
-    }
-  };
-
-  private selectOption(option: string) {
-    if (option === "Start Game") {
-      MenuState.cleanup(this.entityManager);
-      this.eventBus.publish(
-        "changeState",
-        new ChangeStateEvent("readyToStart")
-      );
-    } else if (option === "Leaderboards") {
-      this.eventBus.publish("changeState", new ChangeStateEvent("leaderboard"));
-    }
-  }
-
-  private handleThemeChange = (_event: ThemeChangedEvent) => {
-    this.updateTitleShadow();
-    this.updateMenuColors();
-  };
-
-  private updateMenuColors(): void {
-    this.menuUiEntities.forEach((entity, index) => {
-      if (index > 0) {
-        // Skip title
-        const textComponent = this.entityManager.getComponent<TextComponent>(
-          entity,
-          "TextComponent"
-        );
-        if (textComponent) {
-          const theme = ThemeSystem.getInstance().getCurrentTheme();
-          textComponent.color =
-            index - 1 === this._selectedOption
-              ? gameConfig.theme[theme].primary
-              : gameConfig.theme[theme].muted;
-        }
-      }
-    });
-  }
-
-  private updateTitleShadow(): void {
-    const titleTextComponent = this.entityManager.getComponent<TextComponent>(
-      this.titleEntity,
-      "TextComponent"
-    );
-    if (titleTextComponent) {
-      const themeColors = ThemeSystem.getInstance().getThemeColors();
-      titleTextComponent.shadowColor = themeColors.shadow;
-    }
-  }
-  private createMenuEntities(): void {
+  protected createUI(): void {
     const canvas = this.game.getCanvas();
 
     // Title
@@ -183,7 +84,7 @@ export class MainMenuState extends MenuState {
     );
     this.entityManager.addComponent(title, new AnimatedGradientComponent());
     this.titleEntity = title;
-    this.menuUiEntities.push(title);
+    this.uiEntities.push(title);
 
     // Menu Options
     this.options.forEach((option, index) => {
@@ -216,9 +117,85 @@ export class MainMenuState extends MenuState {
         new ClickableComponent(() => this.selectOption(option))
       );
 
-      this.menuUiEntities.push(entity);
+      this.uiEntities.push(entity);
     });
 
     this.updateTitleShadow();
+  }
+
+  protected cleanupUI(): void {
+    this.uiEntities.forEach((entity) => {
+      this.entityManager.destroyEntity(entity);
+    });
+    this.uiEntities = [];
+  }
+
+  private handleKeyDown = (event: KeyDownEvent) => {
+    if (event.key === "ArrowUp") {
+      this.selectedOption =
+        (this.selectedOption - 1 + this.options.length) % this.options.length;
+    } else if (event.key === "ArrowDown") {
+      this.selectedOption = (this.selectedOption + 1) % this.options.length;
+    } else if (event.key === "Enter" || event.key === " ") {
+      this.eventBus.publish("playSound", { name: "menuSelect" });
+      this.selectOption(this.options[this.selectedOption]);
+    }
+  };
+
+  private handleMenuOptionHovered = (event: MenuOptionHoveredEvent) => {
+    const index = this.uiEntities.findIndex(
+      (entity) => entity === event.entityId
+    );
+    // The first entity is the title, so we subtract 1 to get the correct option index
+    if (index > 0) {
+      this.selectedOption = index - 1;
+    }
+  };
+
+  private selectOption(option: string) {
+    if (option === "Start Game") {
+      MenuState.cleanupBackground(this.entityManager);
+      this.eventBus.publish(
+        "changeState",
+        new ChangeStateEvent("readyToStart")
+      );
+    } else if (option === "Leaderboards") {
+      this.eventBus.publish("changeState", new ChangeStateEvent("leaderboard"));
+    }
+  }
+
+  private handleThemeChange = (_event: ThemeChangedEvent) => {
+    this.updateTitleShadow();
+    this.updateMenuColors();
+  };
+
+  private updateMenuColors(): void {
+    this.uiEntities.forEach((entity, index) => {
+      if (index > 0) {
+        // Skip title
+        const textComponent = this.entityManager.getComponent<TextComponent>(
+          entity,
+          "TextComponent"
+        );
+        if (textComponent) {
+          const theme = ThemeSystem.getInstance().getCurrentTheme();
+          textComponent.color =
+            index - 1 === this._selectedOption
+              ? gameConfig.theme[theme].primary
+              : gameConfig.theme[theme].muted;
+        }
+      }
+    });
+  }
+
+  private updateTitleShadow(): void {
+    const titleTextComponent = this.entityManager.getComponent<TextComponent>(
+      this.titleEntity,
+      "TextComponent"
+    );
+    if (titleTextComponent) {
+      const themeColors = ThemeSystem.getInstance().getThemeColors();
+      titleTextComponent.shadowColor = themeColors.shadow;
+    }
   }
 }

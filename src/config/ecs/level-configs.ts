@@ -25,21 +25,19 @@ const particleEntity: EntityConfig = {
   },
 };
 
-const createRandomParticle = (): EntityConfig => ({
+const randomParticleConfig: EntityConfig = {
   components: {
     PositionComponent: {
-      x: Math.random() * window.innerWidth,
-      y: Math.random() * window.innerHeight,
+      x: (width, height) => Math.random() * width,
+      y: (width, height) => Math.random() * height,
     },
     VelocityComponent: {
-      velocity: new Vector2(
-        (Math.random() - 0.5) * 200,
-        (Math.random() - 0.5) * 200
-      ),
+      velocity: () =>
+        new Vector2((Math.random() - 0.5) * 200, (Math.random() - 0.5) * 200),
     },
     RenderComponent: {
-      color: getRandomColorFromScheme("aurora"),
-      radius: Math.random() * 15 + 5,
+      color: () => getRandomColorFromScheme("aurora"),
+      radius: () => Math.random() * 5 + 30,
       opacity: 1,
       fillOpacity: 0.3,
       isVisible: true,
@@ -47,16 +45,16 @@ const createRandomParticle = (): EntityConfig => ({
     },
     WallWrapComponent: {},
   },
-});
+};
 
 const createRandomParticleSwarm = (count: number): EntityConfig[] => {
-  return Array.from({ length: count }, createRandomParticle);
+  return Array.from({ length: count }, () => ({ ...randomParticleConfig }));
 };
 
 // Player Config
-const playerConfig = (width: number, height: number): EntityConfig => ({
+const playerConfig: EntityConfig = {
   components: {
-    PositionComponent: { x: 50, y: height / 2 },
+    PositionComponent: { x: 50, y: (width, height) => height / 2 },
     VelocityComponent: { velocity: new Vector2(0, 0) },
     RenderComponent: {
       color: "#FF0000", // Example color
@@ -75,12 +73,15 @@ const playerConfig = (width: number, height: number): EntityConfig => ({
       height: 60,
     },
   },
-});
+};
 
 // Goal Config
-const goalConfig = (width: number, height: number): EntityConfig => ({
+const goalConfig: EntityConfig = {
   components: {
-    PositionComponent: { x: width - 50, y: height / 2 },
+    PositionComponent: {
+      x: (width, height) => width - 50,
+      y: (width, height) => height / 2,
+    },
     RenderComponent: {
       color: "#00FF00", // Example color
       radius: 20,
@@ -90,23 +91,19 @@ const goalConfig = (width: number, height: number): EntityConfig => ({
       isLit: false,
     },
   },
-});
+};
 
 // Guardian Config
-const createGuardianConfig = (
-  angle: number,
-  width: number,
-  height: number
-): EntityConfig => {
+const createGuardianConfig = (angle: number): EntityConfig => {
   const radius = 50;
   const distance = radius;
-  const goalPosition = { x: width - 50, y: height / 2 };
-  const x = goalPosition.x + Math.cos(angle) * distance;
-  const y = goalPosition.y + Math.sin(angle) * distance;
 
   return {
     components: {
-      PositionComponent: { x, y },
+      PositionComponent: {
+        x: (width, height) => width - 50 + Math.cos(angle) * distance,
+        y: (width, height) => height / 2 + Math.sin(angle) * distance,
+      },
       VelocityComponent: { velocity: new Vector2(0, 0) },
       RenderComponent: {
         color: "#FFFF00", // Example color
@@ -122,24 +119,22 @@ const createGuardianConfig = (
   };
 };
 
-const createGuardians =
-  (count: number) =>
-  (width: number, height: number): EntityConfig[] => {
-    const guardians: EntityConfig[] = [];
-    const spaceBetween = (Math.PI * 2) / count;
-    for (let i = 0; i < count; i++) {
-      const angle = i * spaceBetween;
-      guardians.push(createGuardianConfig(angle, width, height));
-    }
-    return guardians;
-  };
+const createGuardians = (count: number): EntityConfig[] => {
+  const guardians: EntityConfig[] = [];
+  const spaceBetween = (Math.PI * 2) / count;
+  for (let i = 0; i < count; i++) {
+    const angle = i * spaceBetween;
+    guardians.push(createGuardianConfig(angle));
+  }
+  return guardians;
+};
 
 const levelOne: LevelConfig = {
   music: "level1",
   player: playerConfig,
   goal: goalConfig,
   guardians: createGuardians(6),
-  particles: createRandomParticleSwarm(100),
+  particles: createRandomParticleSwarm(2),
 };
 
 const levelTwo: LevelConfig = {
@@ -155,8 +150,8 @@ const levelTwo: LevelConfig = {
           particleOptions: particleEntity,
         },
         PositionComponent: {
-          x: window.innerWidth / 2,
-          y: window.innerHeight / 2,
+          x: (width, height) => width / 2,
+          y: (width, height) => height / 2,
         },
         FollowMouseComponent: {},
       },
