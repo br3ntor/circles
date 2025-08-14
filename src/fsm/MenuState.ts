@@ -21,7 +21,7 @@ export abstract class MenuState extends State {
     }
   }
 
-  private loadBackground(): void {
+  protected loadBackground(): void {
     const level = levels[0];
     if (!level) return;
 

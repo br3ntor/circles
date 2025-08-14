@@ -54,9 +54,9 @@ const createRandomParticleSwarm = (count: number): EntityConfig[] => {
 };
 
 // Player Config
-const playerConfig: EntityConfig = {
+const playerConfig = (width: number, height: number): EntityConfig => ({
   components: {
-    PositionComponent: { x: 50, y: window.innerHeight / 2 },
+    PositionComponent: { x: 50, y: height / 2 },
     VelocityComponent: { velocity: new Vector2(0, 0) },
     RenderComponent: {
       color: "#FF0000", // Example color
@@ -75,12 +75,12 @@ const playerConfig: EntityConfig = {
       height: 60,
     },
   },
-};
+});
 
 // Goal Config
-const goalConfig: EntityConfig = {
+const goalConfig = (width: number, height: number): EntityConfig => ({
   components: {
-    PositionComponent: { x: window.innerWidth - 50, y: window.innerHeight / 2 },
+    PositionComponent: { x: width - 50, y: height / 2 },
     RenderComponent: {
       color: "#00FF00", // Example color
       radius: 20,
@@ -90,13 +90,17 @@ const goalConfig: EntityConfig = {
       isLit: false,
     },
   },
-};
+});
 
 // Guardian Config
-const createGuardianConfig = (angle: number): EntityConfig => {
+const createGuardianConfig = (
+  angle: number,
+  width: number,
+  height: number
+): EntityConfig => {
   const radius = 50;
   const distance = radius;
-  const goalPosition = { x: window.innerWidth - 50, y: window.innerHeight / 2 };
+  const goalPosition = { x: width - 50, y: height / 2 };
   const x = goalPosition.x + Math.cos(angle) * distance;
   const y = goalPosition.y + Math.sin(angle) * distance;
 
@@ -118,15 +122,17 @@ const createGuardianConfig = (angle: number): EntityConfig => {
   };
 };
 
-const createGuardians = (count: number): EntityConfig[] => {
-  const guardians: EntityConfig[] = [];
-  const spaceBetween = (Math.PI * 2) / count;
-  for (let i = 0; i < count; i++) {
-    const angle = i * spaceBetween;
-    guardians.push(createGuardianConfig(angle));
-  }
-  return guardians;
-};
+const createGuardians =
+  (count: number) =>
+  (width: number, height: number): EntityConfig[] => {
+    const guardians: EntityConfig[] = [];
+    const spaceBetween = (Math.PI * 2) / count;
+    for (let i = 0; i < count; i++) {
+      const angle = i * spaceBetween;
+      guardians.push(createGuardianConfig(angle, width, height));
+    }
+    return guardians;
+  };
 
 const levelOne: LevelConfig = {
   music: "level1",

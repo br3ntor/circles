@@ -45,67 +45,9 @@ export class MainMenuState extends MenuState {
     this.eventBus.subscribe("keyDown", this.handleKeyDown);
     this.eventBus.subscribe("themeChanged", this.handleThemeChange);
     this.eventBus.subscribe("menuOptionHovered", this.handleMenuOptionHovered);
-
-    const canvas = this.game.getCanvas();
-
-    // Title
-    const title = this.entityManager.createEntity();
-    this.entityManager.addComponent(
-      title,
-      new PositionComponent(
-        new Vector2(canvas.width / 2, canvas.height / 2 - 150)
-      )
-    );
-    this.entityManager.addComponent(
-      title,
-      new TextComponent(
-        "Circles",
-        "100px Arial",
-        "#FFFFFF",
-        "center",
-        undefined,
-        6
-      )
-    );
-    this.entityManager.addComponent(title, new AnimatedGradientComponent());
-    this.titleEntity = title;
-    this.menuUiEntities.push(title);
-
-    // Menu Options
-    this.options.forEach((option, index) => {
-      const entity = this.entityManager.createEntity();
-      this.entityManager.addComponent(
-        entity,
-        new PositionComponent(
-          new Vector2(canvas.width / 2, canvas.height / 2 - 50 + index * 50)
-        )
-      );
-      const theme = ThemeSystem.getInstance().getCurrentTheme();
-      const color =
-        index === this.selectedOption
-          ? gameConfig.theme[theme].primary
-          : gameConfig.theme[theme].muted;
-
-      const textComponent = new TextComponent(option, "30px Arial", color);
-      this.entityManager.addComponent(entity, textComponent);
-      this.entityManager.addComponent(entity, new UIComponent());
-
-      // FIXME: This is a temporary solution. The bounding box should be
-      // calculated dynamically based on the rendered text width.
-      this.entityManager.addComponent(
-        entity,
-        new BoundingBoxComponent(200, 30)
-      );
-
-      this.entityManager.addComponent(
-        entity,
-        new ClickableComponent(() => this.selectOption(option))
-      );
-
-      this.menuUiEntities.push(entity);
-    });
-
-    this.updateTitleShadow();
+    this.eventBus.subscribe("resizeStart", this.handleResizeStart);
+    this.eventBus.subscribe("resizeEnd", this.handleResizeEnd);
+    this.createMenuEntities();
   }
 
   public exit(): void {
@@ -116,6 +58,8 @@ export class MainMenuState extends MenuState {
       "menuOptionHovered",
       this.handleMenuOptionHovered
     );
+    this.eventBus.unsubscribe("resizeStart", this.handleResizeStart);
+    this.eventBus.unsubscribe("resizeEnd", this.handleResizeEnd);
 
     this.menuUiEntities.forEach((entity) => {
       this.entityManager.destroyEntity(entity);
@@ -126,6 +70,26 @@ export class MainMenuState extends MenuState {
   public update(_deltaTime: number, _time: number): void {
     // No-op
   }
+
+  public onResize(width: number, height: number): void {
+    this.menuUiEntities.forEach((entity) => {
+      this.entityManager.destroyEntity(entity);
+    });
+    this.menuUiEntities = [];
+
+    MenuState.cleanup(this.entityManager);
+    this.loadBackground();
+
+    this.createMenuEntities();
+  }
+
+  private handleResizeStart = () => {
+    this.game.freezeSimulation();
+  };
+
+  private handleResizeEnd = () => {
+    this.game.unfreezeSimulation();
+  };
 
   private handleKeyDown = (event: KeyDownEvent) => {
     if (event.key === "ArrowUp") {
@@ -194,5 +158,67 @@ export class MainMenuState extends MenuState {
       const themeColors = ThemeSystem.getInstance().getThemeColors();
       titleTextComponent.shadowColor = themeColors.shadow;
     }
+  }
+  private createMenuEntities(): void {
+    const canvas = this.game.getCanvas();
+
+    // Title
+    const title = this.entityManager.createEntity();
+    this.entityManager.addComponent(
+      title,
+      new PositionComponent(
+        new Vector2(canvas.width / 2, canvas.height / 2 - 150)
+      )
+    );
+    this.entityManager.addComponent(
+      title,
+      new TextComponent(
+        "Circles",
+        "100px Arial",
+        "#FFFFFF",
+        "center",
+        undefined,
+        6
+      )
+    );
+    this.entityManager.addComponent(title, new AnimatedGradientComponent());
+    this.titleEntity = title;
+    this.menuUiEntities.push(title);
+
+    // Menu Options
+    this.options.forEach((option, index) => {
+      const entity = this.entityManager.createEntity();
+      this.entityManager.addComponent(
+        entity,
+        new PositionComponent(
+          new Vector2(canvas.width / 2, canvas.height / 2 - 50 + index * 50)
+        )
+      );
+      const theme = ThemeSystem.getInstance().getCurrentTheme();
+      const color =
+        index === this.selectedOption
+          ? gameConfig.theme[theme].primary
+          : gameConfig.theme[theme].muted;
+
+      const textComponent = new TextComponent(option, "30px Arial", color);
+      this.entityManager.addComponent(entity, textComponent);
+      this.entityManager.addComponent(entity, new UIComponent());
+
+      // FIXME: This is a temporary solution. The bounding box should be
+      // calculated dynamically based on the rendered text width.
+      this.entityManager.addComponent(
+        entity,
+        new BoundingBoxComponent(200, 30)
+      );
+
+      this.entityManager.addComponent(
+        entity,
+        new ClickableComponent(() => this.selectOption(option))
+      );
+
+      this.menuUiEntities.push(entity);
+    });
+
+    this.updateTitleShadow();
   }
 }

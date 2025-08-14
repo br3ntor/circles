@@ -67,19 +67,9 @@ export class Game {
       this.canvas.height = event.height;
 
       const currentState = this.gameStateSystem.currentState;
-      if (currentState instanceof MainMenuState) {
-        this.reloadLevel();
-      } else {
-        this.reset();
+      if (currentState) {
+        currentState.onResize(event.width, event.height);
       }
-    });
-
-    this.eventBus.subscribe("resizeStart", () => {
-      this.freezeSimulation();
-    });
-
-    this.eventBus.subscribe("resizeEnd", () => {
-      this.unfreezeSimulation();
     });
 
     for (const SystemClass of ALL_SYSTEMS) {
