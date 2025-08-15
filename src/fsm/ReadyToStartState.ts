@@ -1,6 +1,7 @@
 import { State } from "./State";
 import { Game } from "../game";
 import { ChangeStateEvent } from "../events/GameEvents";
+import { ThemeChangedEvent } from "../events/ThemeEvents";
 import { KeyDownEvent } from "../events/InputEvents";
 import { Entity } from "../core/EntityManager";
 import { ClickableComponent, PositionComponent } from "../components";
@@ -9,6 +10,7 @@ import { gameConfig } from "../config/game-config";
 import { Vector2 } from "../lib/Vector2";
 import { levels } from "../config/ecs/level-configs";
 import { createEntityFromConfig } from "../entity-factories/createEntity";
+import { ThemeSystem } from "../systems/ThemeSystem";
 import { WallComponent } from "../components/wall/WallComponent";
 
 export class ReadyToStartState extends State {
@@ -16,15 +18,18 @@ export class ReadyToStartState extends State {
   private levelEntities: Entity[] = [];
   private wallEntity: Entity | null = null;
   private readyToStartUiEntities: Entity[] = [];
+  private textColor: string;
 
   constructor(game: Game) {
     super(game);
+    this.textColor = ThemeSystem.getInstance().getThemeColors().primary;
   }
 
   public enter(): void {
     super.enter();
     this.game.freezeSimulation();
     this.eventBus.subscribe("keyDown", this.handleKeyDown);
+    this.eventBus.subscribe("themeChanged", this.handleThemeChange);
     this.createLevelEntities();
   }
 
@@ -32,6 +37,7 @@ export class ReadyToStartState extends State {
     super.exit();
     this.game.unfreezeSimulation();
     this.eventBus.unsubscribe("keyDown", this.handleKeyDown);
+    this.eventBus.unsubscribe("themeChanged", this.handleThemeChange);
 
     // Destroy the wall
     if (this.wallEntity) {
@@ -153,9 +159,26 @@ export class ReadyToStartState extends State {
       new TextComponent(
         gameConfig.ui.startMessage,
         gameConfig.ui.startFont,
-        "#FFFFFF"
+        this.textColor
       )
     );
     this.readyToStartUiEntities.push(startMessage);
+  }
+
+  private handleThemeChange = (event: ThemeChangedEvent) => {
+    this.textColor = event.theme.primary;
+    this.updateTextComponentColor();
+  };
+
+  private updateTextComponentColor(): void {
+    this.readyToStartUiEntities.forEach((entity) => {
+      const textComponent = this.entityManager.getComponent<TextComponent>(
+        entity,
+        "TextComponent"
+      );
+      if (textComponent) {
+        textComponent.color = this.textColor;
+      }
+    });
   }
 }
