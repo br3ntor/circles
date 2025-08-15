@@ -1,7 +1,7 @@
 export const gameConfig = {
   // useRandomLevelForMainMenu: false,
   debug: {
-    showBoundingBoxes: true,
+    showBoundingBoxes: false,
   },
   // player: {
   //   radius: 30,

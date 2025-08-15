@@ -5,7 +5,6 @@ export * from "./CleanupSystem";
 export * from "./ClickableSystem";
 export * from "./CollisionSystem";
 export * from "./EmitterSystem";
-export * from "./FollowMouseSystem";
 export * from "./GameStateSystem";
 export * from "./HoverSystem";
 export * from "./InputSystem";
@@ -31,7 +30,6 @@ import { CleanupSystem } from "./CleanupSystem";
 import { ClickableSystem } from "./ClickableSystem";
 import { CollisionSystem } from "./CollisionSystem";
 import { EmitterSystem } from "./EmitterSystem";
-import { FollowMouseSystem } from "./FollowMouseSystem";
 import { HoverSystem } from "./HoverSystem";
 import { LifetimeSystem } from "./LifetimeSystem";
 import { LightingSystem } from "./LightingSystem";
@@ -43,6 +41,8 @@ import { WallBounceSystem } from "./wall/WallBounceSystem";
 import { WallSeamlessWrapSystem } from "./wall/WallSeamlessWrapSystem";
 import { WallWrapSystem } from "./wall/WallWrapSystem";
 import { WallRenderSystem } from "./wall/WallRenderSystem";
+import { PlayerMovementSystem } from "./PlayerMovementSystem";
+import { ConstrainToBoundsSystem } from "./ConstrainToBoundsSystem";
 import { System } from "./System";
 
 export const ALL_SYSTEMS: (new (...args: any[]) => System)[] = [
@@ -52,10 +52,11 @@ export const ALL_SYSTEMS: (new (...args: any[]) => System)[] = [
   ClickableSystem,
   CollisionSystem,
   EmitterSystem,
-  FollowMouseSystem,
   HoverSystem,
   LifetimeSystem,
   LightingSystem,
+  PlayerMovementSystem,
+  ConstrainToBoundsSystem,
   MovementSystem,
   PatternSystem,
   RenderSystem,

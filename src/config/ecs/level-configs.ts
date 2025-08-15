@@ -72,6 +72,7 @@ const playerConfig: EntityConfig = {
       width: 60,
       height: 60,
     },
+    ConstrainToBoundsComponent: {},
   },
 };
 
@@ -153,7 +154,6 @@ const levelTwo: LevelConfig = {
           x: (width, height) => width / 2,
           y: (width, height) => height / 2,
         },
-        FollowMouseComponent: {},
       },
     },
   ],

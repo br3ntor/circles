@@ -18,6 +18,7 @@ export * from "./TriggerComponent";
 export * from "./UIComponent";
 export * from "./WanderBehaviorComponent";
 export * from "./FollowMouseComponent";
+export * from "./ConstrainToBoundsComponent";
 
 export * from "./core/PositionComponent";
 export * from "./core/VelocityComponent";
