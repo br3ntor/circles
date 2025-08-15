@@ -48,6 +48,11 @@ export class ReadyToStartState extends State {
       this.entityManager.destroyEntity(entity);
     });
     this.readyToStartUiEntities = [];
+
+    this.levelEntities.forEach((entity) => {
+      this.entityManager.destroyEntity(entity);
+    });
+    this.levelEntities = [];
   }
 
   public update(deltaTime: number, time: number): void {}
@@ -71,6 +76,8 @@ export class ReadyToStartState extends State {
   private handleKeyDown = (event: KeyDownEvent) => {
     if (event.key === " " || event.key === "Space") {
       this.startGame();
+    } else if (event.key === "Escape") {
+      this.eventBus.publish("changeState", new ChangeStateEvent("mainMenu"));
     }
   };
 
