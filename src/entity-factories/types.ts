@@ -30,6 +30,12 @@ export type BoundingBoxComponentConfig = { width: number; height: number };
 export type PlayerTagComponentConfig = Record<string, never>;
 export type EnemyTagComponentConfig = Record<string, never>;
 
+export type LightingComponentConfig = {
+  litDuration?: number;
+  litOpacity?: number;
+  initialOpacity: number;
+};
+
 export type ComponentConfig =
   | PositionComponentConfig
   | VelocityComponentConfig
@@ -42,7 +48,8 @@ export type ComponentConfig =
   | ClickableComponentConfig
   | BoundingBoxComponentConfig
   | PlayerTagComponentConfig
-  | EnemyTagComponentConfig;
+  | EnemyTagComponentConfig
+  | LightingComponentConfig;
 
 export type EntityConfig = {
   components: { [componentName: string]: ComponentConfig };

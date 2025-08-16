@@ -25,6 +25,9 @@ const particleEntity: EntityConfig = {
       duration: 1,
     },
     WallBounceComponent: {},
+    LightingComponent: {
+      initialOpacity: 0.3,
+    },
   },
 };
 
@@ -49,6 +52,9 @@ const randomParticleConfig: EntityConfig = {
       isLit: false,
     },
     WallBounceComponent: {},
+    LightingComponent: {
+      initialOpacity: 0.3,
+    },
   },
 };
 

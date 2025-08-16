@@ -33,3 +33,4 @@ export * from "./CollisionComponent";
 
 export * from "./GoalComponent";
 export * from "./ParticleComponent";
+export * from "./LightingComponent";

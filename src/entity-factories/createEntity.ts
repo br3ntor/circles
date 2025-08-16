@@ -20,8 +20,10 @@ import {
   ParticleComponent,
   CollisionComponent,
   CollisionMode,
+  LightingComponent,
 } from "../components";
 import { AssetManager } from "../managers/AssetManager";
+import { LightingComponentConfig } from "./types";
 // Import other components as needed
 
 function resolveValue<T>(
@@ -183,6 +185,11 @@ export function createEntityFromConfig(
         } else {
           component = new CollisionComponent();
         }
+        break;
+      case "LightingComponent":
+        component = new LightingComponent(
+          componentConfig as LightingComponentConfig
+        );
         break;
     }
 

@@ -9,7 +9,6 @@ export interface LevelConfig {
 }
 
 export type CollisionBehaviorMode = "none" | "repel" | "resolve";
-export type LightingBehaviorMode = "none" | "lightUp";
 export type WallBehaviorMode =
   | "collide"
   | "teleport"

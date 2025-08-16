@@ -1,8 +1,4 @@
-import {
-  CollisionBehaviorMode,
-  LightingBehaviorMode,
-  WallBehaviorMode,
-} from "../config/ecs/types";
+import { CollisionBehaviorMode, WallBehaviorMode } from "../config/ecs/types";
 
 export type BehaviorType =
   | "wall"
@@ -12,7 +8,6 @@ export type BehaviorType =
   | "wave"
   | "randomMovement"
   | "fadeOut"
-  | "lighting"
   | "experimental"
   | "sinusoidal"
   | "goalCollision";
@@ -53,11 +48,6 @@ export type FadeOutBehaviorConfig = {
   fadeDuration?: number;
 };
 
-export type LightingBehaviorConfig = {
-  type: "lighting";
-  mode?: LightingBehaviorMode;
-};
-
 export type ExperimentalBehaviorConfig = {
   type: "experimental";
   turnSpeed?: number;
@@ -83,7 +73,6 @@ export type BehaviorConfig =
   | WaveBehaviorConfig
   | RandomMovementBehaviorConfig
   | FadeOutBehaviorConfig
-  | LightingBehaviorConfig
   | ExperimentalBehaviorConfig
   | SinusoidalMovementBehaviorConfig
   | GoalCollisionBehaviorConfig;
