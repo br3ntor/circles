@@ -2,7 +2,6 @@ import { EntityManager } from "../core/EntityManager";
 import { EventBus } from "../core/EventBus";
 import { System } from "./System";
 import { CollisionEvent } from "../events/CollisionEvents";
-import { GoalComponent, ParticleComponent } from "../components";
 import { AssetManager } from "../managers/AssetManager";
 
 export class GoalSystem extends System {

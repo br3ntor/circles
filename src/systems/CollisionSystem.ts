@@ -27,7 +27,7 @@ import { SystemContext } from "../core/SystemContext";
 const MAX_POOL_SIZE = 1000; // Safeguard for memory usage
 
 export class CollisionSystem extends System {
-  private quadtree: Quadtree<QuadtreeObject>;
+  public quadtree: Quadtree<QuadtreeObject>;
   private activeCollisions = new Set<string>();
   private positionPool: Vector2[] = [];
   private poolIndex: number = 0;
@@ -54,8 +54,13 @@ export class CollisionSystem extends System {
       : `${entityB}-${entityA}`;
   }
 
+  public getQuadtree(): Quadtree<QuadtreeObject> {
+    return this.quadtree;
+  }
+
   public update(context: SystemContext): void {
     this.resetPool();
+    debugSettings.metrics.collisionPasses = 0;
 
     const entities = this.entityManager.queryEntities([
       "PositionComponent",
@@ -75,12 +80,15 @@ export class CollisionSystem extends System {
       );
     });
 
-    const maxResolutionPasses = debugSettings.useMultipleResolutionPasses
+    const maxResolutionPasses = debugSettings.collisionSystem
+      .useMultipleResolutionPasses
       ? 3
       : 1;
     for (let pass = 0; pass < maxResolutionPasses; pass++) {
+      debugSettings.metrics.collisionPasses++;
       let collisionsResolved = false;
-      const useQuadtree = debugSettings.useQuadtree && !hasSeamlessBehavior;
+      const useQuadtree =
+        debugSettings.collisionSystem.useQuadtree && !hasSeamlessBehavior;
 
       if (useQuadtree) {
         collisionsResolved = this.checkCollisionsWithQuadtree(
@@ -138,7 +146,7 @@ export class CollisionSystem extends System {
 
       // Expand query range based on velocity for fast-moving objects
       let expansion = renderA.radius * 0.1; // Minimum 10% radius expansion
-      if (debugSettings.useVelocityQuadtreeExpansion) {
+      if (debugSettings.collisionSystem.useVelocityQuadtreeExpansion) {
         const velocityMagnitude = velA.velocity.magnitude();
         const velocityExpansion = velocityMagnitude * deltaTime * 2; // 2x for safety margin
         expansion = Math.max(velocityExpansion, expansion);
@@ -189,7 +197,7 @@ export class CollisionSystem extends System {
   ): Generator<Vector2, void, unknown> {
     yield position.position;
 
-    if (!debugSettings.useSeamlessWrapping) {
+    if (!debugSettings.collisionSystem.useSeamlessWrapping) {
       return;
     }
 

@@ -1,3 +1,4 @@
+import { debugSettings } from "../config/debug-settings";
 import * as Components from "../components/index";
 
 export type Entity = number;
@@ -24,11 +25,17 @@ export class EntityManager {
   }
 
   public destroyEntity(entity: Entity): void {
+    if (this.hasComponent(entity, "ParticleComponent")) {
+      debugSettings.metrics.particleCount--;
+    }
     this.entities.delete(entity);
   }
 
   public addComponent(entity: Entity, component: Component): void {
     const componentName = component.constructor.name;
+    if (componentName === "ParticleComponent") {
+      debugSettings.metrics.particleCount++;
+    }
     this.entities.get(entity)?.set(componentName, component);
   }
 

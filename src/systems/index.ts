@@ -16,6 +16,7 @@ export * from "./ScoreSystem";
 export * from "./ThemeSystem";
 export * from "./TimeSystem";
 export * from "./UIRenderSystem";
+export { default as DebugSystem } from "./DebugSystem";
 
 export * from "./core/MovementSystem";
 export * from "./core/RenderSystem";
@@ -46,6 +47,7 @@ import { PlayerMovementSystem } from "./PlayerMovementSystem";
 import { ConstrainToBoundsSystem } from "./ConstrainToBoundsSystem";
 import { PlayerThemeSystem } from "./PlayerThemeSystem";
 import { System } from "./System";
+import DebugSystem from "./DebugSystem";
 
 export const ALL_SYSTEMS: (new (...args: any[]) => System)[] = [
   PlayerThemeSystem,
@@ -68,6 +70,7 @@ export const ALL_SYSTEMS: (new (...args: any[]) => System)[] = [
   WallSeamlessWrapSystem,
   WallWrapSystem,
   WallRenderSystem,
+  DebugSystem,
 ];
 
 export * from "./GoalSystem";

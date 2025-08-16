@@ -1,4 +1,8 @@
-import { EmitterComponent, PositionComponent } from "../components";
+import {
+  EmitterComponent,
+  ParticleComponent,
+  PositionComponent,
+} from "../components";
 import { EntityManager } from "../core/EntityManager";
 import { createEntityFromConfig } from "../entity-factories/createEntity";
 import { System } from "./System";
@@ -48,6 +52,7 @@ export class EmitterSystem extends System {
             this.canvas.width,
             this.canvas.height
           );
+          this.entityManager.addComponent(particle, new ParticleComponent());
           const particlePosition =
             this.entityManager.getComponent<PositionComponent>(
               particle,

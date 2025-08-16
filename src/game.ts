@@ -18,7 +18,12 @@ import { ChangeStateEvent } from "./events/GameEvents";
 import { ResizeEvent } from "./events/InputEvents";
 import { ALL_SYSTEMS } from "./systems";
 import { System } from "./systems/System";
-import { RenderSystem, UIRenderSystem } from "./systems";
+import {
+  CollisionSystem,
+  DebugSystem,
+  RenderSystem,
+  UIRenderSystem,
+} from "./systems";
 import { SystemContext } from "./core/SystemContext";
 import { gameConfig } from "./config/game-config";
 import { Vector2 } from "./lib/Vector2";
@@ -38,6 +43,7 @@ export class Game {
   );
   private logicSystems: System[] = [];
   private renderSystems: System[] = [];
+  private debugSystem: DebugSystem | undefined;
 
   private frameRequest: number;
   private isFrozen = false;
@@ -73,6 +79,17 @@ export class Game {
           this.audioSystem,
           this.assetManager
         );
+      } else if (SystemClass.name === "DebugSystem") {
+        const collisionSystem = this.logicSystems.find(
+          (s) => s instanceof CollisionSystem
+        ) as CollisionSystem;
+        system = new DebugSystem(
+          this.entityManager,
+          this.eventBus,
+          this.canvas,
+          this.assetManager,
+          collisionSystem
+        );
       } else {
         // @ts-ignore
         system = new SystemClass(
@@ -83,7 +100,12 @@ export class Game {
         );
       }
 
-      if (system instanceof RenderSystem || system instanceof UIRenderSystem) {
+      if (system instanceof DebugSystem) {
+        this.debugSystem = system;
+      } else if (
+        system instanceof RenderSystem ||
+        system instanceof UIRenderSystem
+      ) {
         this.renderSystems.push(system);
       } else if (system) {
         this.logicSystems.push(system);
@@ -267,6 +289,7 @@ export class Game {
     for (const system of this.logicSystems) {
       system.update(context);
     }
+    this.debugSystem?.update(context);
   }
 
   private draw() {
@@ -279,5 +302,6 @@ export class Game {
     for (const system of this.renderSystems) {
       system.draw(context);
     }
+    this.debugSystem?.draw(context);
   }
 }

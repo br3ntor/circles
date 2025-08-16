@@ -1,11 +1,12 @@
 import { AssetManager } from "../managers/AssetManager";
 import { EntityManager } from "../core/EntityManager";
 import {
+  LifetimeComponent,
+  ParticleComponent,
   PatternComponent,
   PositionComponent,
-  VelocityComponent,
   RenderComponent,
-  LifetimeComponent,
+  VelocityComponent,
 } from "../components";
 import { Vector2 } from "../lib/Vector2";
 import { System } from "./System";
@@ -73,6 +74,7 @@ export class PatternSystem extends System {
         new RenderComponent({ color: "yellow", radius: 2 })
       );
       this.entityManager.addComponent(particle, new LifetimeComponent(1000));
+      this.entityManager.addComponent(particle, new ParticleComponent());
     }
   }
 }
