@@ -15,7 +15,13 @@ export abstract class MenuState extends State {
 
   public enter(): void {
     super.enter();
-    if (MenuState.backgroundEntities.length === 0) {
+    const existingParticles = this.entityManager.queryEntities([
+      "VelocityComponent",
+      "RenderComponent",
+    ]);
+    if (existingParticles.length > 0) {
+      MenuState.backgroundEntities = existingParticles;
+    } else if (MenuState.backgroundEntities.length === 0) {
       this.loadBackground();
     }
     this.createUI();

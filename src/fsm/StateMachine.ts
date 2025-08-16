@@ -7,9 +7,9 @@ export class StateMachine {
     return this._currentState;
   }
 
-  public transitionTo(newState: State): void {
+  public transitionTo(newState: State, nextState?: string): void {
     if (this._currentState) {
-      this._currentState.exit();
+      this._currentState.exit(nextState);
     }
     this._currentState = newState;
     this._currentState.enter();

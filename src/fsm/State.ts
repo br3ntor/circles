@@ -28,7 +28,7 @@ export abstract class State {
 
   public enter(): void {}
 
-  public exit(): void {}
+  public exit(nextState?: string): void {}
 
   public abstract update(deltaTime: number, time: number): void;
   public draw(ctx: CanvasRenderingContext2D): void {}

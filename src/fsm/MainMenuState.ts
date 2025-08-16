@@ -40,6 +40,7 @@ export class MainMenuState extends MenuState {
 
   public enter(): void {
     super.enter();
+    this.game.unfreezeSimulation();
     this.eventBus.publish("playMusic", new PlayMusicEvent("level1"));
     this.eventBus.subscribe("keyDown", this.handleKeyDown);
     this.eventBus.subscribe("themeChanged", this.handleThemeChange);

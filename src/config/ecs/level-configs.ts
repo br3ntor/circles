@@ -2,6 +2,7 @@ import { LevelConfig } from "./types";
 import { Vector2 } from "../../lib/Vector2";
 import { getRandomColorFromScheme } from "../color-schemes";
 import { EntityConfig } from "../../entity-factories/types";
+import { gameConfig } from "../game-config";
 
 const particleEntity: EntityConfig = {
   components: {
@@ -57,7 +58,7 @@ const playerConfig: EntityConfig = {
     PositionComponent: { x: 50, y: (width, height) => height / 2 },
     VelocityComponent: { velocity: new Vector2(0, 0) },
     RenderComponent: {
-      color: "#FF0000", // Example color
+      color: gameConfig.theme.dark.primary,
       radius: 30,
       opacity: 1,
       fillOpacity: 1,

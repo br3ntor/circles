@@ -19,7 +19,7 @@ export const gameConfig = {
   theme: {
     defaultTheme: "dark",
     light: {
-      background: "#b9b9b9ff",
+      background: "#f3f3f3ff",
       player: "#1A1A1A",
       wall: "#1A1A1A",
       goal: "#1A1A1A",

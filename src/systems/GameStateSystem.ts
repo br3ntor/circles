@@ -102,7 +102,7 @@ export class GameStateSystem {
     }
 
     if (newState) {
-      this.stateMachine.transitionTo(newState);
+      this.stateMachine.transitionTo(newState, event.newState);
     }
   }
 

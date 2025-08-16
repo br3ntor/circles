@@ -16,6 +16,7 @@ import { WallComponent } from "../components/wall/WallComponent";
 export class ReadyToStartState extends State {
   private player: Entity | null = null;
   private levelEntities: Entity[] = [];
+  private particleEntities: Entity[] = [];
   private wallEntity: Entity | null = null;
   private readyToStartUiEntities: Entity[] = [];
   private textColor: string;
@@ -33,7 +34,7 @@ export class ReadyToStartState extends State {
     this.createLevelEntities();
   }
 
-  public exit(): void {
+  public exit(nextState?: string): void {
     super.exit();
     this.game.unfreezeSimulation();
     this.eventBus.unsubscribe("keyDown", this.handleKeyDown);
@@ -49,10 +50,12 @@ export class ReadyToStartState extends State {
     });
     this.readyToStartUiEntities = [];
 
-    this.levelEntities.forEach((entity) => {
-      this.entityManager.destroyEntity(entity);
-    });
-    this.levelEntities = [];
+    if (nextState === "mainMenu") {
+      this.levelEntities.forEach((entity) => {
+        this.entityManager.destroyEntity(entity);
+      });
+      this.levelEntities = [];
+    }
   }
 
   public update(deltaTime: number, time: number): void {}
@@ -63,6 +66,11 @@ export class ReadyToStartState extends State {
       this.entityManager.destroyEntity(entity);
     });
     this.levelEntities = [];
+
+    this.particleEntities.forEach((entity) => {
+      this.entityManager.destroyEntity(entity);
+    });
+    this.particleEntities = [];
 
     this.readyToStartUiEntities.forEach((entity) => {
       this.entityManager.destroyEntity(entity);
@@ -144,7 +152,7 @@ export class ReadyToStartState extends State {
         width,
         height
       );
-      this.levelEntities.push(entity);
+      this.particleEntities.push(entity);
     });
 
     // Create Wall
