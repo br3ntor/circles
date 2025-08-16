@@ -42,7 +42,7 @@ const randomParticleConfig: EntityConfig = {
     },
     RenderComponent: {
       color: () => getRandomColorFromScheme("aurora"),
-      radius: () => Math.random() * 5 + 20,
+      radius: () => Math.random() * 5 + 50,
       opacity: 1,
       fillOpacity: 0.3,
       isVisible: true,

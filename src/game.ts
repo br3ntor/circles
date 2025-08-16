@@ -43,6 +43,7 @@ export class Game {
   );
   private logicSystems: System[] = [];
   private renderSystems: System[] = [];
+  private collisionSystem: CollisionSystem | undefined;
   private debugSystem: DebugSystem | undefined;
 
   private frameRequest: number;
@@ -62,6 +63,8 @@ export class Game {
     this.eventBus.subscribe("resize", (event: ResizeEvent) => {
       this.canvas.width = event.width;
       this.canvas.height = event.height;
+
+      this.collisionSystem?.resize(event.width, event.height);
 
       const currentState = this.gameStateSystem.currentState;
       if (currentState) {
@@ -108,6 +111,9 @@ export class Game {
       ) {
         this.renderSystems.push(system);
       } else if (system) {
+        if (system instanceof CollisionSystem) {
+          this.collisionSystem = system;
+        }
         this.logicSystems.push(system);
       }
     }

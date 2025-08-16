@@ -58,6 +58,16 @@ export class CollisionSystem extends System {
     return this.quadtree;
   }
 
+  public resize(width: number, height: number): void {
+    const boundary = {
+      x: 0,
+      y: 0,
+      width: width,
+      height: height,
+    };
+    this.quadtree = new Quadtree<QuadtreeObject>(boundary, 4);
+  }
+
   public update(context: SystemContext): void {
     this.resetPool();
     debugSettings.metrics.collisionPasses = 0;
