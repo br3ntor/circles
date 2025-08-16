@@ -69,3 +69,5 @@ export const ALL_SYSTEMS: (new (...args: any[]) => System)[] = [
   WallWrapSystem,
   WallRenderSystem,
 ];
+
+export * from "./GoalSystem";

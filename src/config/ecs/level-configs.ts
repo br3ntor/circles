@@ -6,6 +6,8 @@ import { gameConfig } from "../game-config";
 
 const particleEntity: EntityConfig = {
   components: {
+    ParticleComponent: {},
+    CollisionComponent: { mode: "resolve" },
     RenderComponent: {
       color: () => getRandomColorFromScheme("aurora"),
       radius: 10,
@@ -28,6 +30,8 @@ const particleEntity: EntityConfig = {
 
 const randomParticleConfig: EntityConfig = {
   components: {
+    ParticleComponent: {},
+    CollisionComponent: { mode: "resolve" },
     PositionComponent: {
       x: (width, height) => Math.random() * width,
       y: (width, height) => Math.random() * height,
@@ -38,13 +42,13 @@ const randomParticleConfig: EntityConfig = {
     },
     RenderComponent: {
       color: () => getRandomColorFromScheme("aurora"),
-      radius: () => Math.random() * 5 + 30,
+      radius: () => Math.random() * 5 + 20,
       opacity: 1,
       fillOpacity: 0.3,
       isVisible: true,
       isLit: false,
     },
-    WallWrapComponent: {},
+    WallBounceComponent: {},
   },
 };
 
@@ -55,6 +59,7 @@ const createRandomParticleSwarm = (count: number): EntityConfig[] => {
 // Player Config
 const playerConfig: EntityConfig = {
   components: {
+    CollisionComponent: { mode: "resolve" },
     PositionComponent: { x: 50, y: (width, height) => height / 2 },
     VelocityComponent: { velocity: new Vector2(0, 0) },
     RenderComponent: {
@@ -80,6 +85,7 @@ const playerConfig: EntityConfig = {
 // Goal Config
 const goalConfig: EntityConfig = {
   components: {
+    GoalComponent: {},
     PositionComponent: {
       x: (width, height) => width - 50,
       y: (width, height) => height / 2,
@@ -102,6 +108,7 @@ const createGuardianConfig = (angle: number): EntityConfig => {
 
   return {
     components: {
+      CollisionComponent: { mode: "resolve" },
       PositionComponent: {
         x: (width, height) => width - 50 + Math.cos(angle) * distance,
         y: (width, height) => height / 2 + Math.sin(angle) * distance,
@@ -136,7 +143,7 @@ const levelOne: LevelConfig = {
   player: playerConfig,
   goal: goalConfig,
   guardians: createGuardians(6),
-  particles: createRandomParticleSwarm(2),
+  particles: createRandomParticleSwarm(20),
 };
 
 const levelTwo: LevelConfig = {

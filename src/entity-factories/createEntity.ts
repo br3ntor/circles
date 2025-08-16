@@ -17,6 +17,9 @@ import {
   PlayerTagComponent,
   EnemyTagComponent,
   ConstrainToBoundsComponent,
+  ParticleComponent,
+  CollisionComponent,
+  CollisionMode,
 } from "../components";
 import { AssetManager } from "../managers/AssetManager";
 // Import other components as needed
@@ -168,6 +171,18 @@ export function createEntityFromConfig(
         break;
       case "ConstrainToBoundsComponent":
         component = new ConstrainToBoundsComponent();
+        break;
+      case "ParticleComponent":
+        component = new ParticleComponent();
+        break;
+      case "CollisionComponent":
+        if ("mode" in componentConfig) {
+          component = new CollisionComponent(
+            componentConfig.mode as CollisionMode
+          );
+        } else {
+          component = new CollisionComponent();
+        }
         break;
     }
 

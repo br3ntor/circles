@@ -6,12 +6,15 @@ import {
   VelocityComponent,
   RenderComponent,
   BehaviorComponent,
+  CollisionComponent,
+  WallSeamlessWrapComponent,
 } from "../components";
 import { CollisionEvent } from "../events/CollisionEvents";
 import { Quadtree } from "../lib/Quadtree";
 import resolveCollision, { Collidable } from "../lib/resolve-collision";
 import { Vector2 } from "../lib/Vector2";
 import { System } from "./System";
+import { debugSettings } from "../config/debug-settings";
 
 type QuadtreeObject = {
   id: Entity;
@@ -21,9 +24,13 @@ type QuadtreeObject = {
 
 import { SystemContext } from "../core/SystemContext";
 
+const MAX_POOL_SIZE = 1000; // Safeguard for memory usage
+
 export class CollisionSystem extends System {
   private quadtree: Quadtree<QuadtreeObject>;
   private activeCollisions = new Set<string>();
+  private positionPool: Vector2[] = [];
+  private poolIndex: number = 0;
 
   constructor(
     entityManager: EntityManager,
@@ -48,10 +55,13 @@ export class CollisionSystem extends System {
   }
 
   public update(context: SystemContext): void {
+    this.resetPool();
+
     const entities = this.entityManager.queryEntities([
       "PositionComponent",
       "VelocityComponent",
       "RenderComponent",
+      "CollisionComponent",
     ]);
 
     // Check for seamless behavior, which is incompatible with the quadtree
@@ -65,15 +75,31 @@ export class CollisionSystem extends System {
       );
     });
 
-    if (hasSeamlessBehavior) {
-      this.checkCollisionsBruteForce(entities);
-    } else {
-      this.checkCollisionsWithQuadtree(entities);
+    const maxResolutionPasses = debugSettings.useMultipleResolutionPasses
+      ? 3
+      : 1;
+    for (let pass = 0; pass < maxResolutionPasses; pass++) {
+      let collisionsResolved = false;
+      const useQuadtree = debugSettings.useQuadtree && !hasSeamlessBehavior;
+
+      if (useQuadtree) {
+        collisionsResolved = this.checkCollisionsWithQuadtree(
+          entities,
+          context.deltaTime
+        );
+      } else {
+        collisionsResolved = this.checkCollisionsBruteForce(entities);
+      }
+      if (!collisionsResolved) break;
     }
   }
 
-  private checkCollisionsWithQuadtree(entities: Entity[]): void {
+  private checkCollisionsWithQuadtree(
+    entities: Entity[],
+    deltaTime: number
+  ): boolean {
     this.quadtree.clear();
+    let collisionsResolved = false;
     for (const entity of entities) {
       const position = this.entityManager.getComponent<PositionComponent>(
         entity,
@@ -110,11 +136,19 @@ export class CollisionSystem extends System {
 
       if (!posA || !velA || !renderA) continue;
 
+      // Expand query range based on velocity for fast-moving objects
+      let expansion = renderA.radius * 0.1; // Minimum 10% radius expansion
+      if (debugSettings.useVelocityQuadtreeExpansion) {
+        const velocityMagnitude = velA.velocity.magnitude();
+        const velocityExpansion = velocityMagnitude * deltaTime * 2; // 2x for safety margin
+        expansion = Math.max(velocityExpansion, expansion);
+      }
+
       const range = {
-        x: posA.position.x - renderA.radius,
-        y: posA.position.y - renderA.radius,
-        width: renderA.radius * 2,
-        height: renderA.radius * 2,
+        x: posA.position.x - renderA.radius - expansion,
+        y: posA.position.y - renderA.radius - expansion,
+        width: (renderA.radius + expansion) * 2,
+        height: (renderA.radius + expansion) * 2,
       };
 
       const potentialCollisions = this.quadtree.query(range);
@@ -123,27 +157,72 @@ export class CollisionSystem extends System {
         const entityB = objB.id;
         if (entityA === entityB) continue;
 
-        this.handleCollision(entityA, entityB, currentFrameCollisions);
+        if (this.handleCollision(entityA, entityB, currentFrameCollisions)) {
+          collisionsResolved = true;
+        }
       }
     }
     this.updateActiveCollisions(currentFrameCollisions, entities);
+    return collisionsResolved;
   }
 
-  private checkCollisionsBruteForce(entities: Entity[]): void {
+  private checkCollisionsBruteForce(entities: Entity[]): boolean {
     const currentFrameCollisions = new Set<string>();
+    let collisionsResolved = false;
     for (let i = 0; i < entities.length; i++) {
       for (let j = i + 1; j < entities.length; j++) {
-        this.handleCollision(entities[i], entities[j], currentFrameCollisions);
+        if (
+          this.handleCollision(entities[i], entities[j], currentFrameCollisions)
+        ) {
+          collisionsResolved = true;
+        }
       }
     }
     this.updateActiveCollisions(currentFrameCollisions, entities);
+    return collisionsResolved;
+  }
+
+  private *getWrappedPositions(
+    entity: Entity,
+    position: PositionComponent,
+    render: RenderComponent
+  ): Generator<Vector2, void, unknown> {
+    yield position.position;
+
+    if (!debugSettings.useSeamlessWrapping) {
+      return;
+    }
+
+    const seamless = this.entityManager.getComponent<WallSeamlessWrapComponent>(
+      entity,
+      "WallSeamlessWrapComponent"
+    );
+
+    if (seamless) {
+      const { width, height } = this.canvas;
+      const { x, y } = position.position;
+      const r = render.radius;
+
+      if (x < r) yield this.getPooledVector(x + width, y);
+      if (x > width - r) yield this.getPooledVector(x - width, y);
+      if (y < r) yield this.getPooledVector(x, y + height);
+      if (y > height - r) yield this.getPooledVector(x, y - height);
+
+      if (x < r && y < r) yield this.getPooledVector(x + width, y + height);
+      if (x > width - r && y < r)
+        yield this.getPooledVector(x - width, y + height);
+      if (x < r && y > height - r)
+        yield this.getPooledVector(x + width, y - height);
+      if (x > width - r && y > height - r)
+        yield this.getPooledVector(x - width, y - height);
+    }
   }
 
   private handleCollision(
     entityA: Entity,
     entityB: Entity,
     currentFrameCollisions: Set<string>
-  ): void {
+  ): boolean {
     const posA = this.entityManager.getComponent<PositionComponent>(
       entityA,
       "PositionComponent"
@@ -156,9 +235,9 @@ export class CollisionSystem extends System {
       entityA,
       "RenderComponent"
     );
-    const behaviorA = this.entityManager.getComponent<BehaviorComponent>(
+    const collisionA = this.entityManager.getComponent<CollisionComponent>(
       entityA,
-      "BehaviorComponent"
+      "CollisionComponent"
     );
 
     const posB = this.entityManager.getComponent<PositionComponent>(
@@ -173,36 +252,81 @@ export class CollisionSystem extends System {
       entityB,
       "RenderComponent"
     );
-    const behaviorB = this.entityManager.getComponent<BehaviorComponent>(
+    const collisionB = this.entityManager.getComponent<CollisionComponent>(
       entityB,
-      "BehaviorComponent"
+      "CollisionComponent"
     );
 
-    if (!posA || !velA || !renderA || !posB || !velB || !renderB) {
-      return;
+    if (
+      !posA ||
+      !velA ||
+      !renderA ||
+      !collisionA ||
+      !posB ||
+      !velB ||
+      !renderB ||
+      !collisionB
+    ) {
+      return false;
     }
 
-    const distance = posA.position.distance(posB.position);
-    if (distance < renderA.radius + renderB.radius) {
+    const obj1Positions = this.getWrappedPositions(entityA, posA, renderA);
+
+    let bestCollision: {
+      pos1: Vector2;
+      pos2: Vector2;
+      distance: number;
+    } | null = null;
+
+    // Find the closest collision among all wrapped positions
+    for (const pos1 of obj1Positions) {
+      const obj2Positions = this.getWrappedPositions(entityB, posB, renderB);
+      for (const pos2 of obj2Positions) {
+        const distance = pos1.distance(pos2);
+        if (distance < renderA.radius + renderB.radius) {
+          if (!bestCollision || distance < bestCollision.distance) {
+            bestCollision = { pos1, pos2, distance };
+          }
+        }
+      }
+    }
+
+    if (bestCollision) {
       const collisionKey = this.getCollisionKey(entityA, entityB);
       currentFrameCollisions.add(collisionKey);
 
+      // Create temporary PositionComponents for resolution
+      const tempPosA = new PositionComponent(
+        bestCollision.pos1.x,
+        bestCollision.pos1.y
+      );
+      const tempPosB = new PositionComponent(
+        bestCollision.pos2.x,
+        bestCollision.pos2.y
+      );
+
       const collidableA: Collidable = {
         id: entityA,
-        position: posA,
+        position: tempPosA,
         velocity: velA,
         render: renderA,
         mass: velA.mass,
       };
       const collidableB: Collidable = {
         id: entityB,
-        position: posB,
+        position: tempPosB,
         velocity: velB,
         render: renderB,
         mass: velB.mass,
       };
 
-      this.resolveCollision(collidableA, collidableB, behaviorA, behaviorB);
+      this.resolveCollision(collidableA, collidableB, collisionA, collisionB);
+
+      // Update original positions after resolution
+      posA.position.x = tempPosA.position.x;
+      posA.position.y = tempPosA.position.y;
+      posB.position.x = tempPosB.position.x;
+      posB.position.y = tempPosB.position.y;
 
       if (!this.activeCollisions.has(collisionKey)) {
         this.activeCollisions.add(collisionKey);
@@ -211,21 +335,21 @@ export class CollisionSystem extends System {
           new CollisionEvent(entityA, entityB)
         );
       }
+      return true; // Collision handled
     }
+    return false; // No collision
   }
 
   private resolveCollision(
     entityA: Collidable,
     entityB: Collidable,
-    behaviorA?: BehaviorComponent,
-    behaviorB?: BehaviorComponent
+    collisionA: CollisionComponent,
+    collisionB: CollisionComponent
   ): void {
-    const modeA =
-      behaviorA?.behaviors.find((b) => b.type === "collision")?.mode || "none";
-    const modeB =
-      behaviorB?.behaviors.find((b) => b.type === "collision")?.mode || "none";
+    const modeA = collisionA.mode;
+    const modeB = collisionB.mode;
 
-    const effectiveMode = this.getEffectiveMode(modeA as any, modeB as any);
+    const effectiveMode = this.getEffectiveMode(modeA, modeB);
 
     if (effectiveMode === "resolve") {
       resolveCollision(entityA, entityB);
@@ -251,6 +375,31 @@ export class CollisionSystem extends System {
 
     entityA.velocity.velocity = entityA.velocity.velocity.add(force);
     entityB.velocity.velocity = entityB.velocity.velocity.subtract(force);
+  }
+
+  private getPooledVector(x: number, y: number): Vector2 {
+    if (this.poolIndex >= this.positionPool.length) {
+      // Grow the pool if it's not large enough, up to a max size
+      if (this.positionPool.length < MAX_POOL_SIZE) {
+        this.positionPool.push(new Vector2(x, y));
+      } else {
+        // If the pool is full, just reuse the last vector.
+        // This is a fallback and may cause minor visual artifacts in extreme cases,
+        // but it prevents memory leaks.
+        this.poolIndex = this.positionPool.length - 1;
+      }
+    }
+
+    // Reuse an existing vector from the pool
+    const vector = this.positionPool[this.poolIndex];
+    vector.x = x;
+    vector.y = y;
+    this.poolIndex++;
+    return vector;
+  }
+
+  private resetPool(): void {
+    this.poolIndex = 0;
   }
 
   private updateActiveCollisions(

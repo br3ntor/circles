@@ -28,3 +28,8 @@ export * from "./wall/WallWrapComponent";
 export * from "./wall/WallSeamlessWrapComponent";
 
 export * from "./PersistentUIComponent";
+
+export * from "./CollisionComponent";
+
+export * from "./GoalComponent";
+export * from "./ParticleComponent";

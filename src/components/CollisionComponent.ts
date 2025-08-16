@@ -1,3 +1,9 @@
+export type CollisionMode = "resolve" | "repel" | "none";
+
 export class CollisionComponent {
-  constructor(public radius: number) {}
+  public mode: CollisionMode;
+
+  constructor(mode: CollisionMode = "resolve") {
+    this.mode = mode;
+  }
 }

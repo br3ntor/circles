@@ -62,7 +62,7 @@ export const gameConfig = {
       "32px Consolas, Monaco, 'Lucida Console', 'Courier New', monospace",
     finalScoreOverlayColor: "rgba(0, 0, 0, 0.7)",
     soundIcon: {
-      x: 40,
+      x: 50,
       y: 40,
       width: 40,
       height: 40,
@@ -76,7 +76,7 @@ export const gameConfig = {
       },
     },
     themeIcon: {
-      x: 40,
+      x: 50,
       y: 100,
       width: 40,
       height: 40,
