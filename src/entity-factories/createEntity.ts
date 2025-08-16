@@ -16,6 +16,7 @@ import {
   BoundingBoxComponent,
   PlayerTagComponent,
   EnemyTagComponent,
+  ConstrainToBoundsComponent,
 } from "../components";
 import { AssetManager } from "../managers/AssetManager";
 // Import other components as needed
@@ -164,6 +165,9 @@ export function createEntityFromConfig(
         break;
       case "EnemyTagComponent":
         component = new EnemyTagComponent();
+        break;
+      case "ConstrainToBoundsComponent":
+        component = new ConstrainToBoundsComponent();
         break;
     }
 

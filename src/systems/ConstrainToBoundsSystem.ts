@@ -3,7 +3,6 @@ import {
   PositionComponent,
   RenderComponent,
 } from "../components";
-import { EntityManager } from "../core/EntityManager";
 import { System } from "./System";
 import { SystemContext } from "../core/SystemContext";
 
@@ -31,10 +30,14 @@ export class ConstrainToBoundsSystem extends System {
         const { radius } = renderComponent;
         const { width, height } = this.canvas;
 
-        position.x = Math.max(radius + 1, Math.min(width - radius, position.x));
+        const buffer = 1;
+        position.x = Math.max(
+          radius + buffer,
+          Math.min(width - radius - buffer, position.x)
+        );
         position.y = Math.max(
-          radius + 1,
-          Math.min(height - radius, position.y)
+          radius + buffer,
+          Math.min(height - radius - buffer, position.y)
         );
       }
     }

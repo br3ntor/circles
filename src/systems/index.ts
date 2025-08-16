@@ -8,6 +8,7 @@ export * from "./EmitterSystem";
 export * from "./GameStateSystem";
 export * from "./HoverSystem";
 export * from "./InputSystem";
+export * from "./PlayerThemeSystem";
 export * from "./LifetimeSystem";
 export * from "./LightingSystem";
 export * from "./PatternSystem";
@@ -43,9 +44,11 @@ import { WallWrapSystem } from "./wall/WallWrapSystem";
 import { WallRenderSystem } from "./wall/WallRenderSystem";
 import { PlayerMovementSystem } from "./PlayerMovementSystem";
 import { ConstrainToBoundsSystem } from "./ConstrainToBoundsSystem";
+import { PlayerThemeSystem } from "./PlayerThemeSystem";
 import { System } from "./System";
 
 export const ALL_SYSTEMS: (new (...args: any[]) => System)[] = [
+  PlayerThemeSystem,
   AnimatedGradientSystem,
   BehaviorSystem,
   CleanupSystem,
@@ -56,8 +59,8 @@ export const ALL_SYSTEMS: (new (...args: any[]) => System)[] = [
   LifetimeSystem,
   LightingSystem,
   PlayerMovementSystem,
-  ConstrainToBoundsSystem,
   MovementSystem,
+  ConstrainToBoundsSystem,
   PatternSystem,
   RenderSystem,
   UIRenderSystem,
