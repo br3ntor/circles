@@ -93,10 +93,12 @@ export class GameStateSystem {
     } else if (
       event.newState === "gameOver" &&
       event.params &&
-      "collidedObject" in (event.params as object) &&
-      "collisionPosition" in (event.params as object)
+      "collidedEntity" in (event.params as object)
     ) {
-      newState = new GameOverState(this.game);
+      newState = new GameOverState(
+        this.game,
+        (event.params as { collidedEntity: number }).collidedEntity
+      );
     } else {
       newState = this.states[event.newState];
     }

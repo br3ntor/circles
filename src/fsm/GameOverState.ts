@@ -4,22 +4,33 @@ import { ChangeStateEvent } from "../events/GameEvents";
 import { KeyDownEvent, ClickEvent } from "../events/InputEvents";
 import { Entity } from "../core/EntityManager";
 import { Vector2 } from "../lib/Vector2";
-import { PositionComponent } from "../components";
+import { PositionComponent, RenderComponent } from "../components";
+import { FrozenComponent } from "../components/FrozenComponent";
 import { TextComponent } from "../components/TextComponent";
 import { gameConfig } from "../config/game-config";
 
 export class GameOverState extends State {
   private fadeAlpha = 0;
   private gameOverUiEntities: Entity[] = [];
+  private collidedEntity: Entity | null = null;
 
-  constructor(game: Game) {
+  constructor(game: Game, collidedEntity: Entity) {
     super(game);
+    this.collidedEntity = collidedEntity;
   }
 
   public enter(): void {
     super.enter();
     this.eventBus.subscribe("keyDown", this.handleKeyDown);
     this.eventBus.subscribe("click", this.handleClick);
+
+    // Freeze all entities
+    const entities = this.entityManager.queryEntities(["PositionComponent"]);
+    for (const entity of entities) {
+      if (!this.entityManager.hasComponent(entity, "FrozenComponent")) {
+        this.entityManager.addComponent(entity, new FrozenComponent());
+      }
+    }
 
     const canvas = this.game.getCanvas();
 
@@ -73,6 +84,31 @@ export class GameOverState extends State {
     const ctx = canvas.getContext("2d")!;
     ctx.fillStyle = `rgba(0, 0, 0, ${this.fadeAlpha * 0.5})`; // Fade out the game world
     ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    if (this.collidedEntity) {
+      const pos = this.entityManager.getComponent<PositionComponent>(
+        this.collidedEntity,
+        "PositionComponent"
+      );
+      const render = this.entityManager.getComponent<RenderComponent>(
+        this.collidedEntity,
+        "RenderComponent"
+      );
+
+      if (pos && render) {
+        ctx.beginPath();
+        ctx.arc(
+          pos.position.x,
+          pos.position.y,
+          render.radius + 5,
+          0,
+          Math.PI * 2
+        );
+        ctx.strokeStyle = "red";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      }
+    }
 
     if (this.fadeAlpha < 1) {
       this.fadeAlpha += 0.01; // A simple fade-in speed

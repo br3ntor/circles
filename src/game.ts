@@ -17,6 +17,7 @@ import { AudioSystem } from "./systems/AudioSystem";
 import { ChangeStateEvent } from "./events/GameEvents";
 import { ResizeEvent } from "./events/InputEvents";
 import { ALL_SYSTEMS } from "./systems";
+import { PlayerCollisionSystem } from "./systems/PlayerCollisionSystem";
 import { System } from "./systems/System";
 import {
   CollisionSystem,
@@ -72,7 +73,7 @@ export class Game {
       }
     });
 
-    for (const SystemClass of ALL_SYSTEMS) {
+    for (const SystemClass of [...ALL_SYSTEMS, PlayerCollisionSystem]) {
       let system;
       if (SystemClass.name === "UIRenderSystem") {
         system = new UIRenderSystem(
