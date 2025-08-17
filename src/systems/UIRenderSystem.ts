@@ -3,6 +3,7 @@ import {
   PositionComponent,
   TextComponent,
   ImageComponent,
+  RenderComponent,
 } from "../components";
 import { EventBus } from "../core/EventBus";
 import { ThemeSystem } from "./ThemeSystem";
@@ -87,6 +88,7 @@ export class UIRenderSystem extends System {
   public draw(context: SystemContext): void {
     this.renderTextElements(context);
     this.renderImageElements(context);
+    this.renderCollisionIndicator(context);
   }
 
   private renderTextElements(context: SystemContext): void {
@@ -174,6 +176,44 @@ export class UIRenderSystem extends System {
           imageComponent.width,
           imageComponent.height
         );
+      }
+    }
+  }
+
+  private renderCollisionIndicator(context: SystemContext): void {
+    const { ctx } = context;
+    const entities = this.entityManager.queryEntities([
+      "CollisionIndicatorComponent",
+      "PositionComponent",
+      "RenderComponent",
+    ]);
+
+    for (const entity of entities) {
+      const positionComponent =
+        this.entityManager.getComponent<PositionComponent>(
+          entity,
+          "PositionComponent"
+        );
+      const renderComponent = this.entityManager.getComponent<RenderComponent>(
+        entity,
+        "RenderComponent"
+      );
+
+      if (positionComponent && renderComponent) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(
+          positionComponent.position.x,
+          positionComponent.position.y,
+          renderComponent.radius + 5,
+          0,
+          Math.PI * 2
+        );
+        ctx.strokeStyle = "red";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.closePath();
+        ctx.restore();
       }
     }
   }
