@@ -5,6 +5,7 @@ import {
   ImageComponent,
   RenderComponent,
 } from "../components";
+import { FadeComponent } from "../components/FadeComponent";
 import { EventBus } from "../core/EventBus";
 import { ThemeSystem } from "./ThemeSystem";
 import { ThemeChangedEvent } from "../events/ThemeEvents";
@@ -86,9 +87,10 @@ export class UIRenderSystem extends System {
   }
 
   public draw(context: SystemContext): void {
+    this.renderCollisionIndicator(context);
+    this.renderFadeEffect(context);
     this.renderTextElements(context);
     this.renderImageElements(context);
-    this.renderCollisionIndicator(context);
   }
 
   private renderTextElements(context: SystemContext): void {
@@ -213,6 +215,24 @@ export class UIRenderSystem extends System {
         ctx.lineWidth = 3;
         ctx.stroke();
         ctx.closePath();
+        ctx.restore();
+      }
+    }
+  }
+  private renderFadeEffect(context: SystemContext): void {
+    const { ctx } = context;
+    const entities = this.entityManager.queryEntities(["FadeComponent"]);
+
+    for (const entity of entities) {
+      const fadeComponent = this.entityManager.getComponent<FadeComponent>(
+        entity,
+        "FadeComponent"
+      );
+
+      if (fadeComponent) {
+        ctx.save();
+        ctx.fillStyle = `rgba(12, 12, 12, ${fadeComponent.alpha})`;
+        ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
         ctx.restore();
       }
     }

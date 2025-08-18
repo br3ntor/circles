@@ -5,6 +5,7 @@ export * from "./CleanupSystem";
 export * from "./ClickableSystem";
 export * from "./CollisionSystem";
 export * from "./EmitterSystem";
+export * from "./FadeSystem";
 export * from "./GameStateSystem";
 export * from "./HoverSystem";
 export * from "./InputSystem";
@@ -12,6 +13,7 @@ export * from "./PlayerThemeSystem";
 export * from "./LifetimeSystem";
 export * from "./LightingSystem";
 export * from "./PatternSystem";
+export * from "./PlayerCollisionSystem";
 export * from "./ScoreSystem";
 export * from "./ThemeSystem";
 export * from "./TimeSystem";
@@ -32,10 +34,12 @@ import { CleanupSystem } from "./CleanupSystem";
 import { ClickableSystem } from "./ClickableSystem";
 import { CollisionSystem } from "./CollisionSystem";
 import { EmitterSystem } from "./EmitterSystem";
+import { FadeSystem } from "./FadeSystem";
 import { HoverSystem } from "./HoverSystem";
 import { LifetimeSystem } from "./LifetimeSystem";
 import { LightingSystem } from "./LightingSystem";
 import { PatternSystem } from "./PatternSystem";
+import { PlayerCollisionSystem } from "./PlayerCollisionSystem";
 import { UIRenderSystem } from "./UIRenderSystem";
 import { MovementSystem } from "./core/MovementSystem";
 import { RenderSystem } from "./core/RenderSystem";
@@ -57,9 +61,11 @@ export const ALL_SYSTEMS: (new (...args: any[]) => System)[] = [
   ClickableSystem,
   CollisionSystem,
   EmitterSystem,
+  FadeSystem,
   HoverSystem,
   LifetimeSystem,
   LightingSystem,
+  PlayerCollisionSystem,
   PlayerMovementSystem,
   MovementSystem,
   ConstrainToBoundsSystem,

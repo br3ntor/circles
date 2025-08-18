@@ -4,16 +4,17 @@ import { ChangeStateEvent } from "../events/GameEvents";
 import { KeyDownEvent, ClickEvent } from "../events/InputEvents";
 import { Entity } from "../core/EntityManager";
 import { Vector2 } from "../lib/Vector2";
-import { PositionComponent, RenderComponent } from "../components";
+import { PositionComponent } from "../components";
+import { FadeComponent } from "../components/FadeComponent";
 import { CollisionIndicatorComponent } from "../components/CollisionIndicatorComponent";
 import { FrozenComponent } from "../components/FrozenComponent";
 import { TextComponent } from "../components/TextComponent";
 import { gameConfig } from "../config/game-config";
 
 export class GameOverState extends State {
-  private fadeAlpha = 0;
   private gameOverUiEntities: Entity[] = [];
   private collidedEntity: Entity | null = null;
+  private canRestart = false;
 
   constructor(game: Game, collidedEntity: Entity) {
     super(game);
@@ -75,6 +76,28 @@ export class GameOverState extends State {
       )
     );
     this.gameOverUiEntities.push(restartText);
+
+    const fadeEntity = this.entityManager.createEntity();
+    this.entityManager.addComponent(
+      fadeEntity,
+      new FadeComponent(
+        3,
+        "out",
+        () => {
+          this.canRestart = true;
+          const restartTextComponent =
+            this.entityManager.getComponent<TextComponent>(
+              this.gameOverUiEntities[1],
+              "TextComponent"
+            );
+          if (restartTextComponent) {
+            restartTextComponent.color = `rgba(255, 255, 255, 1)`;
+          }
+        },
+        true
+      )
+    );
+    this.gameOverUiEntities.push(fadeEntity);
   }
 
   public exit(): void {
@@ -88,15 +111,13 @@ export class GameOverState extends State {
   }
 
   public update(deltaTime: number, time: number): void {
-    const canvas = this.game.getCanvas();
-    const ctx = canvas.getContext("2d")!;
-    ctx.fillStyle = `rgba(0, 0, 0, ${this.fadeAlpha * 0.5})`; // Fade out the game world
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    if (this.fadeAlpha < 1) {
-      this.fadeAlpha += 0.01; // A simple fade-in speed
-      this.fadeAlpha = Math.min(this.fadeAlpha, 1);
-    }
+    const fadeEntity = this.gameOverUiEntities[2];
+    if (!fadeEntity) return;
+    const fadeComponent = this.entityManager.getComponent<FadeComponent>(
+      fadeEntity,
+      "FadeComponent"
+    );
+    if (!fadeComponent) return;
 
     const gameOverTextComponent =
       this.entityManager.getComponent<TextComponent>(
@@ -104,18 +125,7 @@ export class GameOverState extends State {
         "TextComponent"
       );
     if (gameOverTextComponent) {
-      gameOverTextComponent.color = `rgba(255, 0, 0, ${this.fadeAlpha})`;
-    }
-
-    if (this.fadeAlpha >= 0.8) {
-      const restartTextComponent =
-        this.entityManager.getComponent<TextComponent>(
-          this.gameOverUiEntities[1],
-          "TextComponent"
-        );
-      if (restartTextComponent) {
-        restartTextComponent.color = `rgba(255, 255, 255, 1)`;
-      }
+      gameOverTextComponent.color = `rgba(255, 0, 0, ${fadeComponent.alpha})`;
     }
   }
 
@@ -128,7 +138,7 @@ export class GameOverState extends State {
   };
 
   private restartGame(): void {
-    if (this.fadeAlpha >= 0.8) {
+    if (this.canRestart) {
       if (this.collidedEntity) {
         this.entityManager.removeComponent(
           this.collidedEntity,

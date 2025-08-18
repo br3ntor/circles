@@ -1,10 +1,8 @@
-import { EntityManager, Entity } from "../core/EntityManager";
+import { EntityManager } from "../core/EntityManager";
 import { EventBus } from "../core/EventBus";
 import { System } from "./System";
 import { CollisionEvent } from "../events/CollisionEvents";
 import { ChangeStateEvent } from "../events/GameEvents";
-import { PlayerTagComponent } from "../components/PlayerTagComponent";
-import { ParticleComponent } from "../components/ParticleComponent";
 import { SystemContext } from "../core/SystemContext";
 import { AssetManager } from "../managers/AssetManager";
 
