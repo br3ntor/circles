@@ -170,6 +170,19 @@ export class Game {
     await Promise.all([...soundPromises, ...imagePromises]);
   }
 
+  public cleanup() {
+    const entitiesToKeep = this.entityManager.queryEntities([
+      "PersistentUIComponent",
+    ]);
+    const allEntities = this.entityManager.getAllEntities();
+
+    for (const entity of allEntities) {
+      if (!entitiesToKeep.includes(entity)) {
+        this.entityManager.destroyEntity(entity);
+      }
+    }
+  }
+
   public pause() {
     this.audioSystem.pauseMusic();
     this.eventBus.publish("changeState", new ChangeStateEvent("paused"));

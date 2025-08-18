@@ -58,6 +58,10 @@ export class EntityManager {
     return this.entities.get(entity);
   }
 
+  public getAllEntities(): Entity[] {
+    return Array.from(this.entities.keys());
+  }
+
   public queryEntities(componentTypes: string[]): Entity[] {
     const result: Entity[] = [];
     for (const [entity, components] of this.entities.entries()) {

@@ -54,6 +54,7 @@ const randomParticleConfig: EntityConfig = {
     WallBounceComponent: {},
     LightingComponent: {
       initialOpacity: 0.3,
+      litDuration: 0.5,
     },
   },
 };
@@ -149,7 +150,7 @@ const levelOne: LevelConfig = {
   player: playerConfig,
   goal: goalConfig,
   guardians: createGuardians(6),
-  particles: createRandomParticleSwarm(5),
+  particles: createRandomParticleSwarm(15),
 };
 
 const levelTwo: LevelConfig = {

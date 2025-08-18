@@ -145,6 +145,7 @@ export class GameOverState extends State {
           "CollisionIndicatorComponent"
         );
       }
+      this.game.cleanup();
       this.eventBus.publish("changeState", new ChangeStateEvent("mainMenu"));
     }
   }
