@@ -23,6 +23,7 @@ import {
   DebugSystem,
   RenderSystem,
   UIRenderSystem,
+  TransitionSystem,
 } from "./systems";
 import { SystemContext } from "./core/SystemContext";
 import { gameConfig } from "./config/game-config";
@@ -45,9 +46,11 @@ export class Game {
   private renderSystems: System[] = [];
   private collisionSystem: CollisionSystem | undefined;
   private debugSystem: DebugSystem | undefined;
+  private transitionSystem: TransitionSystem | undefined;
 
   private frameRequest: number;
   private isFrozen = false;
+  public currentLevel = 0;
 
   constructor() {
     this.canvas = document.getElementById("canvas") as HTMLCanvasElement;
@@ -105,12 +108,15 @@ export class Game {
 
       if (system instanceof DebugSystem) {
         this.debugSystem = system;
+      } else if (system instanceof TransitionSystem) {
+        this.transitionSystem = system;
       } else if (
         system instanceof RenderSystem ||
         system instanceof UIRenderSystem
       ) {
         this.renderSystems.push(system);
-      } else if (system) {
+      }
+      if (system) {
         if (system instanceof CollisionSystem) {
           this.collisionSystem = system;
         }
@@ -202,6 +208,10 @@ export class Game {
     this.isFrozen = false;
     this.audioSystem.resume();
     this.timeSystem.reset();
+  }
+
+  public nextLevel() {
+    this.currentLevel++;
   }
 
   public freezeSimulation() {
@@ -321,6 +331,7 @@ export class Game {
     for (const system of this.renderSystems) {
       system.draw(context);
     }
+    this.transitionSystem?.draw(context);
     this.debugSystem?.draw(context);
   }
 }

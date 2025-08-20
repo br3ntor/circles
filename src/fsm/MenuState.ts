@@ -13,8 +13,8 @@ export abstract class MenuState extends State {
     super(game);
   }
 
-  public enter(): void {
-    super.enter();
+  public enter(previousStateName?: string | null): void {
+    super.enter(previousStateName);
     const existingParticles = this.entityManager.queryEntities([
       "VelocityComponent",
       "RenderComponent",

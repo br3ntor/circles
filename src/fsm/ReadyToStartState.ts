@@ -4,12 +4,17 @@ import { ChangeStateEvent } from "../events/GameEvents";
 import { ThemeChangedEvent } from "../events/ThemeEvents";
 import { KeyDownEvent } from "../events/InputEvents";
 import { Entity } from "../core/EntityManager";
-import { ClickableComponent, PositionComponent } from "../components";
+import {
+  ClickableComponent,
+  PositionComponent,
+  RenderComponent,
+} from "../components";
 import { TextComponent } from "../components/TextComponent";
 import { gameConfig } from "../config/game-config";
 import { Vector2 } from "../lib/Vector2";
 import { levels } from "../config/ecs/level-configs";
 import { createEntityFromConfig } from "../entity-factories/createEntity";
+import { createGuardian } from "../entity-factories/createGuardian";
 import { ThemeSystem } from "../systems/ThemeSystem";
 import { WallComponent } from "../components/wall/WallComponent";
 
@@ -26,12 +31,16 @@ export class ReadyToStartState extends State {
     this.textColor = ThemeSystem.getInstance().getThemeColors().primary;
   }
 
-  public enter(): void {
-    super.enter();
+  public enter(previousStateName?: string | null): void {
+    super.enter(previousStateName);
     this.game.freezeSimulation();
     this.eventBus.subscribe("keyDown", this.handleKeyDown);
     this.eventBus.subscribe("themeChanged", this.handleThemeChange);
-    this.createLevelEntities();
+    this.createLevelEntities(previousStateName);
+    this.eventBus.subscribe(
+      "transition-complete",
+      this.handleTransitionComplete
+    );
   }
 
   public exit(nextState?: string): void {
@@ -39,6 +48,10 @@ export class ReadyToStartState extends State {
     this.game.unfreezeSimulation();
     this.eventBus.unsubscribe("keyDown", this.handleKeyDown);
     this.eventBus.unsubscribe("themeChanged", this.handleThemeChange);
+    this.eventBus.unsubscribe(
+      "transition-complete",
+      this.handleTransitionComplete
+    );
 
     // Destroy the wall
     if (this.wallEntity) {
@@ -93,12 +106,12 @@ export class ReadyToStartState extends State {
     this.eventBus.publish("changeState", new ChangeStateEvent("playing"));
   };
 
-  private createLevelEntities(): void {
+  private createLevelEntities(previousStateName?: string | null): void {
     const canvas = this.game.getCanvas();
     const { width, height } = canvas;
 
     // Load level 1
-    const levelConfig = levels[0];
+    const levelConfig = levels[this.game.currentLevel];
 
     // Create Player
     const playerConfig = levelConfig.player;
@@ -131,17 +144,22 @@ export class ReadyToStartState extends State {
     this.levelEntities.push(goal);
 
     // Create Guardians
-    const guardianConfigs = levelConfig.guardians;
-    guardianConfigs.forEach((guardianConfig) => {
-      const guardian = createEntityFromConfig(
+    const { count } = levelConfig.guardians;
+    const spaceBetween = (Math.PI * 2) / count;
+    for (let i = 0; i < count; i++) {
+      const angle = i * spaceBetween;
+      const goalRender = this.entityManager.getComponent(
+        goal,
+        "RenderComponent"
+      ) as RenderComponent;
+      const guardian = createGuardian(
         this.entityManager,
-        this.game.getAssetManager(),
-        guardianConfig,
-        width,
-        height
+        goal,
+        goalRender.radius + gameConfig.guardians.orbitRadius,
+        angle
       );
       this.levelEntities.push(guardian);
-    });
+    }
 
     // Create Particles
     levelConfig.particles.forEach((entityConfig) => {
@@ -178,7 +196,24 @@ export class ReadyToStartState extends State {
       )
     );
     this.readyToStartUiEntities.push(startMessage);
+
+    const playerPosition = this.entityManager.getComponent(
+      this.player!,
+      "PositionComponent"
+    ) as PositionComponent;
+
+    if (previousStateName === "transition") {
+      this.eventBus.publish("start-transition-out", {
+        center: playerPosition.position,
+      });
+    }
   }
+
+  private handleTransitionComplete = (event: { direction: "in" | "out" }) => {
+    if (event.direction === "out") {
+      // this.eventBus.publish("changeState", new ChangeStateEvent("playing"));
+    }
+  };
 
   private handleThemeChange = (event: ThemeChangedEvent) => {
     this.textColor = event.theme.primary;

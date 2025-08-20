@@ -21,8 +21,8 @@ export class GameOverState extends State {
     this.collidedEntity = collidedEntity;
   }
 
-  public enter(): void {
-    super.enter();
+  public enter(previousStateName?: string | null): void {
+    super.enter(previousStateName);
     this.eventBus.subscribe("keyDown", this.handleKeyDown);
     this.eventBus.subscribe("click", this.handleClick);
 

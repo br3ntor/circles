@@ -19,6 +19,8 @@ export * from "./ThemeSystem";
 export * from "./TimeSystem";
 export * from "./UIRenderSystem";
 export { default as DebugSystem } from "./DebugSystem";
+export * from "./GuardianSystem";
+export * from "./TransitionSystem";
 
 export * from "./core/MovementSystem";
 export * from "./core/RenderSystem";
@@ -52,8 +54,14 @@ import { ConstrainToBoundsSystem } from "./ConstrainToBoundsSystem";
 import { PlayerThemeSystem } from "./PlayerThemeSystem";
 import { System } from "./System";
 import DebugSystem from "./DebugSystem";
+import { GuardianSystem } from "./GuardianSystem";
+import { TransitionSystem } from "./TransitionSystem";
+import { GoalSystem } from "./GoalSystem";
 
 export const ALL_SYSTEMS: (new (...args: any[]) => System)[] = [
+  GoalSystem,
+  TransitionSystem,
+  GuardianSystem,
   PlayerThemeSystem,
   AnimatedGradientSystem,
   BehaviorSystem,

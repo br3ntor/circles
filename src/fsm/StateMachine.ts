@@ -2,17 +2,20 @@ import type { State } from "./State";
 
 export class StateMachine {
   private _currentState: State | null = null;
+  public currentStateName: string | null = null;
 
   public get currentState(): State | null {
     return this._currentState;
   }
 
-  public transitionTo(newState: State, nextState?: string): void {
+  public transitionTo(newState: State, newStateName: string): void {
+    const previousStateName = this.currentStateName;
     if (this._currentState) {
-      this._currentState.exit(nextState);
+      this._currentState.exit(newStateName);
     }
     this._currentState = newState;
-    this._currentState.enter();
+    this.currentStateName = newStateName;
+    this._currentState.enter(previousStateName);
   }
 
   public update(deltaTime: number, time: number): void {

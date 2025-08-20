@@ -38,8 +38,8 @@ export class MainMenuState extends MenuState {
     this.eventBus.publish("playSound", { name: "menuSelect" });
   }
 
-  public enter(): void {
-    super.enter();
+  public enter(previousStateName?: string | null): void {
+    super.enter(previousStateName);
     this.game.unfreezeSimulation();
     this.eventBus.publish("playMusic", new PlayMusicEvent("level1"));
     this.eventBus.subscribe("keyDown", this.handleKeyDown);

@@ -26,7 +26,7 @@ export abstract class State {
     this.themeManager = ThemeSystem.getInstance();
   }
 
-  public enter(): void {}
+  public enter(previousStateName?: string | null): void {}
 
   public exit(nextState?: string): void {}
 

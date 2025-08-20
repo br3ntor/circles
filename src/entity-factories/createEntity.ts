@@ -21,6 +21,7 @@ import {
   CollisionComponent,
   CollisionMode,
   LightingComponent,
+  GoalComponent,
 } from "../components";
 import { AssetManager } from "../managers/AssetManager";
 import { LightingComponentConfig } from "./types";
@@ -190,6 +191,9 @@ export function createEntityFromConfig(
         component = new LightingComponent(
           componentConfig as LightingComponentConfig
         );
+        break;
+      case "GoalComponent":
+        component = new GoalComponent();
         break;
     }
 

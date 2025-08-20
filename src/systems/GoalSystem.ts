@@ -1,8 +1,15 @@
 import { EntityManager } from "../core/EntityManager";
 import { EventBus } from "../core/EventBus";
 import { System } from "./System";
-import { CollisionEvent } from "../events/CollisionEvents";
 import { AssetManager } from "../managers/AssetManager";
+import { PlayerTagComponent } from "../components/PlayerTagComponent";
+import { GoalComponent } from "../components/GoalComponent";
+import { PositionComponent } from "../components/core/PositionComponent";
+import { RenderComponent } from "../components/RenderComponent";
+import { distance } from "../lib/utils";
+import { FrozenComponent } from "../components/FrozenComponent";
+import { GuardianConvergeComponent } from "../components/GuardianConvergeComponent";
+import { VelocityComponent } from "../components/core/VelocityComponent";
 
 export class GoalSystem extends System {
   constructor(
@@ -12,51 +19,82 @@ export class GoalSystem extends System {
     assetManager: AssetManager
   ) {
     super(entityManager, eventBus, canvas, assetManager);
-    this.eventBus.subscribe("collision-start", this.handleCollision.bind(this));
-  }
-
-  private handleCollision(event: CollisionEvent): void {
-    const { entityA, entityB } = event;
-
-    const entityAIsParticle = this.entityManager.hasComponent(
-      entityA,
-      "ParticleComponent"
-    );
-    const entityBIsGoal = this.entityManager.hasComponent(
-      entityB,
-      "GoalComponent"
-    );
-
-    const entityBIsParticle = this.entityManager.hasComponent(
-      entityB,
-      "ParticleComponent"
-    );
-    const entityAIsGoal = this.entityManager.hasComponent(
-      entityA,
-      "GoalComponent"
-    );
-
-    if (
-      (entityAIsParticle && entityBIsGoal) ||
-      (entityBIsParticle && entityAIsGoal)
-    ) {
-      const particle = entityAIsParticle ? entityA : entityB;
-      const goal = entityAIsGoal ? entityA : entityB;
-
-      // Dispatch a specific event for this interaction
-      this.eventBus.publish(
-        "particle-goal-collision",
-        new CustomEvent("particle-goal-collision", {
-          detail: { particle, goal },
-        })
-      );
-
-      // Example logic: remove the particle
-      this.entityManager.destroyEntity(particle);
-    }
   }
 
   public update(): void {
-    // This system is event-driven, so update might not be needed.
+    const player = this.entityManager.queryEntities(["PlayerTagComponent"])[0];
+    const goal = this.entityManager.queryEntities(["GoalComponent"])[0];
+
+    if (player === undefined || goal === undefined) {
+      return;
+    }
+
+    const playerPosition = this.entityManager.getComponent(
+      player,
+      "PositionComponent"
+    ) as PositionComponent;
+    const playerRender = this.entityManager.getComponent(
+      player,
+      "RenderComponent"
+    ) as RenderComponent;
+
+    const goalPosition = this.entityManager.getComponent(
+      goal,
+      "PositionComponent"
+    ) as PositionComponent;
+    const goalRender = this.entityManager.getComponent(
+      goal,
+      "RenderComponent"
+    ) as RenderComponent;
+    const goalComponent = this.entityManager.getComponent(
+      goal,
+      "GoalComponent"
+    ) as GoalComponent;
+
+    if (
+      !playerPosition ||
+      !playerRender ||
+      !goalPosition ||
+      !goalRender ||
+      !goalComponent
+    ) {
+      return;
+    }
+
+    const dist = distance(
+      playerPosition.position.x,
+      playerPosition.position.y,
+      goalPosition.position.x,
+      goalPosition.position.y
+    );
+
+    if (
+      dist < goalRender.radius - playerRender.radius &&
+      !goalComponent.isReached
+    ) {
+      goalComponent.isReached = true;
+      goalRender.fillOpacity = 1;
+      console.log("Player has reached the goal!");
+
+      // Freeze all entities with a velocity
+      const entitiesToFreeze = this.entityManager.queryEntities([
+        "VelocityComponent",
+      ]);
+      for (const entity of entitiesToFreeze) {
+        if (!this.entityManager.hasComponent(entity, "GuardianComponent")) {
+          this.entityManager.addComponent(entity, new FrozenComponent());
+        }
+      }
+
+      const guardians = this.entityManager.queryEntities(["GuardianComponent"]);
+      for (const guardian of guardians) {
+        this.entityManager.addComponent(
+          guardian,
+          new GuardianConvergeComponent()
+        );
+      }
+
+      this.eventBus.publish("level-complete", {});
+    }
   }
 }

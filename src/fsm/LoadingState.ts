@@ -13,8 +13,8 @@ export class LoadingState extends State {
     super(game);
   }
 
-  public enter(): void {
-    super.enter();
+  public enter(previousStateName?: string | null): void {
+    super.enter(previousStateName);
     const canvas = this.game.getCanvas();
 
     const loadingText = this.entityManager.createEntity();

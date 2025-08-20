@@ -3,19 +3,22 @@ export const gameConfig = {
   debug: {
     showBoundingBoxes: false,
   },
-  // player: {
-  //   radius: 30,
-  // },
-  // goal: {
-  //   radius: 60,
-  // },
-  // guardians: {
-  //   count: 6,
-  //   radius: 50,
-  // },
-  // transitions: {
-  //   speed: 1500, // Pixels per second
-  // },
+  player: {
+    radius: 30,
+  },
+  goal: {
+    radius: 60,
+  },
+  guardians: {
+    count: 6,
+    radius: 10, // Guardian body radius
+    orbitRadius: 50, // Distance from goal
+    speed: 0.5,
+    convergenceSpeed: 100,
+  },
+  transitions: {
+    speed: 1500, // Pixels per second
+  },
   theme: {
     defaultTheme: "dark",
     light: {

@@ -3,7 +3,7 @@ import { EntityConfig } from "../../entity-factories/types";
 export interface LevelConfig {
   player: EntityConfig;
   goal: EntityConfig;
-  guardians: EntityConfig[];
+  guardians: { count: number };
   particles: EntityConfig[];
   music?: string;
 }

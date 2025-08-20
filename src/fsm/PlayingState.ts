@@ -21,8 +21,8 @@ export class PlayingState extends State {
     this.scoreManager = ScoreSystem.getInstance();
   }
 
-  public enter(): void {
-    super.enter();
+  public enter(previousStateName?: string | null): void {
+    super.enter(previousStateName);
     this.eventBus.publish("playMusic", new PlayMusicEvent("level1"));
     this.eventBus.subscribe("collision", this.handleCollision);
 

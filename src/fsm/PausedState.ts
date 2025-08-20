@@ -57,8 +57,8 @@ export class PausedState extends State {
     this.eventBus.publish("playSound", { name: "menu-select" });
   }
 
-  public enter(): void {
-    super.enter();
+  public enter(previousStateName?: string | null): void {
+    super.enter(previousStateName);
     this.eventBus.publish("playSound", { name: "menu-select" });
     this.eventBus.subscribe("keyDown", this.handleKeyDown);
 

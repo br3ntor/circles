@@ -22,8 +22,8 @@ export class LeaderboardState extends MenuState {
     super(game);
   }
 
-  public enter(): void {
-    super.enter();
+  public enter(previousStateName?: string | null): void {
+    super.enter(previousStateName);
     this.eventBus.subscribe("keyDown", this.handleKeyDown);
   }
 

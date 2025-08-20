@@ -71,7 +71,7 @@ const playerConfig: EntityConfig = {
     VelocityComponent: { velocity: new Vector2(0, 0) },
     RenderComponent: {
       color: gameConfig.theme.dark.primary,
-      radius: 30,
+      radius: gameConfig.player.radius,
       opacity: 1,
       fillOpacity: 1,
       isVisible: true,
@@ -99,7 +99,7 @@ const goalConfig: EntityConfig = {
     },
     RenderComponent: {
       color: "#00FF00", // Example color
-      radius: 20,
+      radius: gameConfig.goal.radius,
       opacity: 1,
       fillOpacity: 0,
       isVisible: true,
@@ -108,56 +108,19 @@ const goalConfig: EntityConfig = {
   },
 };
 
-// Guardian Config
-const createGuardianConfig = (angle: number): EntityConfig => {
-  const radius = 50;
-  const distance = radius;
-
-  return {
-    components: {
-      CollisionComponent: { mode: "resolve" },
-      PositionComponent: {
-        x: (width, height) => width - 50 + Math.cos(angle) * distance,
-        y: (width, height) => height / 2 + Math.sin(angle) * distance,
-      },
-      VelocityComponent: { velocity: new Vector2(0, 0) },
-      RenderComponent: {
-        color: "#FFFF00", // Example color
-        radius: 10,
-        opacity: 1,
-        fillOpacity: 1,
-        isVisible: true,
-        isLit: false,
-      },
-      EnemyTagComponent: {},
-      // We will add behavior components later
-    },
-  };
-};
-
-const createGuardians = (count: number): EntityConfig[] => {
-  const guardians: EntityConfig[] = [];
-  const spaceBetween = (Math.PI * 2) / count;
-  for (let i = 0; i < count; i++) {
-    const angle = i * spaceBetween;
-    guardians.push(createGuardianConfig(angle));
-  }
-  return guardians;
-};
-
 const levelOne: LevelConfig = {
   music: "level1",
   player: playerConfig,
   goal: goalConfig,
-  guardians: createGuardians(6),
-  particles: createRandomParticleSwarm(15),
+  guardians: { count: 6 },
+  particles: createRandomParticleSwarm(5),
 };
 
 const levelTwo: LevelConfig = {
   music: "level1",
   player: playerConfig,
   goal: goalConfig,
-  guardians: createGuardians(8),
+  guardians: { count: 8 },
   particles: [
     {
       components: {

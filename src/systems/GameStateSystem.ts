@@ -50,6 +50,10 @@ export class GameStateSystem {
         this.onVisibilityChange(event);
       }
     );
+
+    this.eventBus.subscribe("level-complete", () => {
+      this.eventBus.publish("changeState", new ChangeStateEvent("transition"));
+    });
   }
 
   private onVisibilityChange(event: VisibilityChangeEvent): void {
