@@ -31,6 +31,12 @@ class DebugSystem extends System {
     this.gui = new GUI();
     this.stats = new Stats();
     document.body.appendChild(this.stats.dom);
+    this.stats.dom.style.position = "absolute";
+    this.stats.dom.style.bottom = "0px";
+    this.stats.dom.style.left = "0px";
+    this.stats.dom.style.top = "auto";
+
+    this.gui.close();
 
     const visualFolder = this.gui.addFolder("Visuals");
     visualFolder

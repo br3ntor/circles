@@ -145,11 +145,14 @@ export class ReadyToStartState extends State {
         goal,
         "RenderComponent"
       ) as RenderComponent;
+      const initialDistance = goalRender.radius;
+      const maxDistance = goalRender.radius + gameConfig.guardians.orbitRadius;
       const guardian = createGuardian(
         this.entityManager,
         goal,
-        goalRender.radius + gameConfig.guardians.orbitRadius,
-        angle
+        initialDistance,
+        angle,
+        maxDistance
       );
       this.levelEntities.push(guardian);
     }

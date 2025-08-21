@@ -6,6 +6,9 @@ import { GuardianComponent } from "../components/GuardianComponent";
 import { PositionComponent } from "../components/core/PositionComponent";
 
 export class GuardianSystem extends System {
+  /**
+   * Animates the opening, closing, and orbiting of the goals guardians.
+   */
   public update(context: SystemContext): void {
     const { deltaTime } = context;
     const entities = this.entityManager.queryEntities([
@@ -29,18 +32,30 @@ export class GuardianSystem extends System {
       ) as PositionComponent;
 
       if (guardian && position && goalPosition) {
-        if (
-          this.entityManager.hasComponent(entity, "GuardianConvergeComponent")
-        ) {
-          guardian.distance -=
-            gameConfig.guardians.convergenceSpeed * deltaTime;
-          if (guardian.distance < 0) {
-            guardian.distance = 0;
-          }
-        } else if (
-          !this.entityManager.hasComponent(entity, "FrozenComponent")
-        ) {
-          guardian.angle += guardian.speed * deltaTime;
+        if (this.entityManager.hasComponent(entity, "FrozenComponent")) {
+          continue;
+        }
+
+        switch (guardian.state) {
+          case "opening":
+            guardian.distance += gameConfig.guardians.openSpeed * deltaTime;
+            guardian.angle += guardian.speed * deltaTime;
+            if (guardian.distance >= guardian.maxDistance) {
+              guardian.distance = guardian.maxDistance;
+              guardian.state = "orbiting";
+            }
+            break;
+          case "closing":
+            guardian.distance -= gameConfig.guardians.closeSpeed * deltaTime;
+            guardian.angle += guardian.speed * deltaTime;
+            if (guardian.distance <= guardian.initialDistance) {
+              guardian.distance = guardian.initialDistance;
+              guardian.state = "returned";
+            }
+            break;
+          case "orbiting":
+            guardian.angle += guardian.speed * deltaTime;
+            break;
         }
 
         position.position.x =

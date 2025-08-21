@@ -1,10 +1,17 @@
 import { Entity } from "../core/EntityManager";
 
 export class GuardianComponent {
+  public state: "opening" | "orbiting" | "closing" | "returned" = "opening";
+  public maxDistance: number;
+  public initialDistance: number;
+
   constructor(
     public goalId: Entity,
     public distance: number,
     public angle: number, // in radians
     public speed: number
-  ) {}
+  ) {
+    this.initialDistance = distance;
+    this.maxDistance = distance;
+  }
 }

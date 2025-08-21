@@ -94,11 +94,11 @@ const goalConfig: EntityConfig = {
   components: {
     GoalComponent: {},
     PositionComponent: {
-      x: (width, height) => width - 50,
+      x: (width, height) => width - 150,
       y: (width, height) => height / 2,
     },
     RenderComponent: {
-      color: "#00FF00", // Example color
+      color: gameConfig.theme.dark.primary, // Example color
       radius: gameConfig.goal.radius,
       opacity: 1,
       fillOpacity: 0,

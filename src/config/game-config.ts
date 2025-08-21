@@ -11,10 +11,12 @@ export const gameConfig = {
   },
   guardians: {
     count: 6,
-    radius: 10, // Guardian body radius
+    radius: 40, // Guardian body radius
     orbitRadius: 50, // Distance from goal
     speed: 0.5,
     convergenceSpeed: 100,
+    openSpeed: 100,
+    closeSpeed: 100,
   },
   transitions: {
     speed: 1500, // Pixels per second

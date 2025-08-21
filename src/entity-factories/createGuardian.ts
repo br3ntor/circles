@@ -11,7 +11,8 @@ export function createGuardian(
   entityManager: EntityManager,
   goal: Entity,
   distance: number,
-  angle: number
+  angle: number,
+  maxDistance?: number
 ): Entity {
   const guardian = entityManager.createEntity();
   const colors = ThemeSystem.getInstance().getThemeColors();
@@ -39,10 +40,18 @@ export function createGuardian(
       opacity: 0.8,
     })
   );
-  entityManager.addComponent(
-    guardian,
-    new GuardianComponent(goal, distance, angle, gameConfig.guardians.speed)
+  const guardianComponent = new GuardianComponent(
+    goal,
+    distance,
+    angle,
+    gameConfig.guardians.speed
   );
+
+  if (maxDistance) {
+    guardianComponent.maxDistance = maxDistance;
+  }
+
+  entityManager.addComponent(guardian, guardianComponent);
 
   return guardian;
 }
