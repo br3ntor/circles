@@ -2,14 +2,14 @@ import { EntityManager } from "../core/EntityManager";
 import { EventBus } from "../core/EventBus";
 import { System } from "./System";
 import { AssetManager } from "../managers/AssetManager";
-import { PlayerTagComponent } from "../components/PlayerTagComponent";
+// import { PlayerTagComponent } from "../components/PlayerTagComponent";
 import { GoalComponent } from "../components/GoalComponent";
 import { PositionComponent } from "../components/core/PositionComponent";
 import { RenderComponent } from "../components/RenderComponent";
 import { distance } from "../lib/utils";
 import { FrozenComponent } from "../components/FrozenComponent";
 import { GuardianConvergeComponent } from "../components/GuardianConvergeComponent";
-import { VelocityComponent } from "../components/core/VelocityComponent";
+// import { VelocityComponent } from "../components/core/VelocityComponent";
 
 export class GoalSystem extends System {
   constructor(
@@ -21,6 +21,9 @@ export class GoalSystem extends System {
     super(entityManager, eventBus, canvas, assetManager);
   }
 
+  /**
+   * Pubishes level-complete event when player enters the goal
+   */
   public update(): void {
     const player = this.entityManager.queryEntities(["PlayerTagComponent"])[0];
     const goal = this.entityManager.queryEntities(["GoalComponent"])[0];
@@ -69,7 +72,7 @@ export class GoalSystem extends System {
     );
 
     if (
-      dist < goalRender.radius - playerRender.radius &&
+      dist < goalRender.radius - playerRender.radius - 5 && // -5 for a little buffer
       !goalComponent.isReached
     ) {
       goalComponent.isReached = true;

@@ -77,7 +77,7 @@ export class AudioSystem {
     };
   }
 
-  private playMusic(name: string): void {
+  public playMusic(name: string): void {
     if (this.currentMusic === name && this.isPlaying(name)) {
       return;
     }

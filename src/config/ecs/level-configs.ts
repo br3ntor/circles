@@ -113,7 +113,7 @@ const levelOne: LevelConfig = {
   player: playerConfig,
   goal: goalConfig,
   guardians: { count: 6 },
-  particles: createRandomParticleSwarm(5),
+  particles: createRandomParticleSwarm(3),
 };
 
 const levelTwo: LevelConfig = {

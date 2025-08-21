@@ -103,6 +103,15 @@ export class GameStateSystem {
         this.game,
         (event.params as { collidedEntity: number }).collidedEntity
       );
+    } else if (
+      event.newState === "readyToStart" &&
+      event.params &&
+      "levelAlreadyLoaded" in (event.params as object)
+    ) {
+      newState = new ReadyToStartState(
+        this.game
+        // (event.params as { levelAlreadyLoaded: boolean }).levelAlreadyLoaded
+      );
     } else {
       newState = this.states[event.newState];
     }

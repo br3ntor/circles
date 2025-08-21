@@ -1,15 +1,18 @@
 import { State } from "./State";
-import { Game } from "../game";
-import { Vector2 } from "../lib/Vector2";
+// import { Game } from "../game";
 import { PositionComponent } from "../components";
 import { ChangeStateEvent } from "../events/GameEvents";
+// import { ReadyToStartState } from "./ReadyToStartState";
 
 export class TransitionState extends State {
-  private transitionPhase: "in" | "out" = "in";
+  public transitionPhase: "in" | "out" = "in";
+  private isTransitionFinished = false;
 
   public enter(previousStateName?: string | null): void {
     super.enter(previousStateName);
+    // this.game.freezeSimulation();
     this.transitionPhase = "in";
+    this.isTransitionFinished = false;
 
     const goal = this.entityManager.queryEntities(["GoalComponent"])[0];
     if (goal !== undefined) {
@@ -28,16 +31,60 @@ export class TransitionState extends State {
     );
   }
 
-  public update(deltaTime: number, time: number): void {}
+  public update(deltaTime: number, time: number): void {
+    if (this.transitionPhase === "in" && this.isTransitionFinished) {
+      // --- The "in" phase is over, now we start the "out" phase ---
+      this.transitionPhase = "out";
+      this.isTransitionFinished = false;
 
-  private handleTransitionComplete(event: { direction: "in" | "out" }) {
-    if (event.direction === "in") {
+      // 1. Load the new level data (player position, etc.)
       this.game.cleanup();
       this.game.nextLevel();
+      this.game.loadLevel();
+
+      // 3. Start the "out" transition, centered on the new player position
+      const player = this.entityManager.queryEntities([
+        "PlayerTagComponent",
+      ])[0];
+      if (player !== undefined) {
+        const playerPosition = this.entityManager.getComponent(
+          player,
+          "PositionComponent"
+        ) as PositionComponent;
+        this.eventBus.publish("start-transition-out", {
+          center: playerPosition.position,
+        });
+      }
+    } else if (this.transitionPhase === "out" && this.isTransitionFinished) {
+      // The "out" phase is over, the level is visible, start playing
       this.eventBus.publish(
         "changeState",
         new ChangeStateEvent("readyToStart")
       );
+    }
+  }
+
+  private handleTransitionComplete(event: { direction: "in" | "out" }) {
+    if (event.direction === this.transitionPhase) {
+      this.isTransitionFinished = true;
+    }
+  }
+
+  public draw(ctx: CanvasRenderingContext2D): void {
+    // During both "in" and "out" transitions, we want to see the game objects.
+    // The game state (player/guardian positions) is updated between the "in" and "out" phases.
+
+    // This is a simplified version of the old draw logic. We might need to adjust this.
+    const renderSystem = this.game.getRenderSystem();
+    const uiRenderSystem = this.game.getUIRenderSystem();
+
+    if (renderSystem) {
+      renderSystem.draw({ ctx, deltaTime: 0, unscaledDeltaTime: 0 });
+    }
+
+    if (this.transitionPhase === "out" && uiRenderSystem) {
+      // The "Ready?" UI only appears for the new level.
+      uiRenderSystem.draw({ ctx, deltaTime: 0, unscaledDeltaTime: 0 });
     }
   }
 

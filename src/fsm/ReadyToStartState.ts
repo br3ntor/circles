@@ -36,11 +36,11 @@ export class ReadyToStartState extends State {
     this.game.freezeSimulation();
     this.eventBus.subscribe("keyDown", this.handleKeyDown);
     this.eventBus.subscribe("themeChanged", this.handleThemeChange);
-    this.createLevelEntities(previousStateName);
-    this.eventBus.subscribe(
-      "transition-complete",
-      this.handleTransitionComplete
-    );
+
+    if (previousStateName !== "transition") {
+      this.createLevelEntities();
+    }
+    this.createUIEntities();
   }
 
   public exit(nextState?: string): void {
@@ -48,10 +48,6 @@ export class ReadyToStartState extends State {
     this.game.unfreezeSimulation();
     this.eventBus.unsubscribe("keyDown", this.handleKeyDown);
     this.eventBus.unsubscribe("themeChanged", this.handleThemeChange);
-    this.eventBus.unsubscribe(
-      "transition-complete",
-      this.handleTransitionComplete
-    );
 
     // Destroy the wall
     if (this.wallEntity) {
@@ -92,6 +88,7 @@ export class ReadyToStartState extends State {
 
     // Re-create entities
     this.createLevelEntities();
+    this.createUIEntities();
   }
 
   private handleKeyDown = (event: KeyDownEvent) => {
@@ -106,14 +103,12 @@ export class ReadyToStartState extends State {
     this.eventBus.publish("changeState", new ChangeStateEvent("playing"));
   };
 
-  private createLevelEntities(previousStateName?: string | null): void {
+  private createLevelEntities(): void {
     const canvas = this.game.getCanvas();
     const { width, height } = canvas;
 
-    // Load level 1
     const levelConfig = levels[this.game.currentLevel];
 
-    // Create Player
     const playerConfig = levelConfig.player;
     const player = createEntityFromConfig(
       this.entityManager,
@@ -132,7 +127,6 @@ export class ReadyToStartState extends State {
     }
     this.levelEntities.push(this.player);
 
-    // Create Goal
     const goalConfig = levelConfig.goal;
     const goal = createEntityFromConfig(
       this.entityManager,
@@ -143,7 +137,6 @@ export class ReadyToStartState extends State {
     );
     this.levelEntities.push(goal);
 
-    // Create Guardians
     const { count } = levelConfig.guardians;
     const spaceBetween = (Math.PI * 2) / count;
     for (let i = 0; i < count; i++) {
@@ -161,7 +154,6 @@ export class ReadyToStartState extends State {
       this.levelEntities.push(guardian);
     }
 
-    // Create Particles
     levelConfig.particles.forEach((entityConfig) => {
       const entity = createEntityFromConfig(
         this.entityManager,
@@ -172,8 +164,11 @@ export class ReadyToStartState extends State {
       );
       this.particleEntities.push(entity);
     });
+  }
 
-    // Create Wall
+  private createUIEntities(): void {
+    const canvas = this.game.getCanvas();
+
     this.wallEntity = this.entityManager.createEntity();
     this.entityManager.addComponent(this.wallEntity, new WallComponent());
     this.entityManager.addComponent(
@@ -181,7 +176,6 @@ export class ReadyToStartState extends State {
       new PositionComponent(new Vector2(0, 0))
     );
 
-    // Start Message
     const startMessage = this.entityManager.createEntity();
     this.entityManager.addComponent(
       startMessage,
@@ -196,24 +190,7 @@ export class ReadyToStartState extends State {
       )
     );
     this.readyToStartUiEntities.push(startMessage);
-
-    const playerPosition = this.entityManager.getComponent(
-      this.player!,
-      "PositionComponent"
-    ) as PositionComponent;
-
-    if (previousStateName === "transition") {
-      this.eventBus.publish("start-transition-out", {
-        center: playerPosition.position,
-      });
-    }
   }
-
-  private handleTransitionComplete = (event: { direction: "in" | "out" }) => {
-    if (event.direction === "out") {
-      // this.eventBus.publish("changeState", new ChangeStateEvent("playing"));
-    }
-  };
 
   private handleThemeChange = (event: ThemeChangedEvent) => {
     this.textColor = event.theme.primary;

@@ -28,6 +28,9 @@ import {
 import { SystemContext } from "./core/SystemContext";
 import { gameConfig } from "./config/game-config";
 import { Vector2 } from "./lib/Vector2";
+import { levels } from "./config/ecs/level-configs";
+import { createEntityFromConfig } from "./entity-factories/createEntity";
+import { createGuardian } from "./entity-factories/createGuardian";
 
 export class Game {
   private canvas: HTMLCanvasElement;
@@ -150,6 +153,18 @@ export class Game {
     return this.assetManager;
   }
 
+  public getRenderSystem(): RenderSystem | undefined {
+    return this.renderSystems.find((s) => s instanceof RenderSystem) as
+      | RenderSystem
+      | undefined;
+  }
+
+  public getUIRenderSystem(): UIRenderSystem | undefined {
+    return this.renderSystems.find((s) => s instanceof UIRenderSystem) as
+      | UIRenderSystem
+      | undefined;
+  }
+
   public async init() {
     await this.loadAssets();
     this.createPersistentEntities();
@@ -212,6 +227,65 @@ export class Game {
 
   public nextLevel() {
     this.currentLevel++;
+  }
+
+  public loadLevel() {
+    const levelConfig = levels[this.currentLevel];
+    if (!levelConfig) {
+      console.error("Level not found:", this.currentLevel);
+      // Maybe handle game completion here
+      return;
+    }
+
+    // Create player
+    if (levelConfig.player) {
+      createEntityFromConfig(
+        this.entityManager,
+        this.assetManager,
+        levelConfig.player,
+        this.canvas.width,
+        this.canvas.height
+      );
+    }
+
+    // Create goal
+    const goal = createEntityFromConfig(
+      this.entityManager,
+      this.assetManager,
+      levelConfig.goal,
+      this.canvas.width,
+      this.canvas.height
+    );
+
+    // Create guardians
+    if (levelConfig.guardians) {
+      const guardianCount = levelConfig.guardians.count;
+      const spaceBetween = 1 / guardianCount;
+      let angle = 0;
+      for (let i = 0; i < guardianCount; i++) {
+        const distance = 50; // Or get from config
+        createGuardian(this.entityManager, goal, distance, angle * Math.PI * 2);
+        angle += spaceBetween;
+      }
+    }
+
+    // Create particles
+    if (levelConfig.particles) {
+      for (const particleConfig of levelConfig.particles) {
+        createEntityFromConfig(
+          this.entityManager,
+          this.assetManager,
+          particleConfig,
+          this.canvas.width,
+          this.canvas.height
+        );
+      }
+    }
+
+    // Play music
+    if (levelConfig.music) {
+      this.audioSystem.playMusic(levelConfig.music);
+    }
   }
 
   public freezeSimulation() {
@@ -302,6 +376,15 @@ export class Game {
     this.timeSystem.update(now);
     const deltaTime = this.timeSystem.deltaTime;
 
+    const context: SystemContext = {
+      deltaTime,
+      unscaledDeltaTime: this.timeSystem.unscaledDeltaTime,
+      ctx: this.ctx,
+    };
+
+    // The transition system should update even when the game is frozen
+    this.transitionSystem?.update(context);
+
     if (!this.isFrozen) {
       this.update(deltaTime);
     }
@@ -315,7 +398,10 @@ export class Game {
       ctx: this.ctx,
     };
     this.gameStateSystem.update(deltaTime, this.timeSystem.unscaledDeltaTime);
-    for (const system of this.logicSystems) {
+    // Filter out the transition system since it's already been updated
+    for (const system of this.logicSystems.filter(
+      (s) => !(s instanceof TransitionSystem)
+    )) {
       system.update(context);
     }
     this.debugSystem?.update(context);
