@@ -8,7 +8,6 @@ import { PositionComponent } from "../components/core/PositionComponent";
 import { RenderComponent } from "../components/RenderComponent";
 import { distance } from "../lib/utils";
 import { FrozenComponent } from "../components/FrozenComponent";
-import { GuardianConvergeComponent } from "../components/GuardianConvergeComponent";
 // import { VelocityComponent } from "../components/core/VelocityComponent";
 
 export class GoalSystem extends System {
@@ -87,14 +86,6 @@ export class GoalSystem extends System {
         if (!this.entityManager.hasComponent(entity, "GuardianComponent")) {
           this.entityManager.addComponent(entity, new FrozenComponent());
         }
-      }
-
-      const guardians = this.entityManager.queryEntities(["GuardianComponent"]);
-      for (const guardian of guardians) {
-        this.entityManager.addComponent(
-          guardian,
-          new GuardianConvergeComponent()
-        );
       }
 
       this.eventBus.publish("level-complete", {});

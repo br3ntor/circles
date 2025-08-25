@@ -137,6 +137,7 @@ export class ReadyToStartState extends State {
     );
     this.levelEntities.push(goal);
 
+    // Creating guardians and adding them to local levelEntities
     const { count } = levelConfig.guardians;
     const spaceBetween = (Math.PI * 2) / count;
     for (let i = 0; i < count; i++) {
@@ -145,7 +146,8 @@ export class ReadyToStartState extends State {
         goal,
         "RenderComponent"
       ) as RenderComponent;
-      const initialDistance = goalRender.radius;
+      // const initialDistance = goalRender.radius;
+      const initialDistance = gameConfig.guardians.radius;
       const maxDistance = goalRender.radius + gameConfig.guardians.orbitRadius;
       const guardian = createGuardian(
         this.entityManager,

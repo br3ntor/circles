@@ -52,7 +52,10 @@ export class GameStateSystem {
     );
 
     this.eventBus.subscribe("level-complete", () => {
-      this.eventBus.publish("changeState", new ChangeStateEvent("transition"));
+      this.eventBus.publish(
+        "changeState",
+        new ChangeStateEvent("levelComplete")
+      );
     });
   }
 

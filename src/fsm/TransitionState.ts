@@ -8,6 +8,8 @@ export class TransitionState extends State {
   public transitionPhase: "in" | "out" = "in";
   private isTransitionFinished = false;
 
+  // Starts transition with start-transition-in event
+  // Listens for transition-complete event
   public enter(previousStateName?: string | null): void {
     super.enter(previousStateName);
     // this.game.freezeSimulation();

@@ -13,6 +13,7 @@ export class LevelCompleteState extends State {
     super.enter(previousStateName);
     this.eventBus.publish("playSound", { name: "level-complete" });
 
+    // Set all guardians to closing state
     const guardians = this.entityManager.queryEntities(["GuardianComponent"]);
     for (const guardianEntity of guardians) {
       const guardianComponent = this.entityManager.getComponent(
@@ -23,6 +24,9 @@ export class LevelCompleteState extends State {
     }
   }
 
+  // Once all guardians are returned to their origin position
+  // Then we will start the level transition animation by entering the
+  // transition state
   public update(deltaTime: number, time: number): void {
     const guardians = this.entityManager.queryEntities(["GuardianComponent"]);
     const allGuardiansReturned = guardians.every((guardianEntity) => {
