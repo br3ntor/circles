@@ -43,6 +43,7 @@ export class TransitionState extends State {
       this.game.cleanup();
       this.game.nextLevel();
       this.game.loadLevel();
+      this.game.freezeSimulation();
 
       // 3. Start the "out" transition, centered on the new player position
       const player = this.entityManager.queryEntities([

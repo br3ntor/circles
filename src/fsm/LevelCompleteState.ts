@@ -44,7 +44,7 @@ export class LevelCompleteState extends State {
           new ChangeStateEvent("gameComplete")
         );
       } else {
-        this.game.currentLevel++;
+        // this.game.currentLevel++;
         this.eventBus.publish(
           "changeState",
           new ChangeStateEvent("transition")
