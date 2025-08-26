@@ -26,6 +26,7 @@ export class TransitionState extends State {
         center: goalPosition.position,
       });
     }
+    console.log("Transition start in...");
 
     this.eventBus.subscribe(
       "transition-complete",
@@ -35,6 +36,7 @@ export class TransitionState extends State {
 
   public update(deltaTime: number, time: number): void {
     if (this.transitionPhase === "in" && this.isTransitionFinished) {
+      console.log("Transition in finished.");
       // --- The "in" phase is over, now we start the "out" phase ---
       this.transitionPhase = "out";
       this.isTransitionFinished = false;
@@ -58,7 +60,9 @@ export class TransitionState extends State {
           center: playerPosition.position,
         });
       }
+      console.log("Transition start out...");
     } else if (this.transitionPhase === "out" && this.isTransitionFinished) {
+      console.log("Transition out finished.");
       // The "out" phase is over, the level is visible, start playing
       this.eventBus.publish(
         "changeState",
@@ -70,6 +74,9 @@ export class TransitionState extends State {
   private handleTransitionComplete(event: { direction: "in" | "out" }) {
     if (event.direction === this.transitionPhase) {
       this.isTransitionFinished = true;
+      if (event.direction === "out") {
+        this.game.unfreezeSimulation();
+      }
     }
   }
 

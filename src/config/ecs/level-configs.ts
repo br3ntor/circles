@@ -113,10 +113,18 @@ const levelOne: LevelConfig = {
   player: playerConfig,
   goal: goalConfig,
   guardians: { count: 6 },
-  particles: createRandomParticleSwarm(3),
+  particles: createRandomParticleSwarm(2),
 };
 
 const levelTwo: LevelConfig = {
+  music: "level1",
+  player: playerConfig,
+  goal: goalConfig,
+  guardians: { count: 6 },
+  particles: createRandomParticleSwarm(2),
+};
+
+const levelThree: LevelConfig = {
   music: "level1",
   player: playerConfig,
   goal: goalConfig,
@@ -137,4 +145,4 @@ const levelTwo: LevelConfig = {
   ],
 };
 
-export const levels: LevelConfig[] = [levelOne, levelTwo];
+export const levels: LevelConfig[] = [levelOne, levelTwo, levelThree];

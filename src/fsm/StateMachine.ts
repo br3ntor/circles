@@ -9,6 +9,7 @@ export class StateMachine {
   }
 
   public transitionTo(newState: State, newStateName: string): void {
+    console.log("Entered: ", newStateName);
     const previousStateName = this.currentStateName;
     if (this._currentState) {
       this._currentState.exit(newStateName);
