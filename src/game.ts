@@ -6,8 +6,10 @@ import {
   PositionComponent,
   UIComponent,
   PersistentUIComponent,
+  TextComponent,
 } from "./components";
-import { EntityManager } from "./core/EntityManager";
+import { WallComponent } from "./components/wall/WallComponent";
+import { EntityManager, Entity } from "./core/EntityManager";
 import { AssetManager } from "./managers/AssetManager";
 import { TimeSystem } from "./systems/TimeSystem";
 import { ThemeSystem } from "./systems/ThemeSystem";
@@ -286,6 +288,36 @@ export class Game {
     if (levelConfig.music) {
       this.audioSystem.playMusic(levelConfig.music);
     }
+  }
+
+  public createReadyToStartUI(textColor: string): {
+    wall: Entity;
+    uiElements: Entity[];
+  } {
+    const wallEntity = this.entityManager.createEntity();
+    this.entityManager.addComponent(wallEntity, new WallComponent());
+    this.entityManager.addComponent(
+      wallEntity,
+      new PositionComponent(new Vector2(0, 0))
+    );
+
+    const startMessage = this.entityManager.createEntity();
+    this.entityManager.addComponent(
+      startMessage,
+      new PositionComponent(
+        new Vector2(this.canvas.width / 2, this.canvas.height - 200)
+      )
+    );
+    this.entityManager.addComponent(
+      startMessage,
+      new TextComponent(
+        gameConfig.ui.startMessage,
+        gameConfig.ui.startFont,
+        textColor
+      )
+    );
+
+    return { wall: wallEntity, uiElements: [startMessage] };
   }
 
   public freezeSimulation() {

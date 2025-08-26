@@ -40,7 +40,9 @@ export class ReadyToStartState extends State {
     if (previousStateName !== "transition") {
       this.createLevelEntities();
     }
-    this.createUIEntities();
+    const { wall, uiElements } = this.game.createReadyToStartUI(this.textColor);
+    this.wallEntity = wall;
+    this.readyToStartUiEntities = uiElements;
   }
 
   public exit(nextState?: string): void {
@@ -88,7 +90,9 @@ export class ReadyToStartState extends State {
 
     // Re-create entities
     this.createLevelEntities();
-    this.createUIEntities();
+    const { wall, uiElements } = this.game.createReadyToStartUI(this.textColor);
+    this.wallEntity = wall;
+    this.readyToStartUiEntities = uiElements;
   }
 
   private handleKeyDown = (event: KeyDownEvent) => {
@@ -169,32 +173,6 @@ export class ReadyToStartState extends State {
       );
       this.particleEntities.push(entity);
     });
-  }
-
-  private createUIEntities(): void {
-    const canvas = this.game.getCanvas();
-
-    this.wallEntity = this.entityManager.createEntity();
-    this.entityManager.addComponent(this.wallEntity, new WallComponent());
-    this.entityManager.addComponent(
-      this.wallEntity,
-      new PositionComponent(new Vector2(0, 0))
-    );
-
-    const startMessage = this.entityManager.createEntity();
-    this.entityManager.addComponent(
-      startMessage,
-      new PositionComponent(new Vector2(canvas.width / 2, canvas.height - 200))
-    );
-    this.entityManager.addComponent(
-      startMessage,
-      new TextComponent(
-        gameConfig.ui.startMessage,
-        gameConfig.ui.startFont,
-        this.textColor
-      )
-    );
-    this.readyToStartUiEntities.push(startMessage);
   }
 
   private handleThemeChange = (event: ThemeChangedEvent) => {

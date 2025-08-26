@@ -2,7 +2,8 @@ import { State } from "./State";
 // import { Game } from "../game";
 import { PositionComponent } from "../components";
 import { ChangeStateEvent } from "../events/GameEvents";
-// import { ReadyToStartState } from "./ReadyToStartState";
+import { FrozenComponent } from "../components/FrozenComponent";
+import { ThemeSystem } from "../systems/ThemeSystem";
 
 export class TransitionState extends State {
   public transitionPhase: "in" | "out" = "in";
@@ -45,24 +46,40 @@ export class TransitionState extends State {
       this.game.cleanup();
       this.game.nextLevel();
       this.game.loadLevel();
-      this.game.freezeSimulation();
+
+      // 2. Create the "Ready?" UI elements
+      const textColor = ThemeSystem.getInstance().getThemeColors().primary;
+      this.game.createReadyToStartUI(textColor);
+
+      // Freeze all entities with a velocity
+      const entitiesToFreeze = this.entityManager.queryEntities([
+        "VelocityComponent",
+      ]);
+
+      for (const entity of entitiesToFreeze) {
+        this.entityManager.addComponent(entity, new FrozenComponent());
+      }
 
       // 3. Start the "out" transition, centered on the new player position
       const player = this.entityManager.queryEntities([
         "PlayerTagComponent",
       ])[0];
+
       if (player !== undefined) {
         const playerPosition = this.entityManager.getComponent(
           player,
           "PositionComponent"
         ) as PositionComponent;
+
         this.eventBus.publish("start-transition-out", {
           center: playerPosition.position,
         });
       }
+
       console.log("Transition start out...");
     } else if (this.transitionPhase === "out" && this.isTransitionFinished) {
       console.log("Transition out finished.");
+
       // The "out" phase is over, the level is visible, start playing
       this.eventBus.publish(
         "changeState",
@@ -74,8 +91,16 @@ export class TransitionState extends State {
   private handleTransitionComplete(event: { direction: "in" | "out" }) {
     if (event.direction === this.transitionPhase) {
       this.isTransitionFinished = true;
+
+      if (event.direction === "in") {
+        console.log("Transition in complete in event handler.");
+        // this.game.cleanup();
+        // this.game.nextLevel();
+        // this.game.loadLevel();
+        // this.game.freezeSimulation();
+      }
       if (event.direction === "out") {
-        this.game.unfreezeSimulation();
+        //   this.game.unfreezeSimulation();
       }
     }
   }
