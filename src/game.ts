@@ -216,17 +216,6 @@ export class Game {
     this.eventBus.publish("changeState", new ChangeStateEvent("playing"));
   }
 
-  public freeze() {
-    this.isFrozen = true;
-    this.audioSystem.suspend();
-  }
-
-  public unfreeze() {
-    this.isFrozen = false;
-    this.audioSystem.resume();
-    this.timeSystem.reset();
-  }
-
   public nextLevel() {
     this.currentLevel++;
   }
@@ -320,12 +309,19 @@ export class Game {
     return { wall: wallEntity, uiElements: [startMessage] };
   }
 
-  public freezeSimulation() {
+  // Freeze all systems except the transition system
+  public freezeSimulation(stopAudio = false) {
     this.isFrozen = true;
+    if (stopAudio) {
+      this.audioSystem.suspend();
+    }
   }
 
-  public unfreezeSimulation() {
+  public unfreezeSimulation(resumeAudio = false) {
     this.isFrozen = false;
+    if (resumeAudio) {
+      this.audioSystem.resume();
+    }
     this.timeSystem.reset();
   }
 

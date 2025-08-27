@@ -68,9 +68,9 @@ export class GameStateSystem {
       currentState instanceof PlayingState
     ) {
       if (isVisible) {
-        this.game.unfreeze();
+        this.game.unfreezeSimulation(true);
       } else {
-        this.game.freeze();
+        this.game.freezeSimulation(true);
       }
     } else if (currentState instanceof ReadyToStartState) {
       if (isVisible) {
