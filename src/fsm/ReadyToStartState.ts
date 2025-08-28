@@ -24,11 +24,8 @@ export class ReadyToStartState extends State {
   private particleEntities: Entity[] = [];
   private wallEntity: Entity | null = null;
   private readyToStartUiEntities: Entity[] = [];
-  private textColor: string;
-
   constructor(game: Game) {
     super(game);
-    this.textColor = ThemeSystem.getInstance().getThemeColors().primary;
   }
 
   public enter(previousStateName?: string | null): void {
@@ -37,12 +34,19 @@ export class ReadyToStartState extends State {
     this.eventBus.subscribe("keyDown", this.handleKeyDown);
     this.eventBus.subscribe("themeChanged", this.handleThemeChange);
 
-    if (previousStateName !== "transition") {
-      this.createLevelEntities();
+    if (previousStateName === "transition") return;
+    // if (previousStateName === "mainMenu") {
+    const setup = this.game.loadLevelSetup();
+    if (!setup || setup.wall === -1) {
+      // Handle level not found
+      this.eventBus.publish("changeState", new ChangeStateEvent("mainMenu"));
+      return;
     }
-    const { wall, uiElements } = this.game.createReadyToStartUI(this.textColor);
-    this.wallEntity = wall;
-    this.readyToStartUiEntities = uiElements;
+    this.wallEntity = setup.wall;
+    this.readyToStartUiEntities = setup.uiElements;
+    this.levelEntities = setup.levelEntities;
+    this.particleEntities = setup.particleEntities;
+    // }
   }
 
   public exit(nextState?: string): void {
@@ -89,10 +93,16 @@ export class ReadyToStartState extends State {
     this.readyToStartUiEntities = [];
 
     // Re-create entities
-    this.createLevelEntities();
-    const { wall, uiElements } = this.game.createReadyToStartUI(this.textColor);
-    this.wallEntity = wall;
-    this.readyToStartUiEntities = uiElements;
+    const setup = this.game.loadLevelSetup();
+    if (!setup || setup.wall === -1) {
+      // Handle level not found
+      this.eventBus.publish("changeState", new ChangeStateEvent("mainMenu"));
+      return;
+    }
+    this.wallEntity = setup.wall;
+    this.readyToStartUiEntities = setup.uiElements;
+    this.levelEntities = setup.levelEntities;
+    this.particleEntities = setup.particleEntities;
   }
 
   private handleKeyDown = (event: KeyDownEvent) => {
@@ -107,88 +117,15 @@ export class ReadyToStartState extends State {
     this.eventBus.publish("changeState", new ChangeStateEvent("playing"));
   };
 
-  private createLevelEntities(): void {
-    const canvas = this.game.getCanvas();
-    const { width, height } = canvas;
-
-    const levelConfig = levels[this.game.currentLevel];
-
-    const playerConfig = levelConfig.player;
-    const player = createEntityFromConfig(
-      this.entityManager,
-      this.game.getAssetManager(),
-      playerConfig,
-      width,
-      height
-    );
-    this.player = player;
-    const clickable = this.entityManager.getComponent<ClickableComponent>(
-      this.player,
-      "ClickableComponent"
-    );
-    if (clickable) {
-      clickable.onClick = this.startGame.bind(this);
-    }
-    this.levelEntities.push(this.player);
-
-    const goalConfig = levelConfig.goal;
-    const goal = createEntityFromConfig(
-      this.entityManager,
-      this.game.getAssetManager(),
-      goalConfig,
-      width,
-      height
-    );
-    this.levelEntities.push(goal);
-
-    // Creating guardians and adding them to local levelEntities
-    const { count } = levelConfig.guardians;
-    const spaceBetween = (Math.PI * 2) / count;
-    for (let i = 0; i < count; i++) {
-      const angle = i * spaceBetween;
-      const goalRender = this.entityManager.getComponent(
-        goal,
-        "RenderComponent"
-      ) as RenderComponent;
-      // const initialDistance = goalRender.radius;
-      const initialDistance = gameConfig.guardians.radius;
-      const maxDistance = goalRender.radius + gameConfig.guardians.orbitRadius;
-      const guardian = createGuardian(
-        this.entityManager,
-        goal,
-        initialDistance,
-        angle,
-        maxDistance
-      );
-      this.levelEntities.push(guardian);
-    }
-
-    levelConfig.particles.forEach((entityConfig) => {
-      const entity = createEntityFromConfig(
-        this.entityManager,
-        this.game.getAssetManager(),
-        entityConfig,
-        width,
-        height
-      );
-      this.particleEntities.push(entity);
-    });
-  }
-
   private handleThemeChange = (event: ThemeChangedEvent) => {
-    this.textColor = event.theme.primary;
-    this.updateTextComponentColor();
-  };
-
-  private updateTextComponentColor(): void {
     this.readyToStartUiEntities.forEach((entity) => {
       const textComponent = this.entityManager.getComponent<TextComponent>(
         entity,
         "TextComponent"
       );
       if (textComponent) {
-        textComponent.color = this.textColor;
+        textComponent.color = event.theme.primary;
       }
     });
-  }
+  };
 }

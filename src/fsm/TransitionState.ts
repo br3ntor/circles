@@ -45,11 +45,7 @@ export class TransitionState extends State {
       // 1. Load the new level data (player position, etc.)
       this.game.cleanup();
       this.game.nextLevel();
-      this.game.loadLevel();
-
-      // 2. Create the "Ready?" UI elements
-      const textColor = ThemeSystem.getInstance().getThemeColors().primary;
-      this.game.createReadyToStartUI(textColor);
+      this.game.loadLevelSetup();
 
       // Freeze all entities with a velocity
       const entitiesToFreeze = this.entityManager.queryEntities([

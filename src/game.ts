@@ -4,6 +4,7 @@ import {
   ClickableComponent,
   ImageComponent,
   PositionComponent,
+  RenderComponent,
   UIComponent,
   PersistentUIComponent,
   TextComponent,
@@ -194,6 +195,7 @@ export class Game {
   }
 
   public cleanup() {
+    console.log("Cleaning up entities...");
     const entitiesToKeep = this.entityManager.queryEntities([
       "PersistentUIComponent",
     ]);
@@ -220,23 +222,32 @@ export class Game {
     this.currentLevel++;
   }
 
-  public loadLevel() {
+  public loadLevelSetup() {
+    console.log("Loading level setup...");
     const levelConfig = levels[this.currentLevel];
     if (!levelConfig) {
       console.error("Level not found:", this.currentLevel);
-      // Maybe handle game completion here
-      return;
+      return {
+        wall: -1,
+        uiElements: [],
+        levelEntities: [],
+        particleEntities: [],
+      };
     }
+
+    const levelEntities: Entity[] = [];
+    const particleEntities: Entity[] = [];
 
     // Create player
     if (levelConfig.player) {
-      createEntityFromConfig(
+      const player = createEntityFromConfig(
         this.entityManager,
         this.assetManager,
         levelConfig.player,
         this.canvas.width,
         this.canvas.height
       );
+      levelEntities.push(player);
     }
 
     // Create goal
@@ -247,6 +258,7 @@ export class Game {
       this.canvas.width,
       this.canvas.height
     );
+    levelEntities.push(goal);
 
     // Create guardians
     if (levelConfig.guardians) {
@@ -254,8 +266,21 @@ export class Game {
       const spaceBetween = 1 / guardianCount;
       let angle = 0;
       for (let i = 0; i < guardianCount; i++) {
-        const distance = 50; // Or get from config
-        createGuardian(this.entityManager, goal, distance, angle * Math.PI * 2);
+        const goalRender = this.entityManager.getComponent(
+          goal,
+          "RenderComponent"
+        ) as RenderComponent;
+        const initialDistance = gameConfig.guardians.radius;
+        const maxDistance =
+          goalRender.radius + gameConfig.guardians.orbitRadius;
+        const guardian = createGuardian(
+          this.entityManager,
+          goal,
+          initialDistance,
+          angle * Math.PI * 2,
+          maxDistance
+        );
+        levelEntities.push(guardian);
         angle += spaceBetween;
       }
     }
@@ -263,13 +288,14 @@ export class Game {
     // Create particles
     if (levelConfig.particles) {
       for (const particleConfig of levelConfig.particles) {
-        createEntityFromConfig(
+        const particle = createEntityFromConfig(
           this.entityManager,
           this.assetManager,
           particleConfig,
           this.canvas.width,
           this.canvas.height
         );
+        particleEntities.push(particle);
       }
     }
 
@@ -277,12 +303,7 @@ export class Game {
     if (levelConfig.music) {
       this.audioSystem.playMusic(levelConfig.music);
     }
-  }
 
-  public createReadyToStartUI(textColor: string): {
-    wall: Entity;
-    uiElements: Entity[];
-  } {
     const wallEntity = this.entityManager.createEntity();
     this.entityManager.addComponent(wallEntity, new WallComponent());
     this.entityManager.addComponent(
@@ -302,11 +323,16 @@ export class Game {
       new TextComponent(
         gameConfig.ui.startMessage,
         gameConfig.ui.startFont,
-        textColor
+        ThemeSystem.getInstance().getThemeColors().primary
       )
     );
 
-    return { wall: wallEntity, uiElements: [startMessage] };
+    return {
+      wall: wallEntity,
+      uiElements: [startMessage],
+      levelEntities,
+      particleEntities,
+    };
   }
 
   // Freeze all systems except the transition system
