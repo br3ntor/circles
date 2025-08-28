@@ -1,9 +1,7 @@
 import { State } from "./State";
-// import { Game } from "../game";
 import { PositionComponent } from "../components";
 import { ChangeStateEvent } from "../events/GameEvents";
 import { FrozenComponent } from "../components/FrozenComponent";
-import { ThemeSystem } from "../systems/ThemeSystem";
 
 export class TransitionState extends State {
   public transitionPhase: "in" | "out" = "in";
@@ -87,16 +85,9 @@ export class TransitionState extends State {
   private handleTransitionComplete(event: { direction: "in" | "out" }) {
     if (event.direction === this.transitionPhase) {
       this.isTransitionFinished = true;
-
       if (event.direction === "in") {
-        console.log("Transition in complete in event handler.");
-        // this.game.cleanup();
-        // this.game.nextLevel();
-        // this.game.loadLevel();
-        // this.game.freezeSimulation();
       }
       if (event.direction === "out") {
-        //   this.game.unfreezeSimulation();
       }
     }
   }

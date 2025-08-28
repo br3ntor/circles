@@ -4,22 +4,13 @@ import { ChangeStateEvent } from "../events/GameEvents";
 import { ThemeChangedEvent } from "../events/ThemeEvents";
 import { KeyDownEvent } from "../events/InputEvents";
 import { Entity } from "../core/EntityManager";
-import {
-  ClickableComponent,
-  PositionComponent,
-  RenderComponent,
-} from "../components";
 import { TextComponent } from "../components/TextComponent";
-import { gameConfig } from "../config/game-config";
-import { Vector2 } from "../lib/Vector2";
-import { levels } from "../config/ecs/level-configs";
-import { createEntityFromConfig } from "../entity-factories/createEntity";
-import { createGuardian } from "../entity-factories/createGuardian";
-import { ThemeSystem } from "../systems/ThemeSystem";
-import { WallComponent } from "../components/wall/WallComponent";
 
+/**
+ * You see, I dont like these entity categories,
+ */
 export class ReadyToStartState extends State {
-  private player: Entity | null = null;
+  // private player: Entity | null = null;
   private levelEntities: Entity[] = [];
   private particleEntities: Entity[] = [];
   private wallEntity: Entity | null = null;
@@ -34,8 +25,10 @@ export class ReadyToStartState extends State {
     this.eventBus.subscribe("keyDown", this.handleKeyDown);
     this.eventBus.subscribe("themeChanged", this.handleThemeChange);
 
+    // Go no further if previous state is transition.
     if (previousStateName === "transition") return;
-    // if (previousStateName === "mainMenu") {
+
+    // I Think we'll only ever enter this state from main menu.
     const setup = this.game.loadLevelSetup();
     if (!setup || setup.wall === -1) {
       // Handle level not found
@@ -46,7 +39,6 @@ export class ReadyToStartState extends State {
     this.readyToStartUiEntities = setup.uiElements;
     this.levelEntities = setup.levelEntities;
     this.particleEntities = setup.particleEntities;
-    // }
   }
 
   public exit(nextState?: string): void {
