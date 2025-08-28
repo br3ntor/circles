@@ -34,6 +34,7 @@ import { Vector2 } from "./lib/Vector2";
 import { levels } from "./config/ecs/level-configs";
 import { createEntityFromConfig } from "./entity-factories/createEntity";
 import { createGuardian } from "./entity-factories/createGuardian";
+import { LevelSetup } from "./types/level-setup";
 
 export class Game {
   private canvas: HTMLCanvasElement;
@@ -222,52 +223,57 @@ export class Game {
     this.currentLevel++;
   }
 
-  public loadLevelSetup() {
+  public loadLevelSetup(): LevelSetup | null {
     console.log("Loading level setup...");
     const levelConfig = levels[this.currentLevel];
     if (!levelConfig) {
       console.error("Level not found:", this.currentLevel);
-      return {
-        wall: -1,
-        uiElements: [],
-        levelEntities: [],
-        particleEntities: [],
-      };
+      return null;
     }
 
-    const levelEntities: Entity[] = [];
     const particleEntities: Entity[] = [];
+    let playerEntity: Entity;
+    let goalEntity: Entity;
+    const guardianEntities: Entity[] = [];
 
     // Create player
     if (levelConfig.player) {
-      const player = createEntityFromConfig(
+      playerEntity = createEntityFromConfig(
         this.entityManager,
         this.assetManager,
         levelConfig.player,
         this.canvas.width,
         this.canvas.height
       );
-      levelEntities.push(player);
+    } else {
+      // Handle the case where player is not defined in the config
+      // For now, let's throw an error or return null
+      console.error("Player config is missing for the current level");
+      return null;
     }
 
     // Create goal
-    const goal = createEntityFromConfig(
-      this.entityManager,
-      this.assetManager,
-      levelConfig.goal,
-      this.canvas.width,
-      this.canvas.height
-    );
-    levelEntities.push(goal);
+    if (levelConfig.goal) {
+      goalEntity = createEntityFromConfig(
+        this.entityManager,
+        this.assetManager,
+        levelConfig.goal,
+        this.canvas.width,
+        this.canvas.height
+      );
+    } else {
+      console.error("Goal config is missing for the current level");
+      return null;
+    }
 
     // Create guardians
-    if (levelConfig.guardians) {
+    if (levelConfig.guardians && goalEntity) {
       const guardianCount = levelConfig.guardians.count;
       const spaceBetween = 1 / guardianCount;
       let angle = 0;
       for (let i = 0; i < guardianCount; i++) {
         const goalRender = this.entityManager.getComponent(
-          goal,
+          goalEntity,
           "RenderComponent"
         ) as RenderComponent;
         const initialDistance = gameConfig.guardians.radius;
@@ -275,12 +281,12 @@ export class Game {
           goalRender.radius + gameConfig.guardians.orbitRadius;
         const guardian = createGuardian(
           this.entityManager,
-          goal,
+          goalEntity,
           initialDistance,
           angle * Math.PI * 2,
           maxDistance
         );
-        levelEntities.push(guardian);
+        guardianEntities.push(guardian);
         angle += spaceBetween;
       }
     }
@@ -311,15 +317,15 @@ export class Game {
       new PositionComponent(new Vector2(0, 0))
     );
 
-    const startMessage = this.entityManager.createEntity();
+    const startMessageEntity = this.entityManager.createEntity();
     this.entityManager.addComponent(
-      startMessage,
+      startMessageEntity,
       new PositionComponent(
         new Vector2(this.canvas.width / 2, this.canvas.height - 200)
       )
     );
     this.entityManager.addComponent(
-      startMessage,
+      startMessageEntity,
       new TextComponent(
         gameConfig.ui.startMessage,
         gameConfig.ui.startFont,
@@ -328,10 +334,12 @@ export class Game {
     );
 
     return {
-      wall: wallEntity,
-      uiElements: [startMessage],
-      levelEntities,
+      wallEntity,
+      startMessageEntity,
       particleEntities,
+      playerEntity,
+      goalEntity,
+      guardianEntities,
     };
   }
 

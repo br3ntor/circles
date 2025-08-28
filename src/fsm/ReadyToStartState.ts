@@ -10,11 +10,12 @@ import { TextComponent } from "../components/TextComponent";
  * You see, I dont like these entity categories,
  */
 export class ReadyToStartState extends State {
-  // private player: Entity | null = null;
-  private levelEntities: Entity[] = [];
   private particleEntities: Entity[] = [];
   private wallEntity: Entity | null = null;
-  private readyToStartUiEntities: Entity[] = [];
+  private startMessageEntity: Entity | null = null;
+  private playerEntity: number | null = null;
+  private goalEntity: Entity | null = null;
+  private guardianEntities: Entity[] = [];
   constructor(game: Game) {
     super(game);
   }
@@ -30,15 +31,17 @@ export class ReadyToStartState extends State {
 
     // I Think we'll only ever enter this state from main menu.
     const setup = this.game.loadLevelSetup();
-    if (!setup || setup.wall === -1) {
+    if (!setup) {
       // Handle level not found
       this.eventBus.publish("changeState", new ChangeStateEvent("mainMenu"));
       return;
     }
-    this.wallEntity = setup.wall;
-    this.readyToStartUiEntities = setup.uiElements;
-    this.levelEntities = setup.levelEntities;
+    this.wallEntity = setup.wallEntity;
+    this.startMessageEntity = setup.startMessageEntity;
     this.particleEntities = setup.particleEntities;
+    this.playerEntity = setup.playerEntity;
+    this.goalEntity = setup.goalEntity ?? null;
+    this.guardianEntities = setup.guardianEntities;
   }
 
   public exit(nextState?: string): void {
@@ -52,16 +55,21 @@ export class ReadyToStartState extends State {
       this.entityManager.destroyEntity(this.wallEntity);
     }
 
-    this.readyToStartUiEntities.forEach((entity) => {
-      this.entityManager.destroyEntity(entity);
-    });
-    this.readyToStartUiEntities = [];
+    if (this.startMessageEntity) {
+      this.entityManager.destroyEntity(this.startMessageEntity);
+    }
 
     if (nextState === "mainMenu") {
-      this.levelEntities.forEach((entity) => {
+      if (this.playerEntity) {
+        this.entityManager.destroyEntity(this.playerEntity);
+      }
+      if (this.goalEntity) {
+        this.entityManager.destroyEntity(this.goalEntity);
+      }
+      this.guardianEntities.forEach((entity) => {
         this.entityManager.destroyEntity(entity);
       });
-      this.levelEntities = [];
+      this.guardianEntities = [];
     }
   }
 
@@ -69,32 +77,39 @@ export class ReadyToStartState extends State {
 
   public onResize(width: number, height: number): void {
     // Clean up existing entities
-    this.levelEntities.forEach((entity) => {
+    if (this.playerEntity) {
+      this.entityManager.destroyEntity(this.playerEntity);
+    }
+    if (this.goalEntity) {
+      this.entityManager.destroyEntity(this.goalEntity);
+    }
+    this.guardianEntities.forEach((entity) => {
       this.entityManager.destroyEntity(entity);
     });
-    this.levelEntities = [];
+    this.guardianEntities = [];
 
     this.particleEntities.forEach((entity) => {
       this.entityManager.destroyEntity(entity);
     });
     this.particleEntities = [];
 
-    this.readyToStartUiEntities.forEach((entity) => {
-      this.entityManager.destroyEntity(entity);
-    });
-    this.readyToStartUiEntities = [];
+    if (this.startMessageEntity) {
+      this.entityManager.destroyEntity(this.startMessageEntity);
+    }
 
     // Re-create entities
     const setup = this.game.loadLevelSetup();
-    if (!setup || setup.wall === -1) {
+    if (!setup) {
       // Handle level not found
       this.eventBus.publish("changeState", new ChangeStateEvent("mainMenu"));
       return;
     }
-    this.wallEntity = setup.wall;
-    this.readyToStartUiEntities = setup.uiElements;
-    this.levelEntities = setup.levelEntities;
+    this.wallEntity = setup.wallEntity;
+    this.startMessageEntity = setup.startMessageEntity;
     this.particleEntities = setup.particleEntities;
+    this.playerEntity = setup.playerEntity;
+    this.goalEntity = setup.goalEntity ?? null;
+    this.guardianEntities = setup.guardianEntities;
   }
 
   private handleKeyDown = (event: KeyDownEvent) => {
@@ -110,14 +125,14 @@ export class ReadyToStartState extends State {
   };
 
   private handleThemeChange = (event: ThemeChangedEvent) => {
-    this.readyToStartUiEntities.forEach((entity) => {
+    if (this.startMessageEntity) {
       const textComponent = this.entityManager.getComponent<TextComponent>(
-        entity,
+        this.startMessageEntity,
         "TextComponent"
       );
       if (textComponent) {
         textComponent.color = event.theme.primary;
       }
-    });
+    }
   };
 }
