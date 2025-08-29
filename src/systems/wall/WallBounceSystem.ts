@@ -1,4 +1,4 @@
-import { EntityManager } from "../../core/EntityManager";
+import { IGameContext } from "../../core/GameContext";
 import {
   PositionComponent,
   VelocityComponent,
@@ -6,17 +6,10 @@ import {
 } from "../../components";
 import { System } from "../System";
 import { SystemContext } from "../../core/SystemContext";
-import { EventBus } from "../../core/EventBus";
-import { AssetManager } from "../../managers/AssetManager";
 
 export class WallBounceSystem extends System {
-  constructor(
-    entityManager: EntityManager,
-    eventBus: EventBus,
-    canvas: HTMLCanvasElement,
-    assetManager: AssetManager
-  ) {
-    super(entityManager, eventBus, canvas, assetManager);
+  constructor(context: IGameContext) {
+    super(context);
   }
 
   public update(context: SystemContext): void {

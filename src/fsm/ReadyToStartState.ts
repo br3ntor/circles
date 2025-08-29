@@ -1,4 +1,5 @@
 import { State } from "./State";
+import { IGameContext } from "../core/GameContext";
 import { Game } from "../game";
 import { ChangeStateEvent } from "../events/GameEvents";
 import { ThemeChangedEvent } from "../events/ThemeEvents";
@@ -16,8 +17,8 @@ export class ReadyToStartState extends State {
   private playerEntity: number | null = null;
   private goalEntity: Entity | null = null;
   private guardianEntities: Entity[] = [];
-  constructor(game: Game) {
-    super(game);
+  constructor(game: Game, context: IGameContext) {
+    super(game, context);
   }
 
   public enter(previousStateName?: string | null): void {
@@ -30,7 +31,7 @@ export class ReadyToStartState extends State {
     if (previousStateName === "transition") return;
 
     // I Think we'll only ever enter this state from main menu.
-    const setup = this.game.loadLevelSetup();
+    const setup = this.game.getLevelManager().loadLevelSetup();
     if (!setup) {
       // Handle level not found
       this.eventBus.publish("changeState", new ChangeStateEvent("mainMenu"));
@@ -98,7 +99,7 @@ export class ReadyToStartState extends State {
     }
 
     // Re-create entities
-    const setup = this.game.loadLevelSetup();
+    const setup = this.game.getLevelManager().loadLevelSetup();
     if (!setup) {
       // Handle level not found
       this.eventBus.publish("changeState", new ChangeStateEvent("mainMenu"));

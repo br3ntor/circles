@@ -1,5 +1,6 @@
 import { State } from "./State";
 import { Game } from "../game";
+import { IGameContext } from "../core/GameContext";
 import { ChangeStateEvent } from "../events/GameEvents";
 import { KeyDownEvent } from "../events/InputEvents";
 import { Entity } from "../core/EntityManager";
@@ -17,8 +18,8 @@ export class PausedState extends State {
   public previousState: State | null = null;
   private pausedUiEntities: Entity[] = [];
 
-  constructor(game: Game, previousState: State) {
-    super(game);
+  constructor(game: Game, context: IGameContext, previousState: State) {
+    super(game, context);
     this.previousState = previousState;
   }
 
@@ -62,7 +63,7 @@ export class PausedState extends State {
     this.eventBus.publish("playSound", { name: "menu-select" });
     this.eventBus.subscribe("keyDown", this.handleKeyDown);
 
-    const canvas = this.game.getCanvas();
+    const canvas = this.context.canvas;
 
     // Paused Text
     const pausedText = this.entityManager.createEntity();
@@ -116,7 +117,7 @@ export class PausedState extends State {
   }
 
   public update(deltaTime: number, time: number): void {
-    const canvas = this.game.getCanvas();
+    const canvas = this.context.canvas;
     const ctx = canvas.getContext("2d")!;
     ctx.fillStyle = gameConfig.theme.dark.pause; // This should come from a theme manager later
     ctx.fillRect(0, 0, canvas.width, canvas.height);

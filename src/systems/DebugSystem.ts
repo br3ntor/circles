@@ -2,9 +2,6 @@ import { GUI } from "lil-gui";
 import Stats from "stats.js";
 import { debugSettings } from "../config/debug-settings";
 import { System } from "./System";
-import { EntityManager } from "../core/EntityManager";
-import { EventBus } from "../core/EventBus";
-import { AssetManager } from "../managers/AssetManager";
 import { SystemContext } from "../core/SystemContext";
 import { PositionComponent } from "../components/core/PositionComponent";
 import { VelocityComponent } from "../components/core/VelocityComponent";
@@ -12,20 +9,15 @@ import { CollisionSystem } from "./CollisionSystem";
 import { EmitterComponent } from "../components/EmitterComponent";
 import { LifetimeComponentConfig } from "../entity-factories/types";
 import { Quadtree } from "../lib/Quadtree";
+import { IGameContext } from "../core/GameContext";
 
 class DebugSystem extends System {
   private gui: GUI;
   private stats: Stats;
   private collisionSystem: CollisionSystem;
 
-  constructor(
-    manager: EntityManager,
-    eventBus: EventBus,
-    canvas: HTMLCanvasElement,
-    assetManager: AssetManager,
-    collisionSystem: CollisionSystem
-  ) {
-    super(manager, eventBus, canvas, assetManager);
+  constructor(context: IGameContext, collisionSystem: CollisionSystem) {
+    super(context);
     this.collisionSystem = collisionSystem;
 
     this.gui = new GUI();

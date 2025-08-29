@@ -1,4 +1,5 @@
 import { Game } from "../game";
+import { IGameContext } from "../core/GameContext";
 import { MenuState } from "./MenuState";
 import { ChangeStateEvent } from "../events/GameEvents";
 import { MenuOptionHoveredEvent } from "../events/UIEvents";
@@ -21,8 +22,8 @@ export class MainMenuState extends MenuState {
   private _selectedOption = 0;
   private titleEntity!: Entity;
 
-  constructor(game: Game) {
-    super(game);
+  constructor(game: Game, context: IGameContext) {
+    super(game, context);
   }
 
   private get selectedOption(): number {
@@ -62,7 +63,7 @@ export class MainMenuState extends MenuState {
   }
 
   protected createUI(): void {
-    const canvas = this.game.getCanvas();
+    const canvas = this.context.canvas;
 
     // Title
     const title = this.entityManager.createEntity();

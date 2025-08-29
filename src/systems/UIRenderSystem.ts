@@ -1,4 +1,3 @@
-import { EntityManager } from "../core/EntityManager";
 import {
   PositionComponent,
   TextComponent,
@@ -6,28 +5,21 @@ import {
   RenderComponent,
 } from "../components";
 import { FadeComponent } from "../components/FadeComponent";
-import { EventBus } from "../core/EventBus";
 import { ThemeSystem } from "./ThemeSystem";
 import { ThemeChangedEvent } from "../events/ThemeEvents";
 import { MuteStateChangedEvent } from "../events/AudioEvents";
 import { AudioSystem } from "./AudioSystem";
-import { AssetManager } from "../managers/AssetManager";
 import { System } from "./System";
 import { SystemContext } from "../core/SystemContext";
+import { IGameContext } from "../core/GameContext";
 
 export class UIRenderSystem extends System {
   private themeSystem: ThemeSystem;
   private audioSystem: AudioSystem;
 
-  constructor(
-    entityManager: EntityManager,
-    eventBus: EventBus,
-    canvas: HTMLCanvasElement,
-    audioSystem: AudioSystem,
-    assetManager: AssetManager
-  ) {
-    super(entityManager, eventBus, canvas, assetManager);
-    this.audioSystem = audioSystem;
+  constructor(context: IGameContext) {
+    super(context);
+    this.audioSystem = context.audioSystem;
     this.themeSystem = ThemeSystem.getInstance();
     this.eventBus.subscribe("themeChanged", this.handleThemeChange.bind(this));
     this.eventBus.subscribe(

@@ -1,4 +1,5 @@
 import { Game } from "../game";
+import { IGameContext } from "../core/GameContext";
 import { Entity } from "../core/EntityManager";
 import { State } from "./State";
 import { levels } from "../config/ecs/level-configs";
@@ -9,8 +10,8 @@ export abstract class MenuState extends State {
   protected static backgroundEntities: Entity[] = [];
   protected uiEntities: Entity[] = [];
 
-  constructor(game: Game) {
-    super(game);
+  constructor(game: Game, context: IGameContext) {
+    super(game, context);
   }
 
   public enter(previousStateName?: string | null): void {
@@ -49,7 +50,7 @@ export abstract class MenuState extends State {
 
     level.particles.forEach((config: EntityConfig) => {
       if (config) {
-        const canvas = this.game.getCanvas();
+        const canvas = this.context.canvas;
         const entity = createEntityFromConfig(
           this.entityManager,
           this.assetManager,

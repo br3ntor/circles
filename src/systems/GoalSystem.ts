@@ -1,7 +1,5 @@
-import { EntityManager } from "../core/EntityManager";
-import { EventBus } from "../core/EventBus";
+import { IGameContext } from "../core/GameContext";
 import { System } from "./System";
-import { AssetManager } from "../managers/AssetManager";
 // import { PlayerTagComponent } from "../components/PlayerTagComponent";
 import { GoalComponent } from "../components/GoalComponent";
 import { PositionComponent } from "../components/core/PositionComponent";
@@ -11,13 +9,8 @@ import { FrozenComponent } from "../components/FrozenComponent";
 // import { VelocityComponent } from "../components/core/VelocityComponent";
 
 export class GoalSystem extends System {
-  constructor(
-    entityManager: EntityManager,
-    eventBus: EventBus,
-    canvas: HTMLCanvasElement,
-    assetManager: AssetManager
-  ) {
-    super(entityManager, eventBus, canvas, assetManager);
+  constructor(context: IGameContext) {
+    super(context);
   }
 
   /**

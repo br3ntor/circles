@@ -1,5 +1,6 @@
 import { MenuState } from "./MenuState";
 import { Game } from "../game";
+import { IGameContext } from "../core/GameContext";
 import { ChangeStateEvent } from "../events/GameEvents";
 import { KeyDownEvent } from "../events/InputEvents";
 import { PositionComponent } from "../components";
@@ -18,8 +19,8 @@ export class LeaderboardState extends MenuState {
     { name: "Player 5", score: 600 },
   ];
 
-  constructor(game: Game) {
-    super(game);
+  constructor(game: Game, context: IGameContext) {
+    super(game, context);
   }
 
   public enter(previousStateName?: string | null): void {
@@ -37,7 +38,7 @@ export class LeaderboardState extends MenuState {
   }
 
   protected createUI(): void {
-    const canvas = this.game.getCanvas();
+    const canvas = this.context.canvas;
 
     // Title
     const title = this.entityManager.createEntity();

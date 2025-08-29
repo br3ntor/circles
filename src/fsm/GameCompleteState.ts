@@ -1,5 +1,6 @@
 import { State } from "./State";
 import { Game } from "../game";
+import { IGameContext } from "../core/GameContext";
 import { ChangeStateEvent } from "../events/GameEvents";
 import { KeyDownEvent, ClickEvent } from "../events/InputEvents";
 import { Entity } from "../core/EntityManager";
@@ -14,8 +15,8 @@ export class GameCompleteState extends State {
   private gameCompleteUiEntities: Entity[] = [];
   private scoreManager: ScoreSystem;
 
-  constructor(game: Game) {
-    super(game);
+  constructor(game: Game, context: IGameContext) {
+    super(game, context);
     this.scoreManager = ScoreSystem.getInstance();
   }
 
@@ -24,7 +25,7 @@ export class GameCompleteState extends State {
     this.eventBus.subscribe("keyDown", this.handleKeyDown);
     this.eventBus.subscribe("click", this.handleClick);
 
-    const canvas = this.game.getCanvas();
+    const canvas = this.context.canvas;
     const score = this.scoreManager.calculateScore();
     const totalTime = this.scoreManager.getTotalTime();
     const formattedTotalTime = this.formatTime(totalTime);
@@ -111,7 +112,7 @@ export class GameCompleteState extends State {
   }
 
   public update(deltaTime: number, time: number): void {
-    const canvas = this.game.getCanvas();
+    const canvas = this.context.canvas;
     const ctx = canvas.getContext("2d")!;
     ctx.fillStyle = `rgba(0, 0, 0, ${this.fadeAlpha * 0.5})`; // Fade out the game world
     ctx.fillRect(0, 0, canvas.width, canvas.height);

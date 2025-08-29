@@ -1,5 +1,6 @@
 import { State } from "./State";
 import { Game } from "../game";
+import { IGameContext } from "../core/GameContext";
 import { ChangeStateEvent } from "../events/GameEvents";
 import { KeyDownEvent, ClickEvent } from "../events/InputEvents";
 import { Entity } from "../core/EntityManager";
@@ -16,8 +17,8 @@ export class GameOverState extends State {
   private collidedEntity: Entity | null = null;
   private canRestart = false;
 
-  constructor(game: Game, collidedEntity: Entity) {
-    super(game);
+  constructor(game: Game, context: IGameContext, collidedEntity: Entity) {
+    super(game, context);
     this.collidedEntity = collidedEntity;
   }
 
@@ -41,7 +42,7 @@ export class GameOverState extends State {
       );
     }
 
-    const canvas = this.game.getCanvas();
+    const canvas = this.context.canvas;
 
     // "YOU DIED" text
     const gameOverText = this.entityManager.createEntity();

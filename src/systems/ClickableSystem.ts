@@ -1,22 +1,15 @@
-import { AssetManager } from "../managers/AssetManager";
-import { EntityManager } from "../core/EntityManager";
+import { IGameContext } from "../core/GameContext";
 import {
   ClickableComponent,
   BoundingBoxComponent,
   PositionComponent,
 } from "../components";
-import { EventBus } from "../core/EventBus";
 import { ClickEvent } from "../events/InputEvents";
 import { System } from "./System";
 
 export class ClickableSystem extends System {
-  constructor(
-    entityManager: EntityManager,
-    eventBus: EventBus,
-    canvas: HTMLCanvasElement,
-    assetManager: AssetManager
-  ) {
-    super(entityManager, eventBus, canvas, assetManager);
+  constructor(context: IGameContext) {
+    super(context);
     this.eventBus.subscribe("click", this.handleMouseClick.bind(this));
   }
 

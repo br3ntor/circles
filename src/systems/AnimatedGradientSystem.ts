@@ -1,20 +1,13 @@
-import { AssetManager } from "../managers/AssetManager";
-import { EntityManager } from "../core/EntityManager";
+import { IGameContext } from "../core/GameContext";
 import { AnimatedGradientComponent } from "../components/AnimatedGradientComponent";
 import { TextComponent } from "../components/TextComponent";
 import { getColorScheme } from "../config/color-schemes";
 import { System } from "./System";
 import { SystemContext } from "../core/SystemContext";
-import { EventBus } from "../core/EventBus";
 
 export class AnimatedGradientSystem extends System {
-  constructor(
-    entityManager: EntityManager,
-    eventBus: EventBus,
-    canvas: HTMLCanvasElement,
-    assetManager: AssetManager
-  ) {
-    super(entityManager, eventBus, canvas, assetManager);
+  constructor(context: IGameContext) {
+    super(context);
   }
 
   public update(context: SystemContext): void {

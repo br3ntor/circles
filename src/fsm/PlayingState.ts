@@ -1,4 +1,5 @@
 import { State } from "./State";
+import { IGameContext } from "../core/GameContext";
 import { Game } from "../game";
 import { ChangeStateEvent } from "../events/GameEvents";
 import { PlayMusicEvent } from "../events/AudioEvents";
@@ -16,8 +17,8 @@ export class PlayingState extends State {
   private timerEntity!: Entity;
   private scoreManager: ScoreSystem;
 
-  constructor(game: Game) {
-    super(game);
+  constructor(game: Game, context: IGameContext) {
+    super(game, context);
     this.scoreManager = ScoreSystem.getInstance();
   }
 
@@ -27,7 +28,7 @@ export class PlayingState extends State {
     this.eventBus.subscribe("collision", this.handleCollision);
 
     this.timer = new Timer();
-    const canvas = this.game.getCanvas();
+    const canvas = this.context.canvas;
 
     this.timerEntity = this.entityManager.createEntity();
     this.entityManager.addComponent(

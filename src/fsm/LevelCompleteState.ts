@@ -1,12 +1,13 @@
 import { State } from "./State";
 import { Game } from "../game";
+import { IGameContext } from "../core/GameContext";
 import { ChangeStateEvent } from "../events/GameEvents";
 import { GuardianComponent } from "../components/GuardianComponent";
 import { levels } from "../config/ecs/level-configs";
 
 export class LevelCompleteState extends State {
-  constructor(game: Game) {
-    super(game);
+  constructor(game: Game, context: IGameContext) {
+    super(game, context);
   }
 
   public enter(previousStateName?: string | null): void {
@@ -38,7 +39,7 @@ export class LevelCompleteState extends State {
     });
 
     if (allGuardiansReturned) {
-      if (this.game.currentLevel >= levels.length - 1) {
+      if (this.game.getLevelManager().currentLevel >= levels.length - 1) {
         this.eventBus.publish(
           "changeState",
           new ChangeStateEvent("gameComplete")

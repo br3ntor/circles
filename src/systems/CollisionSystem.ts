@@ -1,6 +1,5 @@
-import { AssetManager } from "../managers/AssetManager";
-import { EntityManager, Entity } from "../core/EntityManager";
-import { EventBus } from "../core/EventBus";
+import { IGameContext } from "../core/GameContext";
+import { Entity } from "../core/EntityManager";
 import {
   PositionComponent,
   VelocityComponent,
@@ -32,13 +31,8 @@ export class CollisionSystem extends System {
   private positionPool: Vector2[] = [];
   private poolIndex: number = 0;
 
-  constructor(
-    entityManager: EntityManager,
-    eventBus: EventBus,
-    canvas: HTMLCanvasElement,
-    assetManager: AssetManager
-  ) {
-    super(entityManager, eventBus, canvas, assetManager);
+  constructor(context: IGameContext) {
+    super(context);
     const boundary = {
       x: 0,
       y: 0,

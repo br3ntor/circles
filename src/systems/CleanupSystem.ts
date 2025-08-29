@@ -1,19 +1,11 @@
-import { AssetManager } from "../managers/AssetManager";
-import { EntityManager } from "../core/EntityManager";
+import { IGameContext } from "../core/GameContext";
 import { HealthComponent } from "../components";
 import { System } from "./System";
-
-import { EventBus } from "../core/EventBus";
 import { SystemContext } from "../core/SystemContext";
 
 export class CleanupSystem extends System {
-  constructor(
-    entityManager: EntityManager,
-    eventBus: EventBus,
-    canvas: HTMLCanvasElement,
-    assetManager: AssetManager
-  ) {
-    super(entityManager, eventBus, canvas, assetManager);
+  constructor(context: IGameContext) {
+    super(context);
   }
 
   public update(context: SystemContext): void {

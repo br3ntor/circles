@@ -1,23 +1,16 @@
+import { IGameContext } from "../core/GameContext";
 import {
   EmitterComponent,
   ParticleComponent,
   PositionComponent,
 } from "../components";
-import { EntityManager } from "../core/EntityManager";
 import { createEntityFromConfig } from "../entity-factories/createEntity";
 import { System } from "./System";
 import { SystemContext } from "../core/SystemContext";
-import { EventBus } from "../core/EventBus";
-import { AssetManager } from "../managers/AssetManager";
 
 export class EmitterSystem extends System {
-  constructor(
-    entityManager: EntityManager,
-    eventBus: EventBus,
-    canvas: HTMLCanvasElement,
-    assetManager: AssetManager
-  ) {
-    super(entityManager, eventBus, canvas, assetManager);
+  constructor(context: IGameContext) {
+    super(context);
   }
 
   public update(context: SystemContext): void {

@@ -1,12 +1,14 @@
-import type { Game } from "../game";
+import { IGameContext } from "../core/GameContext";
 import { AssetManager } from "../managers/AssetManager";
 import { AudioSystem } from "../systems/AudioSystem";
 import { EntityManager, Entity } from "../core/EntityManager";
 import { EventBus } from "../core/EventBus";
 import { ThemeSystem } from "../systems/ThemeSystem";
+import { Game } from "../game";
 
 export abstract class State {
   protected game: Game;
+  protected context: IGameContext;
   protected entityManager: EntityManager;
   protected eventBus: EventBus;
   protected audioSystem: AudioSystem;
@@ -17,12 +19,13 @@ export abstract class State {
   protected themeIconEntity!: Entity;
   protected uiEntities: Entity[] = [];
 
-  constructor(game: Game) {
+  constructor(game: Game, context: IGameContext) {
     this.game = game;
-    this.entityManager = game.getEntityManager();
-    this.eventBus = game.getEventBus();
-    this.audioSystem = game.getAudioSystem();
-    this.assetManager = game.getAssetManager();
+    this.context = context;
+    this.entityManager = context.entityManager;
+    this.eventBus = context.eventBus;
+    this.audioSystem = context.audioSystem;
+    this.assetManager = context.assetManager;
     this.themeManager = ThemeSystem.getInstance();
   }
 

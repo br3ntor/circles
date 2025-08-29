@@ -1,11 +1,9 @@
+import { IGameContext } from "../../core/GameContext";
 import { PositionComponent } from "../../components/core/PositionComponent";
 import { WallComponent } from "../../components/wall/WallComponent";
 import { SystemContext } from "../../core/SystemContext";
 import { RenderSystem } from "../core/RenderSystem";
 import { gameConfig } from "../../config/game-config";
-import { AssetManager } from "../../managers/AssetManager";
-import { EntityManager } from "../../core/EntityManager";
-import { EventBus } from "../../core/EventBus";
 import { ThemeChangedEvent } from "../../events/ThemeEvents";
 
 type Theme = typeof gameConfig.theme.light;
@@ -13,13 +11,8 @@ type Theme = typeof gameConfig.theme.light;
 export class WallRenderSystem extends RenderSystem {
   private theme: Theme;
 
-  constructor(
-    entityManager: EntityManager,
-    eventBus: EventBus,
-    canvas: HTMLCanvasElement,
-    assetManager: AssetManager
-  ) {
-    super(entityManager, eventBus, canvas, assetManager);
+  constructor(context: IGameContext) {
+    super(context);
     const themeName = gameConfig.theme.defaultTheme as keyof Omit<
       typeof gameConfig.theme,
       "defaultTheme"

@@ -15,11 +15,13 @@ import { LoadingState } from "../fsm/LoadingState";
 import { ReadyToStartState } from "../fsm/ReadyToStartState";
 import { TransitionState } from "../fsm/TransitionState";
 import { Game } from "../game";
+import { IGameContext } from "../core/GameContext";
 
 export class GameStateSystem {
   private stateMachine = new StateMachine();
   private states: { [key: string]: State } = {};
   private game: Game;
+  private context!: IGameContext;
   public entityManager: EntityManager;
 
   constructor(
@@ -29,20 +31,24 @@ export class GameStateSystem {
   ) {
     this.game = game;
     this.entityManager = entityManager;
-    this.states = {
-      mainMenu: new MainMenuState(game),
-      playing: new PlayingState(game),
-      gameComplete: new GameCompleteState(game),
-      leaderboard: new LeaderboardState(game),
-      levelComplete: new LevelCompleteState(game),
-      loading: new LoadingState(game),
-      readyToStart: new ReadyToStartState(game),
-      transition: new TransitionState(game),
-    };
 
     this.eventBus.subscribe("changeState", (event: ChangeStateEvent) => {
       this.onChangeState(event);
     });
+  }
+
+  public initializeStates(game: Game, context: IGameContext) {
+    this.context = context;
+    this.states = {
+      mainMenu: new MainMenuState(game, context),
+      playing: new PlayingState(game, context),
+      gameComplete: new GameCompleteState(game, context),
+      leaderboard: new LeaderboardState(game, context),
+      levelComplete: new LevelCompleteState(game, context),
+      loading: new LoadingState(game, context),
+      readyToStart: new ReadyToStartState(game, context),
+      transition: new TransitionState(game, context),
+    };
 
     this.eventBus.subscribe(
       "visibilityChange",
@@ -74,9 +80,9 @@ export class GameStateSystem {
       }
     } else if (currentState instanceof ReadyToStartState) {
       if (isVisible) {
-        this.game.getAudioSystem().resume();
+        this.context.audioSystem.resume();
       } else {
-        this.game.getAudioSystem().suspend();
+        this.context.audioSystem.suspend();
       }
     }
   }
@@ -95,6 +101,7 @@ export class GameStateSystem {
     ) {
       newState = new PausedState(
         this.game,
+        this.context,
         (event.params as { previousState: State }).previousState
       );
     } else if (
@@ -104,6 +111,7 @@ export class GameStateSystem {
     ) {
       newState = new GameOverState(
         this.game,
+        this.context,
         (event.params as { collidedEntity: number }).collidedEntity
       );
     } else if (
@@ -112,7 +120,8 @@ export class GameStateSystem {
       "levelAlreadyLoaded" in (event.params as object)
     ) {
       newState = new ReadyToStartState(
-        this.game
+        this.game,
+        this.context
         // (event.params as { levelAlreadyLoaded: boolean }).levelAlreadyLoaded
       );
     } else {

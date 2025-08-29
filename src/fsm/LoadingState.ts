@@ -1,5 +1,6 @@
 import { State } from "./State";
 import { Game } from "../game";
+import { IGameContext } from "../core/GameContext";
 import { ChangeStateEvent } from "../events/GameEvents";
 import { Entity } from "../core/EntityManager";
 import { PositionComponent } from "../components";
@@ -9,13 +10,13 @@ import { Vector2 } from "../lib/Vector2";
 export class LoadingState extends State {
   private loadingUiEntities: Entity[] = [];
 
-  constructor(game: Game) {
-    super(game);
+  constructor(game: Game, context: IGameContext) {
+    super(game, context);
   }
 
   public enter(previousStateName?: string | null): void {
     super.enter(previousStateName);
-    const canvas = this.game.getCanvas();
+    const canvas = this.context.canvas;
 
     const loadingText = this.entityManager.createEntity();
     this.entityManager.addComponent(

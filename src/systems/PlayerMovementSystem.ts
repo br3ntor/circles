@@ -1,26 +1,19 @@
+import { IGameContext } from "../core/GameContext";
 import {
   PlayerTagComponent,
   PositionComponent,
   VelocityComponent,
 } from "../components";
-import { EventBus } from "../core/EventBus";
 import { MouseMoveEvent } from "../events/InputEvents";
-import { EntityManager } from "../core/EntityManager";
 import { Vector2 } from "../lib/Vector2";
 import { System } from "./System";
 import { SystemContext } from "../core/SystemContext";
-import { AssetManager } from "../managers/AssetManager";
 
 export class PlayerMovementSystem extends System {
   private mousePosition: Vector2 = new Vector2(0, 0);
 
-  constructor(
-    entityManager: EntityManager,
-    eventBus: EventBus,
-    canvas: HTMLCanvasElement,
-    assetManager: AssetManager
-  ) {
-    super(entityManager, eventBus, canvas, assetManager);
+  constructor(context: IGameContext) {
+    super(context);
 
     this.eventBus.subscribe("mouseMove", this.handleMouseMove.bind(this));
   }

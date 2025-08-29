@@ -1,19 +1,12 @@
-import { EntityManager } from "../core/EntityManager";
-import { EventBus } from "../core/EventBus";
+import { IGameContext } from "../core/GameContext";
 import { RenderComponent } from "../components/RenderComponent";
 import { ThemeChangedEvent } from "../events/ThemeEvents";
 import { System } from "./System";
 import { SystemContext } from "../core/SystemContext";
-import { AssetManager } from "../managers/AssetManager";
 
 export class PlayerThemeSystem extends System {
-  constructor(
-    entityManager: EntityManager,
-    eventBus: EventBus,
-    canvas: HTMLCanvasElement,
-    assetManager: AssetManager
-  ) {
-    super(entityManager, eventBus, canvas, assetManager);
+  constructor(context: IGameContext) {
+    super(context);
 
     this.eventBus.subscribe("themeChanged", this.handleThemeChange.bind(this));
   }

@@ -4,14 +4,12 @@ import {
   ClickableComponent,
   ImageComponent,
   PositionComponent,
-  RenderComponent,
   UIComponent,
   PersistentUIComponent,
-  TextComponent,
 } from "./components";
-import { WallComponent } from "./components/wall/WallComponent";
-import { EntityManager, Entity } from "./core/EntityManager";
+import { EntityManager } from "./core/EntityManager";
 import { AssetManager } from "./managers/AssetManager";
+import { LevelManager } from "./managers/LevelManager";
 import { TimeSystem } from "./systems/TimeSystem";
 import { ThemeSystem } from "./systems/ThemeSystem";
 import { InputSystem } from "./systems/InputSystem";
@@ -19,22 +17,12 @@ import { GameStateSystem } from "./systems/GameStateSystem";
 import { AudioSystem } from "./systems/AudioSystem";
 import { ChangeStateEvent } from "./events/GameEvents";
 import { ResizeEvent } from "./events/InputEvents";
-import { ALL_SYSTEMS } from "./systems";
-import { System } from "./systems/System";
-import {
-  CollisionSystem,
-  DebugSystem,
-  RenderSystem,
-  UIRenderSystem,
-  TransitionSystem,
-} from "./systems";
+import { TransitionSystem } from "./systems";
+import { SystemManager } from "./managers/SystemManager";
 import { SystemContext } from "./core/SystemContext";
+import { GameContext } from "./core/GameContext";
 import { gameConfig } from "./config/game-config";
 import { Vector2 } from "./lib/Vector2";
-import { levels } from "./config/ecs/level-configs";
-import { createEntityFromConfig } from "./entity-factories/createEntity";
-import { createGuardian } from "./entity-factories/createGuardian";
-import { LevelSetup } from "./types/level-setup";
 
 export class Game {
   private canvas: HTMLCanvasElement;
@@ -44,20 +32,12 @@ export class Game {
   private assetManager = new AssetManager();
   private timeSystem = new TimeSystem();
   private audioSystem = new AudioSystem(this.eventBus, this.assetManager);
-  private gameStateSystem = new GameStateSystem(
-    this.eventBus,
-    this,
-    this.entityManager
-  );
-  private logicSystems: System[] = [];
-  private renderSystems: System[] = [];
-  private collisionSystem: CollisionSystem | undefined;
-  private debugSystem: DebugSystem | undefined;
-  private transitionSystem: TransitionSystem | undefined;
+  private levelManager: LevelManager | undefined;
+  private gameStateSystem!: GameStateSystem;
+  private systemManager: SystemManager | undefined;
 
   private frameRequest: number;
   private isFrozen = false;
-  public currentLevel = 0;
 
   constructor() {
     this.canvas = document.getElementById("canvas") as HTMLCanvasElement;
@@ -74,7 +54,7 @@ export class Game {
       this.canvas.width = event.width;
       this.canvas.height = event.height;
 
-      this.collisionSystem?.resize(event.width, event.height);
+      this.systemManager?.collisionSystem?.resize(event.width, event.height);
 
       const currentState = this.gameStateSystem.currentState;
       if (currentState) {
@@ -82,95 +62,33 @@ export class Game {
       }
     });
 
-    for (const SystemClass of ALL_SYSTEMS) {
-      let system;
-      if (SystemClass.name === "UIRenderSystem") {
-        system = new UIRenderSystem(
-          this.entityManager,
-          this.eventBus,
-          this.canvas,
-          this.audioSystem,
-          this.assetManager
-        );
-      } else if (SystemClass.name === "DebugSystem") {
-        const collisionSystem = this.logicSystems.find(
-          (s) => s instanceof CollisionSystem
-        ) as CollisionSystem;
-        system = new DebugSystem(
-          this.entityManager,
-          this.eventBus,
-          this.canvas,
-          this.assetManager,
-          collisionSystem
-        );
-      } else {
-        // @ts-ignore
-        system = new SystemClass(
-          this.entityManager,
-          this.eventBus,
-          this.canvas,
-          this.assetManager
-        );
-      }
-
-      if (system instanceof DebugSystem) {
-        this.debugSystem = system;
-      } else if (system instanceof TransitionSystem) {
-        this.transitionSystem = system;
-      } else if (
-        system instanceof RenderSystem ||
-        system instanceof UIRenderSystem
-      ) {
-        this.renderSystems.push(system);
-      }
-      if (system) {
-        if (system instanceof CollisionSystem) {
-          this.collisionSystem = system;
-        }
-        this.logicSystems.push(system);
-      }
-    }
     this.frameRequest = 0;
+    this.gameStateSystem = new GameStateSystem(
+      this.eventBus,
+      this,
+      this.entityManager
+    );
   }
 
-  public getCanvas(): HTMLCanvasElement {
-    return this.canvas;
-  }
-
-  public getEntityManager(): EntityManager {
-    return this.entityManager;
-  }
-
-  public getAudioSystem(): AudioSystem {
-    return this.audioSystem;
-  }
-
-  public getGameStateSystem(): GameStateSystem {
-    return this.gameStateSystem;
-  }
-
-  public getEventBus(): EventBus {
-    return this.eventBus;
-  }
-
-  public getAssetManager(): AssetManager {
-    return this.assetManager;
-  }
-
-  public getRenderSystem(): RenderSystem | undefined {
-    return this.renderSystems.find((s) => s instanceof RenderSystem) as
-      | RenderSystem
-      | undefined;
-  }
-
-  public getUIRenderSystem(): UIRenderSystem | undefined {
-    return this.renderSystems.find((s) => s instanceof UIRenderSystem) as
-      | UIRenderSystem
-      | undefined;
+  public getLevelManager(): LevelManager {
+    return this.levelManager!;
   }
 
   public async init() {
     await this.loadAssets();
+    // The GameContext will be created after assets are loaded
+    // so that all managers are initialized.
+    const gameContext = new GameContext(
+      this.canvas,
+      this.entityManager,
+      this.eventBus,
+      this.assetManager,
+      this.audioSystem,
+      this.gameStateSystem
+    );
+    this.levelManager = new LevelManager(gameContext);
+    this.gameStateSystem.initializeStates(this, gameContext);
+    this.systemManager = new SystemManager(gameContext);
     this.createPersistentEntities();
     this.eventBus.publish("changeState", new ChangeStateEvent("mainMenu"));
     this.animate();
@@ -217,130 +135,6 @@ export class Game {
   public resume() {
     this.audioSystem.resumeMusic();
     this.eventBus.publish("changeState", new ChangeStateEvent("playing"));
-  }
-
-  public nextLevel() {
-    this.currentLevel++;
-  }
-
-  public loadLevelSetup(): LevelSetup | null {
-    console.log("Loading level setup...");
-    const levelConfig = levels[this.currentLevel];
-    if (!levelConfig) {
-      console.error("Level not found:", this.currentLevel);
-      return null;
-    }
-
-    const particleEntities: Entity[] = [];
-    let playerEntity: Entity;
-    let goalEntity: Entity;
-    const guardianEntities: Entity[] = [];
-
-    // Create player
-    if (levelConfig.player) {
-      playerEntity = createEntityFromConfig(
-        this.entityManager,
-        this.assetManager,
-        levelConfig.player,
-        this.canvas.width,
-        this.canvas.height
-      );
-    } else {
-      // Handle the case where player is not defined in the config
-      // For now, let's throw an error or return null
-      console.error("Player config is missing for the current level");
-      return null;
-    }
-
-    // Create goal
-    if (levelConfig.goal) {
-      goalEntity = createEntityFromConfig(
-        this.entityManager,
-        this.assetManager,
-        levelConfig.goal,
-        this.canvas.width,
-        this.canvas.height
-      );
-    } else {
-      console.error("Goal config is missing for the current level");
-      return null;
-    }
-
-    // Create guardians
-    if (levelConfig.guardians && goalEntity) {
-      const guardianCount = levelConfig.guardians.count;
-      const spaceBetween = 1 / guardianCount;
-      let angle = 0;
-      for (let i = 0; i < guardianCount; i++) {
-        const goalRender = this.entityManager.getComponent(
-          goalEntity,
-          "RenderComponent"
-        ) as RenderComponent;
-        const initialDistance = gameConfig.guardians.radius;
-        const maxDistance =
-          goalRender.radius + gameConfig.guardians.orbitRadius;
-        const guardian = createGuardian(
-          this.entityManager,
-          goalEntity,
-          initialDistance,
-          angle * Math.PI * 2,
-          maxDistance
-        );
-        guardianEntities.push(guardian);
-        angle += spaceBetween;
-      }
-    }
-
-    // Create particles
-    if (levelConfig.particles) {
-      for (const particleConfig of levelConfig.particles) {
-        const particle = createEntityFromConfig(
-          this.entityManager,
-          this.assetManager,
-          particleConfig,
-          this.canvas.width,
-          this.canvas.height
-        );
-        particleEntities.push(particle);
-      }
-    }
-
-    // Play music
-    if (levelConfig.music) {
-      this.audioSystem.playMusic(levelConfig.music);
-    }
-
-    const wallEntity = this.entityManager.createEntity();
-    this.entityManager.addComponent(wallEntity, new WallComponent());
-    this.entityManager.addComponent(
-      wallEntity,
-      new PositionComponent(new Vector2(0, 0))
-    );
-
-    const startMessageEntity = this.entityManager.createEntity();
-    this.entityManager.addComponent(
-      startMessageEntity,
-      new PositionComponent(
-        new Vector2(this.canvas.width / 2, this.canvas.height - 200)
-      )
-    );
-    this.entityManager.addComponent(
-      startMessageEntity,
-      new TextComponent(
-        gameConfig.ui.startMessage,
-        gameConfig.ui.startFont,
-        ThemeSystem.getInstance().getThemeColors().primary
-      )
-    );
-
-    return {
-      wallEntity,
-      startMessageEntity,
-      particleEntities,
-      playerEntity,
-      goalEntity,
-      guardianEntities,
-    };
   }
 
   // Freeze all systems except the transition system
@@ -445,7 +239,7 @@ export class Game {
     };
 
     // The transition system should update even when the game is frozen
-    this.transitionSystem?.update(context);
+    this.systemManager?.transitionSystem?.update(context);
 
     if (!this.isFrozen) {
       this.update(deltaTime);
@@ -461,12 +255,13 @@ export class Game {
     };
     this.gameStateSystem.update(deltaTime, this.timeSystem.unscaledDeltaTime);
     // Filter out the transition system since it's already been updated
-    for (const system of this.logicSystems.filter(
+    // Filter out the transition system since it's already been updated
+    for (const system of this.systemManager?.logicSystems.filter(
       (s) => !(s instanceof TransitionSystem)
-    )) {
+    ) ?? []) {
       system.update(context);
     }
-    this.debugSystem?.update(context);
+    this.systemManager?.debugSystem?.update(context);
   }
 
   private draw() {
@@ -476,10 +271,10 @@ export class Game {
       unscaledDeltaTime: this.timeSystem.unscaledDeltaTime,
       ctx: this.ctx,
     };
-    for (const system of this.renderSystems) {
+    for (const system of this.systemManager?.renderSystems ?? []) {
       system.draw(context);
     }
-    this.transitionSystem?.draw(context);
-    this.debugSystem?.draw(context);
+    this.systemManager?.transitionSystem?.draw(context);
+    this.systemManager?.debugSystem?.draw(context);
   }
 }

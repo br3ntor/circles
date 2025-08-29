@@ -1,19 +1,12 @@
-import { AssetManager } from "../managers/AssetManager";
-import { EntityManager } from "../core/EntityManager";
-import { EventBus } from "../core/EventBus";
+import { IGameContext } from "../core/GameContext";
 import { CollisionEvent } from "../events/CollisionEvents";
 import { RenderComponent, LightingComponent } from "../components";
 import { System } from "./System";
 import { SystemContext } from "../core/SystemContext";
 
 export class LightingSystem extends System {
-  constructor(
-    entityManager: EntityManager,
-    eventBus: EventBus,
-    canvas: HTMLCanvasElement,
-    assetManager: AssetManager
-  ) {
-    super(entityManager, eventBus, canvas, assetManager);
+  constructor(context: IGameContext) {
+    super(context);
     this.eventBus.subscribe("collision-start", this.handleCollision.bind(this));
   }
 

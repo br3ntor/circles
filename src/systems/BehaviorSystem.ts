@@ -1,20 +1,13 @@
-import { AssetManager } from "../managers/AssetManager";
-import { EntityManager } from "../core/EntityManager";
+import { IGameContext } from "../core/GameContext";
 import { WanderBehaviorComponent } from "../components/WanderBehaviorComponent";
 import { VelocityComponent } from "../components";
 import { Vector2 } from "../lib/Vector2";
 import { System } from "./System";
 import { SystemContext } from "../core/SystemContext";
-import { EventBus } from "../core/EventBus";
 
 export class BehaviorSystem extends System {
-  constructor(
-    entityManager: EntityManager,
-    eventBus: EventBus,
-    canvas: HTMLCanvasElement,
-    assetManager: AssetManager
-  ) {
-    super(entityManager, eventBus, canvas, assetManager);
+  constructor(context: IGameContext) {
+    super(context);
   }
 
   public update(context: SystemContext): void {

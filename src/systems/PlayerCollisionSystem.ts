@@ -1,19 +1,12 @@
-import { EntityManager } from "../core/EntityManager";
-import { EventBus } from "../core/EventBus";
+import { IGameContext } from "../core/GameContext";
 import { System } from "./System";
 import { CollisionEvent } from "../events/CollisionEvents";
 import { ChangeStateEvent } from "../events/GameEvents";
 import { SystemContext } from "../core/SystemContext";
-import { AssetManager } from "../managers/AssetManager";
 
 export class PlayerCollisionSystem extends System {
-  constructor(
-    entityManager: EntityManager,
-    eventBus: EventBus,
-    canvas: HTMLCanvasElement,
-    assetManager: AssetManager
-  ) {
-    super(entityManager, eventBus, canvas, assetManager);
+  constructor(context: IGameContext) {
+    super(context);
     this.eventBus.subscribe("collision-start", this.handleCollisionStart);
   }
 

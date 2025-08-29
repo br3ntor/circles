@@ -1,4 +1,4 @@
-import { AssetManager } from "../managers/AssetManager";
+import { IGameContext } from "../core/GameContext";
 import {
   BoundingBoxComponent,
   PositionComponent,
@@ -6,20 +6,14 @@ import {
 } from "../components";
 import { MenuOptionHoveredEvent } from "../events/UIEvents";
 import { MouseMoveEvent } from "../events/InputEvents";
-import { Entity, EntityManager } from "../core/EntityManager";
-import { EventBus } from "../core/EventBus";
+import { Entity } from "../core/EntityManager";
 import { System } from "./System";
 
 export class HoverSystem extends System {
   private lastHoveredEntity: Entity | null = null;
 
-  constructor(
-    entityManager: EntityManager,
-    eventBus: EventBus,
-    canvas: HTMLCanvasElement,
-    assetManager: AssetManager
-  ) {
-    super(entityManager, eventBus, canvas, assetManager);
+  constructor(context: IGameContext) {
+    super(context);
     this.eventBus.subscribe("mouseMove", this.handleMouseMove.bind(this));
   }
 

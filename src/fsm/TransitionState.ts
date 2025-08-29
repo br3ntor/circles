@@ -1,4 +1,6 @@
 import { State } from "./State";
+import { IGameContext } from "../core/GameContext";
+import { Game } from "../game";
 import { PositionComponent } from "../components";
 import { ChangeStateEvent } from "../events/GameEvents";
 import { FrozenComponent } from "../components/FrozenComponent";
@@ -6,6 +8,10 @@ import { FrozenComponent } from "../components/FrozenComponent";
 export class TransitionState extends State {
   public transitionPhase: "in" | "out" = "in";
   private isTransitionFinished = false;
+
+  constructor(game: Game, context: IGameContext) {
+    super(game, context);
+  }
 
   // Starts transition with start-transition-in event
   // Listens for transition-complete event
@@ -42,8 +48,8 @@ export class TransitionState extends State {
 
       // 1. Load the new level data (player position, etc.)
       this.game.cleanup();
-      this.game.nextLevel();
-      this.game.loadLevelSetup();
+      this.game.getLevelManager().nextLevel();
+      this.game.getLevelManager().loadLevelSetup();
 
       // Freeze all entities with a velocity
       const entitiesToFreeze = this.entityManager.queryEntities([
@@ -97,8 +103,13 @@ export class TransitionState extends State {
     // The game state (player/guardian positions) is updated between the "in" and "out" phases.
 
     // This is a simplified version of the old draw logic. We might need to adjust this.
-    const renderSystem = this.game.getRenderSystem();
-    const uiRenderSystem = this.game.getUIRenderSystem();
+    // This is a bit of a hack. We should probably have a better way to get the render systems.
+    const renderSystem = this.game["systemManager"]?.renderSystems.find(
+      (s) => s.constructor.name === "RenderSystem"
+    );
+    const uiRenderSystem = this.game["systemManager"]?.renderSystems.find(
+      (s) => s.constructor.name === "UIRenderSystem"
+    );
 
     if (renderSystem) {
       renderSystem.draw({ ctx, deltaTime: 0, unscaledDeltaTime: 0 });

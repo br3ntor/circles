@@ -1,11 +1,9 @@
+import { IGameContext } from "../core/GameContext";
 import { gameConfig } from "../config/game-config";
-import { EventBus } from "../core/EventBus";
 import { SystemContext } from "../core/SystemContext";
 import { Vector2 } from "../lib/Vector2";
 import { ThemeSystem } from "./ThemeSystem";
 import { System } from "./System";
-import { EntityManager } from "../core/EntityManager";
-import { AssetManager } from "../managers/AssetManager";
 
 type TransitionDirection = "in" | "out";
 
@@ -16,13 +14,8 @@ export class TransitionSystem extends System {
   private transitionCenter = new Vector2(0, 0);
   private maxRadius: number;
 
-  constructor(
-    entityManager: EntityManager,
-    eventBus: EventBus,
-    canvas: HTMLCanvasElement,
-    assetManager: AssetManager
-  ) {
-    super(entityManager, eventBus, canvas, assetManager);
+  constructor(context: IGameContext) {
+    super(context);
     this.maxRadius = Math.max(this.canvas.width, this.canvas.height) * 1.5;
     this.eventBus.subscribe("start-transition-in", this.startIn.bind(this));
     this.eventBus.subscribe("start-transition-out", this.startOut.bind(this));
