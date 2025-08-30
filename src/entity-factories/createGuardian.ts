@@ -1,4 +1,4 @@
-import { EntityManager, Entity } from "../core/EntityManager";
+import { EntityManager, Entity } from "../managers/EntityManager";
 import { PositionComponent } from "../components/core/PositionComponent";
 import { RenderComponent } from "../components/RenderComponent";
 import { GuardianComponent } from "../components/GuardianComponent";

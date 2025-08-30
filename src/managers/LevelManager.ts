@@ -1,5 +1,5 @@
 import { IGameContext } from "../core/GameContext";
-import { Entity } from "../core/EntityManager";
+import { Entity } from "../managers/EntityManager";
 import { LevelSetup } from "../types/level-setup";
 import { levels } from "../config/ecs/level-configs";
 import { createEntityFromConfig } from "../entity-factories/createEntity";

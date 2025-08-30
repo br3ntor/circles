@@ -1,5 +1,5 @@
 import { gameConfig } from "../config/game-config";
-// import { EntityManager } from "../core/EntityManager";
+// import { EntityManager } from "../managers/EntityManager";
 import { System } from "./System";
 import { SystemContext } from "../core/SystemContext";
 import { GuardianComponent } from "../components/GuardianComponent";

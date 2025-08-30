@@ -1,5 +1,5 @@
 import { EventBus } from "./EventBus";
-import { EntityManager } from "./EntityManager";
+import { EntityManager } from "../managers/EntityManager";
 import { AssetManager } from "../managers/AssetManager";
 import { AudioSystem } from "../systems/AudioSystem";
 import { GameStateSystem } from "../systems/GameStateSystem";

@@ -1,7 +1,7 @@
 import { IGameContext } from "../core/GameContext";
 import { AssetManager } from "../managers/AssetManager";
 import { AudioSystem } from "../systems/AudioSystem";
-import { EntityManager, Entity } from "../core/EntityManager";
+import { EntityManager, Entity } from "../managers/EntityManager";
 import { EventBus } from "../core/EventBus";
 import { ThemeSystem } from "../systems/ThemeSystem";
 import { Game } from "../game";

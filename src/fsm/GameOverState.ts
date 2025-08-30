@@ -3,7 +3,7 @@ import { Game } from "../game";
 import { IGameContext } from "../core/GameContext";
 import { ChangeStateEvent } from "../events/GameEvents";
 import { KeyDownEvent, ClickEvent } from "../events/InputEvents";
-import { Entity } from "../core/EntityManager";
+import { Entity } from "../managers/EntityManager";
 import { Vector2 } from "../lib/Vector2";
 import { PositionComponent } from "../components";
 import { FadeComponent } from "../components/FadeComponent";

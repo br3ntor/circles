@@ -7,7 +7,7 @@ import { PlayMusicEvent } from "../events/AudioEvents";
 import { KeyDownEvent } from "../events/InputEvents";
 import { ThemeChangedEvent } from "../events/ThemeEvents";
 import { ThemeSystem } from "../systems/ThemeSystem";
-import { Entity } from "../core/EntityManager";
+import { Entity } from "../managers/EntityManager";
 import { PositionComponent } from "../components";
 import { TextComponent } from "../components/TextComponent";
 import { Vector2 } from "../lib/Vector2";

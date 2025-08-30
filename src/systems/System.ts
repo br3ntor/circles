@@ -1,4 +1,4 @@
-import { EntityManager } from "../core/EntityManager";
+import { EntityManager } from "../managers/EntityManager";
 import { EventBus } from "../core/EventBus";
 import { SystemContext } from "../core/SystemContext";
 import { AssetManager } from "../managers/AssetManager";

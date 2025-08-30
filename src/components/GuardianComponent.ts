@@ -1,4 +1,4 @@
-import { Entity } from "../core/EntityManager";
+import { Entity } from "../managers/EntityManager";
 
 export class GuardianComponent {
   public state: "opening" | "orbiting" | "closing" | "returned" = "opening";

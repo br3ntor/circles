@@ -3,7 +3,7 @@ import { Game } from "../game";
 import { IGameContext } from "../core/GameContext";
 import { ChangeStateEvent } from "../events/GameEvents";
 import { KeyDownEvent } from "../events/InputEvents";
-import { Entity } from "../core/EntityManager";
+import { Entity } from "../managers/EntityManager";
 import { PositionComponent } from "../components";
 import { TextComponent } from "../components/TextComponent";
 import { UIComponent } from "../components/UIComponent";

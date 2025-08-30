@@ -4,7 +4,7 @@ import { Game } from "../game";
 import { ChangeStateEvent } from "../events/GameEvents";
 import { ThemeChangedEvent } from "../events/ThemeEvents";
 import { KeyDownEvent } from "../events/InputEvents";
-import { Entity } from "../core/EntityManager";
+import { Entity } from "../managers/EntityManager";
 import { TextComponent } from "../components/TextComponent";
 
 /**

@@ -1,5 +1,5 @@
 import { IGameContext } from "../core/GameContext";
-import { Entity } from "../core/EntityManager";
+import { Entity } from "../managers/EntityManager";
 import {
   PositionComponent,
   VelocityComponent,

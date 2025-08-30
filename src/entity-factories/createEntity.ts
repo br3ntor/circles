@@ -1,4 +1,4 @@
-import { EntityManager } from "../core/EntityManager";
+import { EntityManager } from "../managers/EntityManager";
 import { EntityConfig, RenderComponentConfig } from "./types";
 import { PositionComponent, VelocityComponent } from "../components";
 import { RenderComponent } from "../components/RenderComponent";

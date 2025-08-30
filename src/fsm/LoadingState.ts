@@ -2,7 +2,7 @@ import { State } from "./State";
 import { Game } from "../game";
 import { IGameContext } from "../core/GameContext";
 import { ChangeStateEvent } from "../events/GameEvents";
-import { Entity } from "../core/EntityManager";
+import { Entity } from "../managers/EntityManager";
 import { PositionComponent } from "../components";
 import { TextComponent } from "../components/TextComponent";
 import { Vector2 } from "../lib/Vector2";

@@ -6,7 +6,7 @@ import {
 } from "../components";
 import { MenuOptionHoveredEvent } from "../events/UIEvents";
 import { MouseMoveEvent } from "../events/InputEvents";
-import { Entity } from "../core/EntityManager";
+import { Entity } from "../managers/EntityManager";
 import { System } from "./System";
 
 export class HoverSystem extends System {

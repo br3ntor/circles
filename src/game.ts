@@ -7,7 +7,7 @@ import {
   UIComponent,
   PersistentUIComponent,
 } from "./components";
-import { EntityManager } from "./core/EntityManager";
+import { EntityManager } from "./managers/EntityManager";
 import { AssetManager } from "./managers/AssetManager";
 import { LevelManager } from "./managers/LevelManager";
 import { TimeSystem } from "./systems/TimeSystem";
@@ -113,6 +113,9 @@ export class Game {
     await Promise.all([...soundPromises, ...imagePromises]);
   }
 
+  /**
+   * Destroys all entities that don't have PersistentUIComponent
+   */
   public cleanup() {
     console.log("Cleaning up entities...");
     const entitiesToKeep = this.entityManager.queryEntities([
