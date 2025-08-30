@@ -27,22 +27,36 @@ export class ReadyToStartState extends State {
     this.eventBus.subscribe("keyDown", this.handleKeyDown);
     this.eventBus.subscribe("themeChanged", this.handleThemeChange);
 
-    // Go no further if previous state is transition.
-    if (previousStateName === "transition") return;
-
-    // I Think we'll only ever enter this state from main menu.
-    const setup = this.game.getLevelManager().loadLevelSetup();
-    if (!setup) {
-      // Handle level not found
-      this.eventBus.publish("changeState", new ChangeStateEvent("mainMenu"));
-      return;
+    if (previousStateName === "transition") {
+      this.wallEntity = this.entityManager.queryEntities(["WallComponent"])[0];
+      this.startMessageEntity = this.entityManager.queryEntities([
+        "TextComponent",
+      ])[0]; // This is brittle, assumes it's the only text
+      this.playerEntity =
+        this.entityManager.queryEntities(["PlayerTagComponent"])[0] ?? null;
+      this.goalEntity =
+        this.entityManager.queryEntities(["GoalComponent"])[0] ?? null;
+      this.guardianEntities = this.entityManager.queryEntities([
+        "GuardianComponent",
+      ]);
+      this.particleEntities = this.entityManager.queryEntities([
+        "ParticleComponent",
+      ]);
+    } else {
+      // I Think we'll only ever enter this state from main menu.
+      const setup = this.game.getLevelManager().loadLevelSetup();
+      if (!setup) {
+        // Handle level not found
+        this.eventBus.publish("changeState", new ChangeStateEvent("mainMenu"));
+        return;
+      }
+      this.wallEntity = setup.wallEntity;
+      this.startMessageEntity = setup.startMessageEntity;
+      this.particleEntities = setup.particleEntities;
+      this.playerEntity = setup.playerEntity;
+      this.goalEntity = setup.goalEntity ?? null;
+      this.guardianEntities = setup.guardianEntities;
     }
-    this.wallEntity = setup.wallEntity;
-    this.startMessageEntity = setup.startMessageEntity;
-    this.particleEntities = setup.particleEntities;
-    this.playerEntity = setup.playerEntity;
-    this.goalEntity = setup.goalEntity ?? null;
-    this.guardianEntities = setup.guardianEntities;
   }
 
   public exit(nextState?: string): void {
@@ -122,6 +136,17 @@ export class ReadyToStartState extends State {
   };
 
   private startGame = () => {
+    // We need to remove frozencomponent from all entities with velocity here.
+    // Un-freeze all entities with a velocity
+    // Or maybe we should do in playing state.
+    const entitiesToUnFreeze = this.entityManager.queryEntities([
+      "VelocityComponent",
+    ]);
+
+    for (const entity of entitiesToUnFreeze) {
+      this.entityManager.removeComponent(entity, "FrozenComponent");
+    }
+
     this.eventBus.publish("changeState", new ChangeStateEvent("playing"));
   };
 
