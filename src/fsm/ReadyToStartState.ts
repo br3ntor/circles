@@ -128,6 +128,7 @@ export class ReadyToStartState extends State {
   }
 
   private handleKeyDown = (event: KeyDownEvent) => {
+    console.log("Pressing space.");
     if (event.key === " " || event.key === "Space") {
       this.startGame();
     } else if (event.key === "Escape") {

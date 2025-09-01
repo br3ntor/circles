@@ -246,6 +246,8 @@ export class Game {
 
     if (!this.isFrozen) {
       this.update(deltaTime);
+    } else {
+      console.log("its frozen");
     }
     this.draw();
   }

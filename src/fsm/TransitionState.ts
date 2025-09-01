@@ -52,6 +52,8 @@ export class TransitionState extends State {
       this.game.getLevelManager().loadLevelSetup();
 
       // Freeze all entities with a velocity
+      this.game.freezeSimulation();
+
       const entitiesToFreeze = this.entityManager.queryEntities([
         "VelocityComponent",
       ]);
