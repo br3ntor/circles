@@ -51,16 +51,16 @@ export class TransitionState extends State {
       this.game.getLevelManager().nextLevel();
       this.game.getLevelManager().loadLevelSetup();
 
-      // Freeze all entities with a velocity
       this.game.freezeSimulation();
 
-      const entitiesToFreeze = this.entityManager.queryEntities([
-        "VelocityComponent",
-      ]);
+      // Freeze all entities with a velocity
+      // const entitiesToFreeze = this.entityManager.queryEntities([
+      //   "VelocityComponent",
+      // ]);
 
-      for (const entity of entitiesToFreeze) {
-        this.entityManager.addComponent(entity, new FrozenComponent());
-      }
+      // for (const entity of entitiesToFreeze) {
+      //   this.entityManager.addComponent(entity, new FrozenComponent());
+      // }
 
       // 3. Start the "out" transition, centered on the new player position
       const player = this.entityManager.queryEntities([

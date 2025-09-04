@@ -27,6 +27,8 @@ export class GameOverState extends State {
     this.eventBus.subscribe("keyDown", this.handleKeyDown);
     this.eventBus.subscribe("click", this.handleClick);
 
+    this.game.freezeSimulation();
+
     // Freeze all entities
     const entities = this.entityManager.queryEntities(["PositionComponent"]);
     for (const entity of entities) {

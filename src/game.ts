@@ -244,10 +244,12 @@ export class Game {
     // The transition system should update even when the game is frozen
     this.systemManager?.transitionSystem?.update(context);
 
+    this.gameStateSystem.update(deltaTime, this.timeSystem.unscaledDeltaTime);
+
     if (!this.isFrozen) {
       this.update(deltaTime);
     } else {
-      console.log("its frozen");
+      // console.log("its frozen");
     }
     this.draw();
   }
@@ -258,11 +260,9 @@ export class Game {
       unscaledDeltaTime: this.timeSystem.unscaledDeltaTime,
       ctx: this.ctx,
     };
-    this.gameStateSystem.update(deltaTime, this.timeSystem.unscaledDeltaTime);
-    // Filter out the transition system since it's already been updated
-    // Filter out the transition system since it's already been updated
+    // Filter out systems that are updated elsewhere
     for (const system of this.systemManager?.logicSystems.filter(
-      (s) => !(s instanceof TransitionSystem)
+      (s) => !(s instanceof TransitionSystem) && !(s instanceof GameStateSystem)
     ) ?? []) {
       system.update(context);
     }
