@@ -8,7 +8,7 @@ import { Vector2 } from "../lib/Vector2";
 import { PositionComponent } from "../components";
 import { FadeComponent } from "../components/FadeComponent";
 import { CollisionIndicatorComponent } from "../components/CollisionIndicatorComponent";
-import { FrozenComponent } from "../components/FrozenComponent";
+// import { FrozenComponent } from "../components/FrozenComponent";
 import { TextComponent } from "../components/TextComponent";
 import { gameConfig } from "../config/game-config";
 
@@ -28,14 +28,6 @@ export class GameOverState extends State {
     this.eventBus.subscribe("click", this.handleClick);
 
     this.game.freezeSimulation();
-
-    // Freeze all entities
-    const entities = this.entityManager.queryEntities(["PositionComponent"]);
-    for (const entity of entities) {
-      if (!this.entityManager.hasComponent(entity, "FrozenComponent")) {
-        this.entityManager.addComponent(entity, new FrozenComponent());
-      }
-    }
 
     if (this.collidedEntity) {
       this.entityManager.addComponent(
