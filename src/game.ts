@@ -14,7 +14,7 @@ import { TimeSystem } from "./systems/TimeSystem";
 import { ThemeSystem } from "./systems/ThemeSystem";
 import { ScoreSystem } from "./systems/ScoreSystem";
 import { InputSystem } from "./systems/InputSystem";
-import { GameStateSystem } from "./systems/GameStateSystem";
+import { GameStateManager } from "./core/GameStateManager";
 import { AudioSystem } from "./systems/AudioSystem";
 import { ChangeStateEvent } from "./events/GameEvents";
 import { ResizeEvent } from "./events/InputEvents";
@@ -36,7 +36,7 @@ export class Game {
   private scoreSystem = new ScoreSystem();
   private audioSystem = new AudioSystem(this.eventBus, this.assetManager);
   private levelManager: LevelManager | undefined;
-  private gameStateSystem!: GameStateSystem;
+  private gameStateManager!: GameStateManager;
   private systemManager: SystemManager | undefined;
 
   private frameRequest: number;
@@ -59,14 +59,14 @@ export class Game {
 
       this.systemManager?.collisionSystem?.resize(event.width, event.height);
 
-      const currentState = this.gameStateSystem.currentState;
+      const currentState = this.gameStateManager.currentState;
       if (currentState) {
         currentState.onResize(event.width, event.height);
       }
     });
 
     this.frameRequest = 0;
-    this.gameStateSystem = new GameStateSystem(
+    this.gameStateManager = new GameStateManager(
       this.eventBus,
       this,
       this.entityManager
@@ -87,12 +87,12 @@ export class Game {
       this.eventBus,
       this.assetManager,
       this.audioSystem,
-      this.gameStateSystem,
       this.themeSystem,
       this.scoreSystem
     );
     this.levelManager = new LevelManager(gameContext);
-    this.gameStateSystem.initializeStates(this, gameContext);
+    this.gameStateManager.initializeStates(this, gameContext);
+    this.gameStateManager.subscribeLevelComplete();
     this.systemManager = new SystemManager(gameContext);
     this.createPersistentEntities();
     this.eventBus.publish("changeState", new ChangeStateEvent("mainMenu"));
@@ -249,7 +249,7 @@ export class Game {
     // The transition system should update even when the game is frozen
     this.systemManager?.transitionSystem?.update(context);
 
-    this.gameStateSystem.update(deltaTime, this.timeSystem.unscaledDeltaTime);
+    this.gameStateManager.update(deltaTime, this.timeSystem.unscaledDeltaTime);
 
     if (!this.isFrozen) {
       this.update(deltaTime);
@@ -267,7 +267,7 @@ export class Game {
     };
     // Filter out systems that are updated elsewhere
     for (const system of this.systemManager?.logicSystems.filter(
-      (s) => !(s instanceof TransitionSystem) && !(s instanceof GameStateSystem)
+      (s) => !(s instanceof TransitionSystem)
     ) ?? []) {
       system.update(context);
     }

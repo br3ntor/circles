@@ -1,5 +1,16 @@
 # ECS Refactoring Plan
 
+## Progress
+
+- [x] Phase 1: Kill Singletons (ThemeSystem, ScoreSystem) — committed `cce03c0`
+- [x] Phase 2: Extract FSM from GameStateSystem
+- [ ] Phase 5: Clean up console.log statements
+- [ ] Phase 6: Stringly-typed component names → static `name` property
+- [ ] Phase 3: Move entity creation out of FSM states
+- [ ] Phase 4: Fix TransitionState.draw() accessing Game internals
+- [ ] Phase 7: System event subscription cleanup
+- [ ] Phase 8: createEntityFromConfig switch statement (deferred)
+
 ## Goal
 
 Move this codebase toward proper ECS patterns. The current architecture has an ECS skeleton (EntityManager, Components, Systems) but several anti-patterns undermine it: singletons, FSM states manipulating entities directly, and systems that hold game state.

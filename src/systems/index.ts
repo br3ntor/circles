@@ -6,7 +6,6 @@ export * from "./ClickableSystem";
 export * from "./CollisionSystem";
 export * from "./EmitterSystem";
 export * from "./FadeSystem";
-export * from "./GameStateSystem";
 export * from "./HoverSystem";
 export * from "./InputSystem";
 export * from "./PlayerThemeSystem";

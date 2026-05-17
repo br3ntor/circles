@@ -1,5 +1,4 @@
-import { EntityManager } from "../managers/EntityManager";
-import { EventBus } from "../core/EventBus";
+import { EventBus } from "./EventBus";
 import { StateMachine } from "../fsm/StateMachine";
 import { State } from "../fsm/State";
 import { ChangeStateEvent } from "../events/GameEvents";
@@ -15,24 +14,24 @@ import { LoadingState } from "../fsm/LoadingState";
 import { ReadyToStartState } from "../fsm/ReadyToStartState";
 import { TransitionState } from "../fsm/TransitionState";
 import { Game } from "../game";
-import { IGameContext } from "../core/GameContext";
+import { IGameContext } from "./GameContext";
 
-export class GameStateSystem {
+export class GameStateManager {
   private stateMachine = new StateMachine();
   private states: { [key: string]: State } = {};
+  private eventBus: EventBus;
   private game: Game;
   private context!: IGameContext;
-  public entityManager: EntityManager;
 
   constructor(
-    private eventBus: EventBus,
+    eventBus: EventBus,
     game: Game,
-    entityManager: EntityManager
+    entityManager: unknown
   ) {
+    this.eventBus = eventBus;
     this.game = game;
-    this.entityManager = entityManager;
 
-    this.eventBus.subscribe("changeState", (event: ChangeStateEvent) => {
+    eventBus.subscribe("changeState", (event: ChangeStateEvent) => {
       this.onChangeState(event);
     });
   }
@@ -56,7 +55,9 @@ export class GameStateSystem {
         this.onVisibilityChange(event);
       }
     );
+  }
 
+  public subscribeLevelComplete() {
     this.eventBus.subscribe("level-complete", () => {
       this.eventBus.publish(
         "changeState",
@@ -122,7 +123,6 @@ export class GameStateSystem {
       newState = new ReadyToStartState(
         this.game,
         this.context
-        // (event.params as { levelAlreadyLoaded: boolean }).levelAlreadyLoaded
       );
     } else {
       newState = this.states[event.newState];

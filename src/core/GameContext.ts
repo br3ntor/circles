@@ -2,7 +2,6 @@ import { EventBus } from "./EventBus";
 import { EntityManager } from "../managers/EntityManager";
 import { AssetManager } from "../managers/AssetManager";
 import { AudioSystem } from "../systems/AudioSystem";
-import { GameStateSystem } from "../systems/GameStateSystem";
 import { ThemeSystem } from "../systems/ThemeSystem";
 import { ScoreSystem } from "../systems/ScoreSystem";
 export interface IGameContext {
@@ -12,7 +11,6 @@ export interface IGameContext {
   eventBus: EventBus;
   assetManager: AssetManager;
   audioSystem: AudioSystem;
-  gameStateSystem: GameStateSystem;
   themeSystem: ThemeSystem;
   scoreSystem: ScoreSystem;
 }
@@ -24,7 +22,6 @@ export class GameContext implements IGameContext {
   public eventBus: EventBus;
   public assetManager: AssetManager;
   public audioSystem: AudioSystem;
-  public gameStateSystem: GameStateSystem;
   public themeSystem: ThemeSystem;
   public scoreSystem: ScoreSystem;
 
@@ -34,7 +31,6 @@ export class GameContext implements IGameContext {
     eventBus: EventBus,
     assetManager: AssetManager,
     audioSystem: AudioSystem,
-    gameStateSystem: GameStateSystem,
     themeSystem: ThemeSystem,
     scoreSystem: ScoreSystem
   ) {
@@ -44,7 +40,6 @@ export class GameContext implements IGameContext {
     this.eventBus = eventBus;
     this.assetManager = assetManager;
     this.audioSystem = audioSystem;
-    this.gameStateSystem = gameStateSystem;
     this.themeSystem = themeSystem;
     this.scoreSystem = scoreSystem;
   }
