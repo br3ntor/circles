@@ -12,6 +12,7 @@ import { AssetManager } from "./managers/AssetManager";
 import { LevelManager } from "./managers/LevelManager";
 import { TimeSystem } from "./systems/TimeSystem";
 import { ThemeSystem } from "./systems/ThemeSystem";
+import { ScoreSystem } from "./systems/ScoreSystem";
 import { InputSystem } from "./systems/InputSystem";
 import { GameStateSystem } from "./systems/GameStateSystem";
 import { AudioSystem } from "./systems/AudioSystem";
@@ -31,6 +32,8 @@ export class Game {
   private entityManager = new EntityManager();
   private assetManager = new AssetManager();
   private timeSystem = new TimeSystem();
+  private themeSystem = new ThemeSystem();
+  private scoreSystem = new ScoreSystem();
   private audioSystem = new AudioSystem(this.eventBus, this.assetManager);
   private levelManager: LevelManager | undefined;
   private gameStateSystem!: GameStateSystem;
@@ -44,8 +47,8 @@ export class Game {
     this.ctx = this.canvas.getContext("2d")!;
     this.canvas.width = window.innerWidth;
     this.canvas.height = window.innerHeight;
-    ThemeSystem.getInstance().setCanvas(this.canvas);
-    ThemeSystem.getInstance().setEventBus(this.eventBus);
+    this.themeSystem.setCanvas(this.canvas);
+    this.themeSystem.setEventBus(this.eventBus);
 
     // Event listeners for input setup here
     new InputSystem(this.eventBus);
@@ -84,7 +87,9 @@ export class Game {
       this.eventBus,
       this.assetManager,
       this.audioSystem,
-      this.gameStateSystem
+      this.gameStateSystem,
+      this.themeSystem,
+      this.scoreSystem
     );
     this.levelManager = new LevelManager(gameContext);
     this.gameStateSystem.initializeStates(this, gameContext);
@@ -160,7 +165,7 @@ export class Game {
     // Sound Icon
     const soundIcon = this.entityManager.createEntity();
     const soundIconConfig = gameConfig.ui.soundIcon;
-    const initialTheme = ThemeSystem.getInstance().getCurrentTheme();
+    const initialTheme = this.themeSystem.getCurrentTheme();
     const initialMuteState = this.audioSystem.getMuted();
     const initialIconName = `sound-${
       initialMuteState ? "off" : "on"

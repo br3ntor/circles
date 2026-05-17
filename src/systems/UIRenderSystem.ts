@@ -20,7 +20,7 @@ export class UIRenderSystem extends System {
   constructor(context: IGameContext) {
     super(context);
     this.audioSystem = context.audioSystem;
-    this.themeSystem = ThemeSystem.getInstance();
+    this.themeSystem = context.themeSystem;
     this.eventBus.subscribe("themeChanged", this.handleThemeChange.bind(this));
     this.eventBus.subscribe(
       "muteStateChanged",

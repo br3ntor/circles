@@ -21,19 +21,11 @@ export interface ThemeColors {
 }
 
 export class ThemeSystem {
-  private static instance: ThemeSystem;
   private currentTheme: Theme = gameConfig.theme.defaultTheme as Theme;
   private canvas: HTMLCanvasElement | null = null;
   private eventBus: EventBus | null = null;
 
-  private constructor() {}
-
-  public static getInstance(): ThemeSystem {
-    if (!ThemeSystem.instance) {
-      ThemeSystem.instance = new ThemeSystem();
-    }
-    return ThemeSystem.instance;
-  }
+  constructor() {}
 
   public setCanvas(canvas: HTMLCanvasElement): void {
     this.canvas = canvas;

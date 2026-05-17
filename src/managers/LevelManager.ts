@@ -9,7 +9,6 @@ import { WallComponent } from "../components/wall/WallComponent";
 import { PositionComponent } from "../components/core/PositionComponent";
 import { Vector2 } from "../lib/Vector2";
 import { TextComponent } from "../components";
-import { ThemeSystem } from "../systems/ThemeSystem";
 import { RenderComponent } from "../components";
 
 export class LevelManager {
@@ -85,7 +84,8 @@ export class LevelManager {
           goalEntity,
           initialDistance,
           angle * Math.PI * 2,
-          maxDistance
+          maxDistance,
+          this.context.themeSystem
         );
         guardianEntities.push(guardian);
         angle += spaceBetween;
@@ -128,7 +128,7 @@ export class LevelManager {
       new TextComponent(
         gameConfig.ui.startMessage,
         gameConfig.ui.startFont,
-        ThemeSystem.getInstance().getThemeColors().primary
+        this.context.themeSystem.getThemeColors().primary
       )
     );
 

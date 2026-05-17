@@ -6,7 +6,6 @@ import { MenuOptionHoveredEvent } from "../events/UIEvents";
 import { PlayMusicEvent } from "../events/AudioEvents";
 import { KeyDownEvent } from "../events/InputEvents";
 import { ThemeChangedEvent } from "../events/ThemeEvents";
-import { ThemeSystem } from "../systems/ThemeSystem";
 import { Entity } from "../managers/EntityManager";
 import { PositionComponent } from "../components";
 import { TextComponent } from "../components/TextComponent";
@@ -97,7 +96,7 @@ export class MainMenuState extends MenuState {
           new Vector2(canvas.width / 2, canvas.height / 2 - 50 + index * 50)
         )
       );
-      const theme = ThemeSystem.getInstance().getCurrentTheme();
+          const theme = this.themeManager.getCurrentTheme();
       const color =
         index === this.selectedOption
           ? gameConfig.theme[theme].primary
@@ -180,7 +179,7 @@ export class MainMenuState extends MenuState {
           "TextComponent"
         );
         if (textComponent) {
-          const theme = ThemeSystem.getInstance().getCurrentTheme();
+      const theme = this.themeManager.getCurrentTheme();
           textComponent.color =
             index - 1 === this._selectedOption
               ? gameConfig.theme[theme].primary
@@ -196,7 +195,7 @@ export class MainMenuState extends MenuState {
       "TextComponent"
     );
     if (titleTextComponent) {
-      const themeColors = ThemeSystem.getInstance().getThemeColors();
+      const themeColors = this.themeManager.getThemeColors();
       titleTextComponent.shadowColor = themeColors.shadow;
     }
   }

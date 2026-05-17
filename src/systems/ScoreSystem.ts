@@ -1,16 +1,8 @@
 export class ScoreSystem {
-  private static instance: ScoreSystem;
   private score = 0;
   private totalTime = 0;
 
-  private constructor() {}
-
-  public static getInstance(): ScoreSystem {
-    if (!ScoreSystem.instance) {
-      ScoreSystem.instance = new ScoreSystem();
-    }
-    return ScoreSystem.instance;
-  }
+  constructor() {}
 
   public setTotalTime(time: number): void {
     this.totalTime = time;

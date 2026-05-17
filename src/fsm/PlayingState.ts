@@ -10,16 +10,13 @@ import { Timer } from "../lib/Timer";
 import { PositionComponent } from "../components";
 import { TextComponent } from "../components/TextComponent";
 import { gameConfig } from "../config/game-config";
-import { ScoreSystem } from "../systems/ScoreSystem";
 
 export class PlayingState extends State {
   private timer!: Timer;
   private timerEntity!: Entity;
-  private scoreManager: ScoreSystem;
 
   constructor(game: Game, context: IGameContext) {
     super(game, context);
-    this.scoreManager = ScoreSystem.getInstance();
   }
 
   public enter(previousStateName?: string | null): void {
@@ -87,7 +84,7 @@ export class PlayingState extends State {
     if (isPlayerA || isPlayerB) {
       const other = isPlayerA ? entityB : entityA;
       this.eventBus.publish("playSound", { name: "player-death" });
-      this.scoreManager.setTotalTime(this.timer.getElapsedTime());
+      this.context.scoreSystem.setTotalTime(this.timer.getElapsedTime());
       this.eventBus.publish(
         "changeState",
         new ChangeStateEvent("gameOver", {

@@ -2,7 +2,6 @@ import { IGameContext } from "../core/GameContext";
 import { gameConfig } from "../config/game-config";
 import { SystemContext } from "../core/SystemContext";
 import { Vector2 } from "../lib/Vector2";
-import { ThemeSystem } from "./ThemeSystem";
 import { System } from "./System";
 
 type TransitionDirection = "in" | "out";
@@ -62,7 +61,7 @@ export class TransitionSystem extends System {
   public draw(context: SystemContext): void {
     if (this.isTransitioning) {
       const { ctx } = context;
-      const colors = ThemeSystem.getInstance().getThemeColors();
+      const colors = this.context.themeSystem.getThemeColors();
       ctx.save();
       ctx.fillStyle = colors.primary;
 

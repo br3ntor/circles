@@ -26,7 +26,7 @@ export abstract class State {
     this.eventBus = context.eventBus;
     this.audioSystem = context.audioSystem;
     this.assetManager = context.assetManager;
-    this.themeManager = ThemeSystem.getInstance();
+    this.themeManager = context.themeSystem;
   }
 
   public enter(previousStateName?: string | null): void {}

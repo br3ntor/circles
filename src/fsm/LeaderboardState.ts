@@ -8,7 +8,6 @@ import { TextComponent } from "../components/TextComponent";
 import { Vector2 } from "../lib/Vector2";
 import { gameConfig } from "../config/game-config";
 import { AnimatedGradientComponent } from "../components/AnimatedGradientComponent";
-import { ThemeSystem } from "../systems/ThemeSystem";
 
 export class LeaderboardState extends MenuState {
   private leaderboard: { name: string; score: number }[] = [
@@ -55,7 +54,7 @@ export class LeaderboardState extends MenuState {
         gameConfig.ui.leaderboard.titleFont,
         "#FFFFFF", // This color will be overridden by the gradient
         "center",
-        gameConfig.theme[ThemeSystem.getInstance().getCurrentTheme()].shadow,
+        gameConfig.theme[this.themeManager.getCurrentTheme()].shadow,
         6, // shadowBlur
         0, // shadowOffsetX
         0 // shadowOffsetY
@@ -65,7 +64,7 @@ export class LeaderboardState extends MenuState {
     this.uiEntities.push(title);
 
     // Leaderboard Entries
-    const theme = ThemeSystem.getInstance().getCurrentTheme();
+    const theme = this.themeManager.getCurrentTheme();
     const primaryColor = gameConfig.theme[theme].primary;
     this.leaderboard.forEach((entry, index) => {
       const entity = this.entityManager.createEntity();

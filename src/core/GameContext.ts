@@ -3,6 +3,8 @@ import { EntityManager } from "../managers/EntityManager";
 import { AssetManager } from "../managers/AssetManager";
 import { AudioSystem } from "../systems/AudioSystem";
 import { GameStateSystem } from "../systems/GameStateSystem";
+import { ThemeSystem } from "../systems/ThemeSystem";
+import { ScoreSystem } from "../systems/ScoreSystem";
 export interface IGameContext {
   canvas: HTMLCanvasElement;
   ctx: CanvasRenderingContext2D;
@@ -11,6 +13,8 @@ export interface IGameContext {
   assetManager: AssetManager;
   audioSystem: AudioSystem;
   gameStateSystem: GameStateSystem;
+  themeSystem: ThemeSystem;
+  scoreSystem: ScoreSystem;
 }
 
 export class GameContext implements IGameContext {
@@ -21,6 +25,8 @@ export class GameContext implements IGameContext {
   public assetManager: AssetManager;
   public audioSystem: AudioSystem;
   public gameStateSystem: GameStateSystem;
+  public themeSystem: ThemeSystem;
+  public scoreSystem: ScoreSystem;
 
   constructor(
     canvas: HTMLCanvasElement,
@@ -28,7 +34,9 @@ export class GameContext implements IGameContext {
     eventBus: EventBus,
     assetManager: AssetManager,
     audioSystem: AudioSystem,
-    gameStateSystem: GameStateSystem
+    gameStateSystem: GameStateSystem,
+    themeSystem: ThemeSystem,
+    scoreSystem: ScoreSystem
   ) {
     this.canvas = canvas;
     this.ctx = this.canvas.getContext("2d")!;
@@ -37,5 +45,7 @@ export class GameContext implements IGameContext {
     this.assetManager = assetManager;
     this.audioSystem = audioSystem;
     this.gameStateSystem = gameStateSystem;
+    this.themeSystem = themeSystem;
+    this.scoreSystem = scoreSystem;
   }
 }

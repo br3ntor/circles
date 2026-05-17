@@ -12,10 +12,11 @@ export function createGuardian(
   goal: Entity,
   distance: number,
   angle: number,
-  maxDistance?: number
+  maxDistance?: number,
+  themeSystem?: ThemeSystem
 ): Entity {
   const guardian = entityManager.createEntity();
-  const colors = ThemeSystem.getInstance().getThemeColors();
+  const colors = themeSystem!.getThemeColors();
 
   const goalPosition = entityManager.getComponent(
     goal,

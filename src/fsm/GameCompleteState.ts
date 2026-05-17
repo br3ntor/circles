@@ -8,16 +8,13 @@ import { PositionComponent } from "../components";
 import { TextComponent } from "../components/TextComponent";
 import { gameConfig } from "../config/game-config";
 import { Vector2 } from "../lib/Vector2";
-import { ScoreSystem } from "../systems/ScoreSystem";
 
 export class GameCompleteState extends State {
   private fadeAlpha = 0;
   private gameCompleteUiEntities: Entity[] = [];
-  private scoreManager: ScoreSystem;
 
   constructor(game: Game, context: IGameContext) {
     super(game, context);
-    this.scoreManager = ScoreSystem.getInstance();
   }
 
   public enter(previousStateName?: string | null): void {
@@ -26,8 +23,8 @@ export class GameCompleteState extends State {
     this.eventBus.subscribe("click", this.handleClick);
 
     const canvas = this.context.canvas;
-    const score = this.scoreManager.calculateScore();
-    const totalTime = this.scoreManager.getTotalTime();
+    const score = this.context.scoreSystem.calculateScore();
+    const totalTime = this.context.scoreSystem.getTotalTime();
     const formattedTotalTime = this.formatTime(totalTime);
 
     // "YOU WIN" text
