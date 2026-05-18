@@ -22,7 +22,23 @@ import {
   CollisionMode,
   LightingComponent,
   GoalComponent,
+  AnimatedGradientComponent,
+  CollisionIndicatorComponent,
+  FadeComponent,
+  FrozenComponent,
+  GuardianComponent,
+  GuardianConvergeComponent,
+  HealthComponent,
+  PatternComponent,
+  PersistentUIComponent,
+  SeekBehaviorComponent,
+  TextComponent,
+  TimerComponent,
+  TriggerComponent,
+  UIComponent,
+  WanderBehaviorComponent,
 } from "../components";
+import { WallComponent } from "../components/wall/WallComponent";
 import { AssetManager } from "../managers/AssetManager";
 import { LightingComponentConfig } from "./types";
 // Import other components as needed
@@ -194,6 +210,165 @@ export function createEntityFromConfig(
         break;
       case "GoalComponent":
         component = new GoalComponent();
+        break;
+      case "AnimatedGradientComponent": {
+        const config = componentConfig as {
+          colorSchemeName?: string;
+          gradientSpeed?: number;
+          colorDensity?: number;
+        };
+        component = new AnimatedGradientComponent(
+          (config.colorSchemeName ?? "cosmic") as any,
+          config.gradientSpeed ?? 0.05,
+          config.colorDensity ?? 4
+        );
+        break;
+      }
+      case "CollisionIndicatorComponent":
+        component = new CollisionIndicatorComponent();
+        break;
+      case "FadeComponent":
+        if (
+          "duration" in componentConfig &&
+          "fadeDirection" in componentConfig
+        ) {
+          const config = componentConfig as {
+            duration: number;
+            fadeDirection: "in" | "out";
+            onComplete?: () => void;
+            persist?: boolean;
+          };
+          component = new FadeComponent(
+            config.duration,
+            config.fadeDirection,
+            config.onComplete,
+            config.persist ?? false
+          );
+        }
+        break;
+      case "FrozenComponent":
+        component = new FrozenComponent();
+        break;
+      case "GuardianComponent":
+        if (
+          "goalId" in componentConfig &&
+          "distance" in componentConfig &&
+          "angle" in componentConfig &&
+          "speed" in componentConfig
+        ) {
+          const config = componentConfig as {
+            goalId: number;
+            distance: number;
+            angle: number;
+            speed: number;
+          };
+          component = new GuardianComponent(
+            config.goalId,
+            config.distance,
+            config.angle,
+            config.speed
+          );
+        }
+        break;
+      case "GuardianConvergeComponent":
+        component = new GuardianConvergeComponent();
+        break;
+      case "HealthComponent":
+        if ("health" in componentConfig) {
+          const config = componentConfig as { health: number };
+          component = new HealthComponent(config.health);
+        }
+        break;
+      case "PatternComponent":
+        if (
+          "particleType" in componentConfig &&
+          "particleCount" in componentConfig &&
+          "patternType" in componentConfig
+        ) {
+          const config = componentConfig as {
+            particleType: string;
+            particleCount: number;
+            patternType: string;
+          };
+          component = new PatternComponent(
+            config.particleType,
+            config.particleCount,
+            config.patternType
+          );
+        }
+        break;
+      case "PersistentUIComponent":
+        component = new PersistentUIComponent();
+        break;
+      case "SeekBehaviorComponent":
+        if ("targetId" in componentConfig) {
+          const config = componentConfig as { targetId: number };
+          component = new SeekBehaviorComponent(config.targetId);
+        }
+        break;
+      case "TextComponent":
+        if (
+          "text" in componentConfig &&
+          "font" in componentConfig &&
+          "color" in componentConfig
+        ) {
+          const config = componentConfig as {
+            text: string;
+            font: string;
+            color: string | CanvasGradient;
+            alignment?: "left" | "center" | "right";
+            shadowColor?: string;
+            shadowBlur?: number;
+            shadowOffsetX?: number;
+            shadowOffsetY?: number;
+          };
+          component = new TextComponent(
+            config.text,
+            config.font,
+            config.color,
+            config.alignment ?? "center",
+            config.shadowColor,
+            config.shadowBlur,
+            config.shadowOffsetX,
+            config.shadowOffsetY
+          );
+        }
+        break;
+      case "TimerComponent":
+        if ("duration" in componentConfig && "onComplete" in componentConfig) {
+          const config = componentConfig as {
+            duration: number;
+            remaining?: number;
+            onComplete: () => void;
+          };
+          component = new TimerComponent(
+            config.duration,
+            config.remaining ?? config.duration,
+            config.onComplete
+          );
+        }
+        break;
+      case "TriggerComponent":
+        component = new TriggerComponent();
+        break;
+      case "UIComponent":
+        component = new UIComponent();
+        break;
+      case "WanderBehaviorComponent": {
+        const config = componentConfig as {
+          wanderAngle?: number;
+          wanderRandomness?: number;
+          wanderRate?: number;
+        };
+        component = new WanderBehaviorComponent(
+          config.wanderAngle ?? 0,
+          config.wanderRandomness ?? 0.5,
+          config.wanderRate ?? 0.1
+        );
+        break;
+      }
+      case "WallComponent":
+        component = new WallComponent();
         break;
     }
 
