@@ -3,8 +3,10 @@ import {
   TextComponent,
   ImageComponent,
   RenderComponent,
+  CollisionIndicatorComponent,
+  FadeComponent,
 } from "../components";
-import { FadeComponent } from "../components/FadeComponent";
+import { FadeComponent as FadeComponentClass } from "../components/FadeComponent";
 import { ThemeSystem } from "./ThemeSystem";
 import { ThemeChangedEvent } from "../events/ThemeEvents";
 import { MuteStateChangedEvent } from "../events/AudioEvents";
@@ -33,12 +35,12 @@ export class UIRenderSystem extends System {
 
   private updateSoundIcon(isMuted: boolean): void {
     const theme = this.themeSystem.getCurrentTheme();
-    const entities = this.entityManager.queryEntities(["ImageComponent"]);
+    const entities = this.entityManager.queryEntities([ImageComponent.name]);
 
     for (const entity of entities) {
       const imageComponent = this.entityManager.getComponent<ImageComponent>(
         entity,
-        "ImageComponent"
+        ImageComponent.name
       );
 
       if (imageComponent && imageComponent.name === "sound-icon") {
@@ -57,12 +59,12 @@ export class UIRenderSystem extends System {
 
   private handleThemeChange(event: ThemeChangedEvent): void {
     const theme = this.themeSystem.getCurrentTheme();
-    const entities = this.entityManager.queryEntities(["ImageComponent"]);
+    const entities = this.entityManager.queryEntities([ImageComponent.name]);
 
     for (const entity of entities) {
       const imageComponent = this.entityManager.getComponent<ImageComponent>(
         entity,
-        "ImageComponent"
+        ImageComponent.name
       );
       if (imageComponent) {
         if (imageComponent.name === "sound-icon") {
@@ -88,19 +90,19 @@ export class UIRenderSystem extends System {
   private renderTextElements(context: SystemContext): void {
     const { ctx } = context;
     const entities = this.entityManager.queryEntities([
-      "PositionComponent",
-      "TextComponent",
+      PositionComponent.name,
+      TextComponent.name,
     ]);
 
     for (const entity of entities) {
       const positionComponent =
         this.entityManager.getComponent<PositionComponent>(
           entity,
-          "PositionComponent"
+          PositionComponent.name
         );
       const textComponent = this.entityManager.getComponent<TextComponent>(
         entity,
-        "TextComponent"
+        TextComponent.name
       );
 
       if (positionComponent && textComponent) {
@@ -148,19 +150,19 @@ export class UIRenderSystem extends System {
   private renderImageElements(context: SystemContext): void {
     const { ctx } = context;
     const entities = this.entityManager.queryEntities([
-      "PositionComponent",
-      "ImageComponent",
+      PositionComponent.name,
+      ImageComponent.name,
     ]);
 
     for (const entity of entities) {
       const positionComponent =
         this.entityManager.getComponent<PositionComponent>(
           entity,
-          "PositionComponent"
+          PositionComponent.name
         );
       const imageComponent = this.entityManager.getComponent<ImageComponent>(
         entity,
-        "ImageComponent"
+        ImageComponent.name
       );
       if (positionComponent && imageComponent) {
         ctx.drawImage(
@@ -177,20 +179,20 @@ export class UIRenderSystem extends System {
   private renderCollisionIndicator(context: SystemContext): void {
     const { ctx } = context;
     const entities = this.entityManager.queryEntities([
-      "CollisionIndicatorComponent",
-      "PositionComponent",
-      "RenderComponent",
+      CollisionIndicatorComponent.name,
+      PositionComponent.name,
+      RenderComponent.name,
     ]);
 
     for (const entity of entities) {
       const positionComponent =
         this.entityManager.getComponent<PositionComponent>(
           entity,
-          "PositionComponent"
+          PositionComponent.name
         );
       const renderComponent = this.entityManager.getComponent<RenderComponent>(
         entity,
-        "RenderComponent"
+        RenderComponent.name
       );
 
       if (positionComponent && renderComponent) {
@@ -213,12 +215,14 @@ export class UIRenderSystem extends System {
   }
   private renderFadeEffect(context: SystemContext): void {
     const { ctx } = context;
-    const entities = this.entityManager.queryEntities(["FadeComponent"]);
+    const entities = this.entityManager.queryEntities([
+      FadeComponentClass.name,
+    ]);
 
     for (const entity of entities) {
       const fadeComponent = this.entityManager.getComponent<FadeComponent>(
         entity,
-        "FadeComponent"
+        FadeComponentClass.name
       );
 
       if (fadeComponent) {

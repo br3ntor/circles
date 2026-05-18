@@ -1,5 +1,5 @@
 import { IGameContext } from "../core/GameContext";
-import { RenderComponent } from "../components/RenderComponent";
+import { RenderComponent, PlayerTagComponent } from "../components";
 import { ThemeChangedEvent } from "../events/ThemeEvents";
 import { System } from "./System";
 import { SystemContext } from "../core/SystemContext";
@@ -13,15 +13,15 @@ export class PlayerThemeSystem extends System {
 
   private handleThemeChange(event: ThemeChangedEvent): void {
     const playerEntities = this.entityManager.queryEntities([
-      "PlayerTagComponent",
-      "RenderComponent",
+      PlayerTagComponent.name,
+      RenderComponent.name,
     ]);
 
     console.log("PlayerThemeSystem: Theme changed, updating player color.");
     for (const entity of playerEntities) {
       const renderComponent = this.entityManager.getComponent<RenderComponent>(
         entity,
-        "RenderComponent"
+        RenderComponent.name
       );
       if (renderComponent) {
         renderComponent.color = event.theme.primary;

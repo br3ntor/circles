@@ -1,4 +1,5 @@
 export class RenderComponent {
+  static get name() { return "RenderComponent"; }
   public color: string;
   public radius: number;
   public opacity: number;

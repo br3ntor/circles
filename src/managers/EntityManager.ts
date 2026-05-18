@@ -1,5 +1,6 @@
 import { debugSettings } from "../config/debug-settings";
 import * as Components from "../components/index";
+import { ParticleComponent } from "../components/ParticleComponent";
 
 export type Entity = number;
 
@@ -25,7 +26,7 @@ export class EntityManager {
   }
 
   public destroyEntity(entity: Entity): void {
-    if (this.hasComponent(entity, "ParticleComponent")) {
+    if (this.hasComponent(entity, ParticleComponent.name)) {
       debugSettings.metrics.particleCount--;
     }
     this.entities.delete(entity);

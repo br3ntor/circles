@@ -1,1 +1,3 @@
-export class ConstrainToBoundsComponent {}
+export class ConstrainToBoundsComponent {
+  static get name() { return "ConstrainToBoundsComponent"; }
+}

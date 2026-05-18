@@ -5,6 +5,8 @@ import { State } from "./State";
 import { levels } from "../config/ecs/level-configs";
 import { EntityConfig } from "../entity-factories/types";
 import { createEntityFromConfig } from "../entity-factories/createEntity";
+import { VelocityComponent } from "../components/core/VelocityComponent";
+import { RenderComponent } from "../components/RenderComponent";
 
 export abstract class MenuState extends State {
   protected static backgroundEntities: Entity[] = [];
@@ -17,8 +19,8 @@ export abstract class MenuState extends State {
   public enter(previousStateName?: string | null): void {
     super.enter(previousStateName);
     const existingParticles = this.entityManager.queryEntities([
-      "VelocityComponent",
-      "RenderComponent",
+      VelocityComponent.name,
+      RenderComponent.name,
     ]);
     if (existingParticles.length > 0) {
       MenuState.backgroundEntities = existingParticles;

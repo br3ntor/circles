@@ -10,6 +10,7 @@ import { EmitterComponent } from "../components/EmitterComponent";
 import { LifetimeComponentConfig } from "../entity-factories/types";
 import { Quadtree } from "../lib/Quadtree";
 import { IGameContext } from "../core/GameContext";
+import { EmitterComponent as EmitterComponentClass } from "../components/EmitterComponent";
 
 class DebugSystem extends System {
   private gui: GUI;
@@ -67,12 +68,14 @@ class DebugSystem extends System {
 
   private setupEmitterControls() {
     const emitterFolder = this.gui.addFolder("Emitters");
-    const emitters = this.entityManager.queryEntities(["EmitterComponent"]);
+    const emitters = this.entityManager.queryEntities([
+      EmitterComponentClass.name,
+    ]);
     emitters.forEach((emitter, i) => {
       const folder = emitterFolder.addFolder(`Emitter ${i + 1}`);
       const emitterComponent = this.entityManager.getComponent(
         emitter,
-        "EmitterComponent"
+        EmitterComponentClass.name
       ) as EmitterComponent;
 
       if (emitterComponent) {
@@ -107,17 +110,17 @@ class DebugSystem extends System {
   draw(context: SystemContext): void {
     if (debugSettings.debugSystem.showVelocityVectors) {
       const entities = this.entityManager.queryEntities([
-        "PositionComponent",
-        "VelocityComponent",
+        PositionComponent.name,
+        VelocityComponent.name,
       ]);
       for (const entity of entities) {
         const position = this.entityManager.getComponent(
           entity,
-          "PositionComponent"
+          PositionComponent.name
         ) as PositionComponent;
         const velocity = this.entityManager.getComponent(
           entity,
-          "VelocityComponent"
+          VelocityComponent.name
         ) as VelocityComponent;
 
         if (position && velocity) {

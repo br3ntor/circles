@@ -6,6 +6,7 @@ import {
   PositionComponent,
   RenderComponent,
   VelocityComponent,
+  TriggerComponent,
 } from "../components";
 import { Vector2 } from "../lib/Vector2";
 import { System } from "./System";
@@ -18,24 +19,24 @@ export class PatternSystem extends System {
 
   public update(context: SystemContext): void {
     const entities = this.entityManager.queryEntities([
-      "PatternComponent",
-      "PositionComponent",
-      "TriggerComponent",
+      PatternComponent.name,
+      PositionComponent.name,
+      TriggerComponent.name,
     ]);
 
     for (const entity of entities) {
       const pattern = this.entityManager.getComponent<PatternComponent>(
         entity,
-        "PatternComponent"
+        PatternComponent.name
       );
       const position = this.entityManager.getComponent<PositionComponent>(
         entity,
-        "PositionComponent"
+        PositionComponent.name
       );
 
       if (pattern && position) {
         this.emitPattern(pattern, position);
-        this.entityManager.removeComponent(entity, "TriggerComponent");
+        this.entityManager.removeComponent(entity, TriggerComponent.name);
       }
     }
   }

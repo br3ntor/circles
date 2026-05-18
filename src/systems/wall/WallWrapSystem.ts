@@ -1,5 +1,5 @@
 import { IGameContext } from "../../core/GameContext";
-import { PositionComponent, RenderComponent } from "../../components";
+import { PositionComponent, RenderComponent, WallWrapComponent } from "../../components";
 import { System } from "../System";
 import { SystemContext } from "../../core/SystemContext";
 
@@ -10,19 +10,19 @@ export class WallWrapSystem extends System {
 
   public update(context: SystemContext): void {
     const entities = this.entityManager.queryEntities([
-      "PositionComponent",
-      "WallWrapComponent",
-      "RenderComponent",
+      PositionComponent.name,
+      WallWrapComponent.name,
+      RenderComponent.name,
     ]);
 
     for (const entity of entities) {
       const position = this.entityManager.getComponent<PositionComponent>(
         entity,
-        "PositionComponent"
+        PositionComponent.name
       );
       const render = this.entityManager.getComponent<RenderComponent>(
         entity,
-        "RenderComponent"
+        RenderComponent.name
       );
 
       if (position && render) {

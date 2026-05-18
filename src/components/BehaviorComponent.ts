@@ -78,5 +78,6 @@ export type BehaviorConfig =
   | GoalCollisionBehaviorConfig;
 
 export class BehaviorComponent {
+  static get name() { return "BehaviorComponent"; }
   constructor(public behaviors: BehaviorConfig[]) {}
 }

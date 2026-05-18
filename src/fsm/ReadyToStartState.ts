@@ -6,6 +6,13 @@ import { ThemeChangedEvent } from "../events/ThemeEvents";
 import { KeyDownEvent } from "../events/InputEvents";
 import { Entity } from "../managers/EntityManager";
 import { TextComponent } from "../components/TextComponent";
+import { WallComponent } from "../components/wall/WallComponent";
+import { PlayerTagComponent } from "../components/PlayerTagComponent";
+import { GoalComponent } from "../components/GoalComponent";
+import { GuardianComponent } from "../components/GuardianComponent";
+import { ParticleComponent } from "../components/ParticleComponent";
+import { VelocityComponent } from "../components/core/VelocityComponent";
+import { FrozenComponent } from "../components/FrozenComponent";
 
 /**
  * You see, I dont like these entity categories,
@@ -28,19 +35,19 @@ export class ReadyToStartState extends State {
     this.eventBus.subscribe("themeChanged", this.handleThemeChange);
 
     if (previousStateName === "transition") {
-      this.wallEntity = this.entityManager.queryEntities(["WallComponent"])[0];
+      this.wallEntity = this.entityManager.queryEntities([WallComponent.name])[0];
       this.startMessageEntity = this.entityManager.queryEntities([
-        "TextComponent",
+        TextComponent.name,
       ])[0]; // This is brittle, assumes it's the only text
       this.playerEntity =
-        this.entityManager.queryEntities(["PlayerTagComponent"])[0] ?? null;
+        this.entityManager.queryEntities([PlayerTagComponent.name])[0] ?? null;
       this.goalEntity =
-        this.entityManager.queryEntities(["GoalComponent"])[0] ?? null;
+        this.entityManager.queryEntities([GoalComponent.name])[0] ?? null;
       this.guardianEntities = this.entityManager.queryEntities([
-        "GuardianComponent",
+        GuardianComponent.name,
       ]);
       this.particleEntities = this.entityManager.queryEntities([
-        "ParticleComponent",
+        ParticleComponent.name,
       ]);
     } else {
       // I Think we'll only ever enter this state from main menu.
@@ -141,11 +148,11 @@ export class ReadyToStartState extends State {
     // Un-freeze all entities with a velocity
     // Or maybe we should do in playing state.
     const entitiesToUnFreeze = this.entityManager.queryEntities([
-      "VelocityComponent",
+      VelocityComponent.name,
     ]);
 
     for (const entity of entitiesToUnFreeze) {
-      this.entityManager.removeComponent(entity, "FrozenComponent");
+      this.entityManager.removeComponent(entity, FrozenComponent.name);
     }
 
     this.eventBus.publish("changeState", new ChangeStateEvent("playing"));
@@ -155,7 +162,7 @@ export class ReadyToStartState extends State {
     if (this.startMessageEntity) {
       const textComponent = this.entityManager.getComponent<TextComponent>(
         this.startMessageEntity,
-        "TextComponent"
+        TextComponent.name
       );
       if (textComponent) {
         textComponent.color = event.theme.primary;

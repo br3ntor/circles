@@ -1,1 +1,3 @@
-export class WallComponent {}
+export class WallComponent {
+  static get name() { return "WallComponent"; }
+}

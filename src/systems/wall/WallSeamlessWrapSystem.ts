@@ -1,5 +1,5 @@
 import { IGameContext } from "../../core/GameContext";
-import { PositionComponent } from "../../components";
+import { PositionComponent, WallSeamlessWrapComponent } from "../../components";
 import { System } from "../System";
 import { SystemContext } from "../../core/SystemContext";
 
@@ -10,14 +10,14 @@ export class WallSeamlessWrapSystem extends System {
 
   public update(context: SystemContext): void {
     const entities = this.entityManager.queryEntities([
-      "PositionComponent",
-      "WallSeamlessWrapComponent",
+      PositionComponent.name,
+      WallSeamlessWrapComponent.name,
     ]);
 
     for (const entity of entities) {
       const position = this.entityManager.getComponent<PositionComponent>(
         entity,
-        "PositionComponent"
+        PositionComponent.name
       );
 
       if (position) {

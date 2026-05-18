@@ -1,5 +1,6 @@
 import { IGameContext } from "../core/GameContext";
 import {
+  ClickableComponent,
   BoundingBoxComponent,
   PositionComponent,
   TextComponent,
@@ -19,10 +20,10 @@ export class HoverSystem extends System {
 
   private handleMouseMove(event: MouseMoveEvent): void {
     const entities = this.entityManager.queryEntities([
-      "ClickableComponent",
-      "BoundingBoxComponent",
-      "PositionComponent",
-      "TextComponent",
+      ClickableComponent.name,
+      BoundingBoxComponent.name,
+      PositionComponent.name,
+      TextComponent.name,
     ]);
 
     let currentlyHoveredEntity: Entity | null = null;
@@ -30,15 +31,15 @@ export class HoverSystem extends System {
     for (const entity of entities) {
       const position = this.entityManager.getComponent<PositionComponent>(
         entity,
-        "PositionComponent"
+        PositionComponent.name
       )!;
       const boundingBox = this.entityManager.getComponent<BoundingBoxComponent>(
         entity,
-        "BoundingBoxComponent"
+        BoundingBoxComponent.name
       )!;
       const text = this.entityManager.getComponent<TextComponent>(
         entity,
-        "TextComponent"
+        TextComponent.name
       )!;
 
       if (this.isMouseOver(event, position, boundingBox, text)) {

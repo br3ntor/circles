@@ -1,4 +1,5 @@
 export class LightingComponent {
+  static get name() { return "LightingComponent"; }
   public isLit: boolean;
   public litDuration: number;
   public litTimer: number;

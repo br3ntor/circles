@@ -1,4 +1,5 @@
 export class PatternComponent {
+  static get name() { return "PatternComponent"; }
   constructor(
     public particleType: string,
     public particleCount: number,

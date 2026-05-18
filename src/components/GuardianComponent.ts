@@ -1,6 +1,7 @@
 import { Entity } from "../managers/EntityManager";
 
 export class GuardianComponent {
+  static get name() { return "GuardianComponent"; }
   public state: "opening" | "orbiting" | "closing" | "returned" = "opening";
   public maxDistance: number;
   public initialDistance: number;

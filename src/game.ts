@@ -124,7 +124,7 @@ export class Game {
   public cleanup() {
     console.log("Cleaning up entities...");
     const entitiesToKeep = this.entityManager.queryEntities([
-      "PersistentUIComponent",
+      PersistentUIComponent.name,
     ]);
     const allEntities = this.entityManager.getAllEntities();
 

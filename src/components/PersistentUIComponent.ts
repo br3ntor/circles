@@ -1,1 +1,3 @@
-export class PersistentUIComponent {}
+export class PersistentUIComponent {
+  static get name() { return "PersistentUIComponent"; }
+}

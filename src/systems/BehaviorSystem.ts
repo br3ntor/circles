@@ -1,6 +1,5 @@
 import { IGameContext } from "../core/GameContext";
-import { WanderBehaviorComponent } from "../components/WanderBehaviorComponent";
-import { VelocityComponent } from "../components";
+import { WanderBehaviorComponent, VelocityComponent, FrozenComponent } from "../components";
 import { Vector2 } from "../lib/Vector2";
 import { System } from "./System";
 import { SystemContext } from "../core/SystemContext";
@@ -16,21 +15,21 @@ export class BehaviorSystem extends System {
 
   private updateWanderBehavior(deltaTime: number): void {
     const entities = this.entityManager.queryEntities([
-      "WanderBehaviorComponent",
-      "VelocityComponent",
+      WanderBehaviorComponent.name,
+      VelocityComponent.name,
     ]);
 
     for (const entity of entities) {
-      if (this.entityManager.hasComponent(entity, "FrozenComponent")) {
+      if (this.entityManager.hasComponent(entity, FrozenComponent.name)) {
         continue;
       }
       const wander = this.entityManager.getComponent<WanderBehaviorComponent>(
         entity,
-        "WanderBehaviorComponent"
+        WanderBehaviorComponent.name
       );
       const velocity = this.entityManager.getComponent<VelocityComponent>(
         entity,
-        "VelocityComponent"
+        VelocityComponent.name
       );
 
       if (wander && velocity) {

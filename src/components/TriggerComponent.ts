@@ -1,1 +1,3 @@
-export class TriggerComponent {}
+export class TriggerComponent {
+  static get name() { return "TriggerComponent"; }
+}

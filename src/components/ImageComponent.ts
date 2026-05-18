@@ -1,4 +1,5 @@
 export class ImageComponent {
+  static get name() { return "ImageComponent"; }
   public image: HTMLImageElement;
   public width: number;
   public height: number;

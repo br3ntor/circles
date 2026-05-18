@@ -5,8 +5,8 @@ import { GoalComponent } from "../components/GoalComponent";
 import { PositionComponent } from "../components/core/PositionComponent";
 import { RenderComponent } from "../components/RenderComponent";
 import { distance } from "../lib/utils";
-import { FrozenComponent } from "../components/FrozenComponent";
-// import { VelocityComponent } from "../components/core/VelocityComponent";
+import { FrozenComponent, GuardianComponent, VelocityComponent } from "../components";
+import { PlayerTagComponent } from "../components/PlayerTagComponent";
 
 export class GoalSystem extends System {
   constructor(context: IGameContext) {
@@ -17,8 +17,8 @@ export class GoalSystem extends System {
    * Pubishes level-complete event when player enters the goal
    */
   public update(): void {
-    const player = this.entityManager.queryEntities(["PlayerTagComponent"])[0];
-    const goal = this.entityManager.queryEntities(["GoalComponent"])[0];
+    const player = this.entityManager.queryEntities([PlayerTagComponent.name])[0];
+    const goal = this.entityManager.queryEntities([GoalComponent.name])[0];
 
     if (player === undefined || goal === undefined) {
       return;
@@ -26,24 +26,24 @@ export class GoalSystem extends System {
 
     const playerPosition = this.entityManager.getComponent(
       player,
-      "PositionComponent"
+      PositionComponent.name
     ) as PositionComponent;
     const playerRender = this.entityManager.getComponent(
       player,
-      "RenderComponent"
+      RenderComponent.name
     ) as RenderComponent;
 
     const goalPosition = this.entityManager.getComponent(
       goal,
-      "PositionComponent"
+      PositionComponent.name
     ) as PositionComponent;
     const goalRender = this.entityManager.getComponent(
       goal,
-      "RenderComponent"
+      RenderComponent.name
     ) as RenderComponent;
     const goalComponent = this.entityManager.getComponent(
       goal,
-      "GoalComponent"
+      GoalComponent.name
     ) as GoalComponent;
 
     if (
@@ -73,10 +73,10 @@ export class GoalSystem extends System {
 
       // Freeze all entities with a velocity
       const entitiesToFreeze = this.entityManager.queryEntities([
-        "VelocityComponent",
+        VelocityComponent.name,
       ]);
       for (const entity of entitiesToFreeze) {
-        if (!this.entityManager.hasComponent(entity, "GuardianComponent")) {
+        if (!this.entityManager.hasComponent(entity, GuardianComponent.name)) {
           this.entityManager.addComponent(entity, new FrozenComponent());
         }
       }

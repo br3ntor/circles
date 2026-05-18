@@ -1,4 +1,5 @@
 export class FadeComponent {
+  static get name() { return "FadeComponent"; }
   public duration: number;
   public fadeDirection: "in" | "out";
   public elapsedTime: number = 0;

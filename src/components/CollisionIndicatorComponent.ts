@@ -1,1 +1,3 @@
-export class CollisionIndicatorComponent {}
+export class CollisionIndicatorComponent {
+  static get name() { return "CollisionIndicatorComponent"; }
+}

@@ -5,12 +5,14 @@ import { SystemContext } from "../core/SystemContext";
 export class FadeSystem extends System {
   public update(context: SystemContext): void {
     const { deltaTime } = context;
-    const entities = this.entityManager.queryEntities(["FadeComponent"]);
+    const entities = this.entityManager.queryEntities([
+      FadeComponent.name,
+    ]);
 
     for (const entity of entities) {
       const fadeComponent = this.entityManager.getComponent<FadeComponent>(
         entity,
-        "FadeComponent"
+        FadeComponent.name
       );
 
       if (fadeComponent) {
@@ -19,7 +21,7 @@ export class FadeSystem extends System {
         if (fadeComponent.elapsedTime >= fadeComponent.duration) {
           fadeComponent.onComplete?.();
           if (!fadeComponent.persist) {
-            this.entityManager.removeComponent(entity, "FadeComponent");
+            this.entityManager.removeComponent(entity, FadeComponent.name);
           }
         }
       }

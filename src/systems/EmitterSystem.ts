@@ -3,6 +3,7 @@ import {
   EmitterComponent,
   ParticleComponent,
   PositionComponent,
+  FrozenComponent,
 } from "../components";
 import { createEntityFromConfig } from "../entity-factories/createEntity";
 import { System } from "./System";
@@ -16,21 +17,21 @@ export class EmitterSystem extends System {
   public update(context: SystemContext): void {
     const { deltaTime } = context;
     const entities = this.entityManager.queryEntities([
-      "EmitterComponent",
-      "PositionComponent",
+      EmitterComponent.name,
+      PositionComponent.name,
     ]);
 
     for (const entity of entities) {
-      if (this.entityManager.hasComponent(entity, "FrozenComponent")) {
+      if (this.entityManager.hasComponent(entity, FrozenComponent.name)) {
         continue;
       }
       const emitter = this.entityManager.getComponent<EmitterComponent>(
         entity,
-        "EmitterComponent"
+        EmitterComponent.name
       );
       const position = this.entityManager.getComponent<PositionComponent>(
         entity,
-        "PositionComponent"
+        PositionComponent.name
       );
 
       if (emitter && position) {
@@ -49,7 +50,7 @@ export class EmitterSystem extends System {
           const particlePosition =
             this.entityManager.getComponent<PositionComponent>(
               particle,
-              "PositionComponent"
+              PositionComponent.name
             );
           if (particlePosition) {
             particlePosition.position.x = position.position.x;

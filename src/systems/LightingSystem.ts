@@ -20,7 +20,7 @@ export class LightingSystem extends System {
   private processEntity(entity: number): void {
     const lighting = this.entityManager.getComponent<LightingComponent>(
       entity,
-      "LightingComponent"
+      LightingComponent.name
     );
 
     if (lighting) {
@@ -31,18 +31,18 @@ export class LightingSystem extends System {
 
   public update(context: SystemContext): void {
     const entities = this.entityManager.queryEntities([
-      "LightingComponent",
-      "RenderComponent",
+      LightingComponent.name,
+      RenderComponent.name,
     ]);
 
     for (const entity of entities) {
       const lighting = this.entityManager.getComponent<LightingComponent>(
         entity,
-        "LightingComponent"
+        LightingComponent.name
       );
       const render = this.entityManager.getComponent<RenderComponent>(
         entity,
-        "RenderComponent"
+        RenderComponent.name
       );
 
       if (

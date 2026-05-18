@@ -1,4 +1,5 @@
 export class TextComponent {
+  static get name() { return "TextComponent"; }
   constructor(
     public text: string,
     public font: string,

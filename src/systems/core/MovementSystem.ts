@@ -1,5 +1,5 @@
 import { IGameContext } from "../../core/GameContext";
-import { PositionComponent, VelocityComponent } from "../../components";
+import { PositionComponent, VelocityComponent, FrozenComponent } from "../../components";
 import { System } from "../System";
 import { SystemContext } from "../../core/SystemContext";
 
@@ -11,23 +11,23 @@ export class MovementSystem extends System {
   public update(context: SystemContext): void {
     const { deltaTime } = context;
     const entities = this.entityManager.queryEntities([
-      "PositionComponent",
-      "VelocityComponent",
+      PositionComponent.name,
+      VelocityComponent.name,
     ]);
 
     for (const entity of entities) {
-      if (this.entityManager.hasComponent(entity, "FrozenComponent")) {
+      if (this.entityManager.hasComponent(entity, FrozenComponent.name)) {
         continue;
       }
       const positionComponent =
         this.entityManager.getComponent<PositionComponent>(
           entity,
-          "PositionComponent"
+          PositionComponent.name
         );
       const velocityComponent =
         this.entityManager.getComponent<VelocityComponent>(
           entity,
-          "VelocityComponent"
+          VelocityComponent.name
         );
 
       if (positionComponent && velocityComponent) {

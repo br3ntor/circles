@@ -3,6 +3,7 @@ import {
   PositionComponent,
   VelocityComponent,
   RenderComponent,
+  WallBounceComponent,
 } from "../../components";
 import { System } from "../System";
 import { SystemContext } from "../../core/SystemContext";
@@ -14,24 +15,24 @@ export class WallBounceSystem extends System {
 
   public update(context: SystemContext): void {
     const entities = this.entityManager.queryEntities([
-      "PositionComponent",
-      "VelocityComponent",
-      "WallBounceComponent",
-      "RenderComponent",
+      PositionComponent.name,
+      VelocityComponent.name,
+      WallBounceComponent.name,
+      RenderComponent.name,
     ]);
 
     for (const entity of entities) {
       const position = this.entityManager.getComponent<PositionComponent>(
         entity,
-        "PositionComponent"
+        PositionComponent.name
       );
       const velocity = this.entityManager.getComponent<VelocityComponent>(
         entity,
-        "VelocityComponent"
+        VelocityComponent.name
       );
       const render = this.entityManager.getComponent<RenderComponent>(
         entity,
-        "RenderComponent"
+        RenderComponent.name
       );
 
       if (position && velocity && render) {

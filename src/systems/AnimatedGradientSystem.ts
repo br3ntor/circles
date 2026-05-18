@@ -13,19 +13,19 @@ export class AnimatedGradientSystem extends System {
   public update(context: SystemContext): void {
     const { deltaTime } = context;
     const entities = this.entityManager.queryEntities([
-      "AnimatedGradientComponent",
-      "TextComponent",
+      AnimatedGradientComponent.name,
+      TextComponent.name,
     ]);
 
     for (const entity of entities) {
       const animatedGradient =
         this.entityManager.getComponent<AnimatedGradientComponent>(
           entity,
-          "AnimatedGradientComponent"
+          AnimatedGradientComponent.name
         );
       const text = this.entityManager.getComponent<TextComponent>(
         entity,
-        "TextComponent"
+        TextComponent.name
       );
 
       if (animatedGradient && text) {

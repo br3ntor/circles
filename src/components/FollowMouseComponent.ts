@@ -1,1 +1,3 @@
-export class FollowMouseComponent {}
+export class FollowMouseComponent {
+  static get name() { return "FollowMouseComponent"; }
+}

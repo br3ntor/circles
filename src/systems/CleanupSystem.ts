@@ -9,12 +9,14 @@ export class CleanupSystem extends System {
   }
 
   public update(context: SystemContext): void {
-    const entities = this.entityManager.queryEntities(["HealthComponent"]);
+    const entities = this.entityManager.queryEntities([
+      HealthComponent.name,
+    ]);
 
     for (const entity of entities) {
       const healthComponent = this.entityManager.getComponent<HealthComponent>(
         entity,
-        "HealthComponent"
+        HealthComponent.name
       );
 
       if (healthComponent && healthComponent.health <= 0) {

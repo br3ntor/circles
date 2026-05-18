@@ -15,23 +15,23 @@ export class ClickableSystem extends System {
 
   private handleMouseClick(event: ClickEvent) {
     const clickableEntities = this.entityManager.queryEntities([
-      "PositionComponent",
-      "BoundingBoxComponent",
-      "ClickableComponent",
+      PositionComponent.name,
+      BoundingBoxComponent.name,
+      ClickableComponent.name,
     ]);
 
     for (const entity of clickableEntities) {
       const position = this.entityManager.getComponent<PositionComponent>(
         entity,
-        "PositionComponent"
+        PositionComponent.name
       )!.position;
       const boundingBox = this.entityManager.getComponent<BoundingBoxComponent>(
         entity,
-        "BoundingBoxComponent"
+        BoundingBoxComponent.name
       )!;
       const clickable = this.entityManager.getComponent<ClickableComponent>(
         entity,
-        "ClickableComponent"
+        ClickableComponent.name
       )!;
 
       const boundingBoxLeft = position.x - boundingBox.width / 2;

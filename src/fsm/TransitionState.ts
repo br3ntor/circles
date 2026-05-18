@@ -4,6 +4,8 @@ import { Game } from "../game";
 import { PositionComponent } from "../components";
 import { ChangeStateEvent } from "../events/GameEvents";
 import { FrozenComponent } from "../components/FrozenComponent";
+import { GoalComponent } from "../components/GoalComponent";
+import { PlayerTagComponent } from "../components/PlayerTagComponent";
 
 export class TransitionState extends State {
   public transitionPhase: "in" | "out" = "in";
@@ -21,11 +23,11 @@ export class TransitionState extends State {
     this.transitionPhase = "in";
     this.isTransitionFinished = false;
 
-    const goal = this.entityManager.queryEntities(["GoalComponent"])[0];
+    const goal = this.entityManager.queryEntities([GoalComponent.name])[0];
     if (goal !== undefined) {
       const goalPosition = this.entityManager.getComponent(
         goal,
-        "PositionComponent"
+        PositionComponent.name
       ) as PositionComponent;
       this.eventBus.publish("start-transition-in", {
         center: goalPosition.position,
@@ -55,7 +57,7 @@ export class TransitionState extends State {
 
       // Freeze all entities with a velocity
       // const entitiesToFreeze = this.entityManager.queryEntities([
-      //   "VelocityComponent",
+      //   VelocityComponent.name,
       // ]);
 
       // for (const entity of entitiesToFreeze) {
@@ -64,13 +66,13 @@ export class TransitionState extends State {
 
       // 3. Start the "out" transition, centered on the new player position
       const player = this.entityManager.queryEntities([
-        "PlayerTagComponent",
+        PlayerTagComponent.name,
       ])[0];
 
       if (player !== undefined) {
         const playerPosition = this.entityManager.getComponent(
           player,
-          "PositionComponent"
+          PositionComponent.name
         ) as PositionComponent;
 
         this.eventBus.publish("start-transition-out", {

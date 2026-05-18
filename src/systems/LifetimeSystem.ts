@@ -10,13 +10,15 @@ export class LifetimeSystem extends System {
 
   public update(context: SystemContext): void {
     const { deltaTime } = context;
-    const entities = this.entityManager.queryEntities(["LifetimeComponent"]);
+    const entities = this.entityManager.queryEntities([
+      LifetimeComponent.name,
+    ]);
 
     for (const entity of entities) {
       const lifetimeComponent =
         this.entityManager.getComponent<LifetimeComponent>(
           entity,
-          "LifetimeComponent"
+          LifetimeComponent.name
         );
 
       if (lifetimeComponent) {

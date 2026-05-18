@@ -1,1 +1,3 @@
-export class WallSeamlessWrapComponent {}
+export class WallSeamlessWrapComponent {
+  static get name() { return "WallSeamlessWrapComponent"; }
+}

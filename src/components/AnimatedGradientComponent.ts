@@ -1,6 +1,7 @@
 import { ColorSchemeName } from "../config/color-schemes";
 
 export class AnimatedGradientComponent {
+  static get name() { return "AnimatedGradientComponent"; }
   public gradientAnimationTime = 0;
   public gradientSpeed = 0.05;
   public colorDensity = 4;

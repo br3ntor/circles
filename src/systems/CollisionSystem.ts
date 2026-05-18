@@ -67,17 +67,17 @@ export class CollisionSystem extends System {
     debugSettings.metrics.collisionPasses = 0;
 
     const entities = this.entityManager.queryEntities([
-      "PositionComponent",
-      "VelocityComponent",
-      "RenderComponent",
-      "CollisionComponent",
+      PositionComponent.name,
+      VelocityComponent.name,
+      RenderComponent.name,
+      CollisionComponent.name,
     ]);
 
     // Check for seamless behavior, which is incompatible with the quadtree
     const hasSeamlessBehavior = entities.some((entity: Entity) => {
       const behavior = this.entityManager.getComponent<BehaviorComponent>(
         entity,
-        "BehaviorComponent"
+        BehaviorComponent.name
       );
       return behavior?.behaviors.some(
         (b) => b.type === "wall" && b.mode === "seamless"
@@ -115,11 +115,11 @@ export class CollisionSystem extends System {
     for (const entity of entities) {
       const position = this.entityManager.getComponent<PositionComponent>(
         entity,
-        "PositionComponent"
+        PositionComponent.name
       );
       const render = this.entityManager.getComponent<RenderComponent>(
         entity,
-        "RenderComponent"
+        RenderComponent.name
       );
       if (position && render) {
         this.quadtree.insert({
@@ -135,15 +135,15 @@ export class CollisionSystem extends System {
     for (const entityA of entities) {
       const posA = this.entityManager.getComponent<PositionComponent>(
         entityA,
-        "PositionComponent"
+        PositionComponent.name
       );
       const velA = this.entityManager.getComponent<VelocityComponent>(
         entityA,
-        "VelocityComponent"
+        VelocityComponent.name
       );
       const renderA = this.entityManager.getComponent<RenderComponent>(
         entityA,
-        "RenderComponent"
+        RenderComponent.name
       );
 
       if (!posA || !velA || !renderA) continue;
@@ -207,7 +207,7 @@ export class CollisionSystem extends System {
 
     const seamless = this.entityManager.getComponent<WallSeamlessWrapComponent>(
       entity,
-      "WallSeamlessWrapComponent"
+      WallSeamlessWrapComponent.name
     );
 
     if (seamless) {
@@ -237,36 +237,36 @@ export class CollisionSystem extends System {
   ): boolean {
     const posA = this.entityManager.getComponent<PositionComponent>(
       entityA,
-      "PositionComponent"
+      PositionComponent.name
     );
     const velA = this.entityManager.getComponent<VelocityComponent>(
       entityA,
-      "VelocityComponent"
+      VelocityComponent.name
     );
     const renderA = this.entityManager.getComponent<RenderComponent>(
       entityA,
-      "RenderComponent"
+      RenderComponent.name
     );
     const collisionA = this.entityManager.getComponent<CollisionComponent>(
       entityA,
-      "CollisionComponent"
+      CollisionComponent.name
     );
 
     const posB = this.entityManager.getComponent<PositionComponent>(
       entityB,
-      "PositionComponent"
+      PositionComponent.name
     );
     const velB = this.entityManager.getComponent<VelocityComponent>(
       entityB,
-      "VelocityComponent"
+      VelocityComponent.name
     );
     const renderB = this.entityManager.getComponent<RenderComponent>(
       entityB,
-      "RenderComponent"
+      RenderComponent.name
     );
     const collisionB = this.entityManager.getComponent<CollisionComponent>(
       entityB,
-      "CollisionComponent"
+      CollisionComponent.name
     );
 
     if (

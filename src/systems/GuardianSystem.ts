@@ -4,6 +4,7 @@ import { System } from "./System";
 import { SystemContext } from "../core/SystemContext";
 import { GuardianComponent } from "../components/GuardianComponent";
 import { PositionComponent } from "../components/core/PositionComponent";
+import { FrozenComponent } from "../components/FrozenComponent";
 
 export class GuardianSystem extends System {
   /**
@@ -12,27 +13,27 @@ export class GuardianSystem extends System {
   public update(context: SystemContext): void {
     const { deltaTime } = context;
     const entities = this.entityManager.queryEntities([
-      "GuardianComponent",
-      "PositionComponent",
+      GuardianComponent.name,
+      PositionComponent.name,
     ]);
 
     for (const entity of entities) {
       const guardian = this.entityManager.getComponent(
         entity,
-        "GuardianComponent"
+        GuardianComponent.name
       ) as GuardianComponent;
       const position = this.entityManager.getComponent(
         entity,
-        "PositionComponent"
+        PositionComponent.name
       ) as PositionComponent;
 
       const goalPosition = this.entityManager.getComponent(
         guardian.goalId,
-        "PositionComponent"
+        PositionComponent.name
       ) as PositionComponent;
 
       if (guardian && position && goalPosition) {
-        if (this.entityManager.hasComponent(entity, "FrozenComponent")) {
+        if (this.entityManager.hasComponent(entity, FrozenComponent.name)) {
           continue;
         }
 

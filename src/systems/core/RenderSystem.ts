@@ -16,19 +16,19 @@ export class RenderSystem extends System {
   public draw(context: SystemContext): void {
     const { ctx } = context;
     const entities = this.entityManager.queryEntities([
-      "PositionComponent",
-      "RenderComponent",
+      PositionComponent.name,
+      RenderComponent.name,
     ]);
 
     for (const entity of entities) {
       const positionComponent =
         this.entityManager.getComponent<PositionComponent>(
           entity,
-          "PositionComponent"
+          PositionComponent.name
         );
       const renderComponent = this.entityManager.getComponent<RenderComponent>(
         entity,
-        "RenderComponent"
+        RenderComponent.name
       );
 
       if (positionComponent && renderComponent && renderComponent.isVisible) {
@@ -64,20 +64,20 @@ export class RenderSystem extends System {
 
     if (gameConfig.debug.showBoundingBoxes) {
       const clickableEntities = this.entityManager.queryEntities([
-        "PositionComponent",
-        "BoundingBoxComponent",
+        PositionComponent.name,
+        BoundingBoxComponent.name,
       ]);
 
       for (const entity of clickableEntities) {
         const positionComponent =
           this.entityManager.getComponent<PositionComponent>(
             entity,
-            "PositionComponent"
+            PositionComponent.name
           );
         const boundingBoxComponent =
           this.entityManager.getComponent<BoundingBoxComponent>(
             entity,
-            "BoundingBoxComponent"
+            BoundingBoxComponent.name
           );
 
         if (positionComponent && boundingBoxComponent) {
