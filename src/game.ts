@@ -166,7 +166,6 @@ export class Game {
    * Destroys all entities that don't have PersistentUIComponent
    */
   public cleanup() {
-    console.log("Cleaning up entities...");
     const entitiesToKeep = this.entityManager.queryEntities([
       PersistentUIComponent.name,
     ]);
@@ -297,8 +296,6 @@ export class Game {
 
     if (!this.isFrozen) {
       this.update(deltaTime);
-    } else {
-      // console.log("its frozen");
     }
     this.draw();
   }

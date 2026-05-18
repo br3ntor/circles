@@ -1,6 +1,8 @@
 /**
  * Random Int from Range Inclusive
  */
+import { logger } from "./logger";
+
 export function randInt(min: number, max: number) {
   return Math.floor(Math.random() * (max - min + 1) + min);
 }
@@ -128,7 +130,7 @@ export function profile(
     const start = performance.now();
     const result = originalMethod.apply(this, args);
     const end = performance.now();
-    console.log(
+    logger.debug(
       `[PROFILE] ${target.constructor.name}.${propertyKey}: ${end - start}ms`
     );
     return result;

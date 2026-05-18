@@ -10,6 +10,7 @@ import { PositionComponent } from "../components/core/PositionComponent";
 import { Vector2 } from "../lib/Vector2";
 import { TextComponent } from "../components";
 import { RenderComponent } from "../components";
+import { logger } from "../lib/logger";
 
 export class LevelManager {
   private context: IGameContext;
@@ -24,7 +25,7 @@ export class LevelManager {
   }
 
   public loadLevelSetup(): LevelSetup | null {
-    console.log("Loading level setup...");
+    logger.info("Loading level setup...");
     const levelConfig = levels[this.currentLevel];
     if (!levelConfig) {
       console.error("Level not found:", this.currentLevel);

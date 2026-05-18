@@ -5,8 +5,8 @@
 - [x] Phase 1: Kill Singletons (ThemeSystem, ScoreSystem) — committed `cce03c0`
 - [x] Phase 2: Extract FSM from GameStateSystem
 - [x] Phase 3: Move entity creation out of FSM states
-- [ ] Phase 4: Fix TransitionState.draw() accessing Game internals
-- [ ] Phase 5: Clean up console.log statements
+- [x] Phase 4: Fix TransitionState.draw() accessing Game internals — `TransitionState.draw()` was already removed during Phase 3; no `this.game["..."]` bracket notation access patterns remain
+- [x] Phase 5: Clean up console.log statements — created `src/lib/logger.ts` with `debug()`/`info()`/`warn()`/`error()` methods; removed noisy logs ("Pressing space.", "Theme changed", "Cleaning up entities..."); kept flow-tracing logs in `StateMachine`, `LevelManager`, `LevelSetupSystem`, `GoalSystem`
 - [ ] Phase 7: System event subscription cleanup
 - [ ] Phase 8: createEntityFromConfig switch statement (deferred)
 

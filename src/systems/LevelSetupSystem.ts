@@ -13,6 +13,7 @@ import { PositionComponent } from "../components/core/PositionComponent";
 import { Vector2 } from "../lib/Vector2";
 import { TextComponent } from "../components";
 import { RenderComponent } from "../components";
+import { logger } from "../lib/logger";
 
 export class LevelSetupSystem {
   private game: Game;
@@ -41,6 +42,7 @@ export class LevelSetupSystem {
   }
 
   public loadLevel(levelIndex: number): void {
+    logger.info("Loading level setup...");
     const levelConfig = levels[levelIndex];
     if (!levelConfig) {
       console.error("Level not found:", levelIndex);

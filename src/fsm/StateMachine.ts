@@ -1,4 +1,5 @@
 import type { State } from "./State";
+import { logger } from "../lib/logger";
 
 export class StateMachine {
   private _currentState: State | null = null;
@@ -9,7 +10,7 @@ export class StateMachine {
   }
 
   public transitionTo(newState: State, newStateName: string): void {
-    console.log("Entered: ", newStateName);
+    logger.info("Entered:", newStateName);
     const previousStateName = this.currentStateName;
     if (this._currentState) {
       this._currentState.exit(newStateName);

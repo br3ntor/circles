@@ -7,6 +7,7 @@ import { RenderComponent } from "../components/RenderComponent";
 import { distance } from "../lib/utils";
 import { FrozenComponent, GuardianComponent, VelocityComponent } from "../components";
 import { PlayerTagComponent } from "../components/PlayerTagComponent";
+import { logger } from "../lib/logger";
 
 export class GoalSystem extends System {
   constructor(context: IGameContext) {
@@ -69,7 +70,7 @@ export class GoalSystem extends System {
     ) {
       goalComponent.isReached = true;
       goalRender.fillOpacity = 1;
-      console.log("Player has reached the goal!");
+      logger.info("Player has reached the goal!");
 
       // Freeze all entities with a velocity
       const entitiesToFreeze = this.entityManager.queryEntities([

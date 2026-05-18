@@ -17,7 +17,7 @@ export class PlayerThemeSystem extends System {
       RenderComponent.name,
     ]);
 
-    console.log("PlayerThemeSystem: Theme changed, updating player color.");
+
     for (const entity of playerEntities) {
       const renderComponent = this.entityManager.getComponent<RenderComponent>(
         entity,
