@@ -4,6 +4,10 @@ import { AssetManager } from "../managers/AssetManager";
 import { AudioSystem } from "../systems/AudioSystem";
 import { ThemeSystem } from "../systems/ThemeSystem";
 import { ScoreSystem } from "../systems/ScoreSystem";
+import { LevelSetupSystem } from "../systems/LevelSetupSystem";
+import { GameOverSystem } from "../systems/GameOverSystem";
+import { TimerSystem } from "../systems/TimerSystem";
+
 export interface IGameContext {
   canvas: HTMLCanvasElement;
   ctx: CanvasRenderingContext2D;
@@ -13,6 +17,9 @@ export interface IGameContext {
   audioSystem: AudioSystem;
   themeSystem: ThemeSystem;
   scoreSystem: ScoreSystem;
+  levelSetupSystem: LevelSetupSystem;
+  gameOverSystem: GameOverSystem;
+  timerSystem: TimerSystem;
 }
 
 export class GameContext implements IGameContext {
@@ -24,6 +31,9 @@ export class GameContext implements IGameContext {
   public audioSystem: AudioSystem;
   public themeSystem: ThemeSystem;
   public scoreSystem: ScoreSystem;
+  public levelSetupSystem: LevelSetupSystem;
+  public gameOverSystem: GameOverSystem;
+  public timerSystem: TimerSystem;
 
   constructor(
     canvas: HTMLCanvasElement,
@@ -32,7 +42,10 @@ export class GameContext implements IGameContext {
     assetManager: AssetManager,
     audioSystem: AudioSystem,
     themeSystem: ThemeSystem,
-    scoreSystem: ScoreSystem
+    scoreSystem: ScoreSystem,
+    levelSetupSystem: LevelSetupSystem,
+    gameOverSystem: GameOverSystem,
+    timerSystem: TimerSystem
   ) {
     this.canvas = canvas;
     this.ctx = this.canvas.getContext("2d")!;
@@ -42,5 +55,8 @@ export class GameContext implements IGameContext {
     this.audioSystem = audioSystem;
     this.themeSystem = themeSystem;
     this.scoreSystem = scoreSystem;
+    this.levelSetupSystem = levelSetupSystem;
+    this.gameOverSystem = gameOverSystem;
+    this.timerSystem = timerSystem;
   }
 }

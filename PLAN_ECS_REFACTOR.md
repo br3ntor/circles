@@ -4,10 +4,9 @@
 
 - [x] Phase 1: Kill Singletons (ThemeSystem, ScoreSystem) — committed `cce03c0`
 - [x] Phase 2: Extract FSM from GameStateSystem
-- [ ] Phase 5: Clean up console.log statements
-- [x] Phase 6: Stringly-typed component names → static `name` property
-- [ ] Phase 3: Move entity creation out of FSM states
+- [x] Phase 3: Move entity creation out of FSM states
 - [ ] Phase 4: Fix TransitionState.draw() accessing Game internals
+- [ ] Phase 5: Clean up console.log statements
 - [ ] Phase 7: System event subscription cleanup
 - [ ] Phase 8: createEntityFromConfig switch statement (deferred)
 

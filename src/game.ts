@@ -22,6 +22,9 @@ import { TransitionSystem } from "./systems";
 import { SystemManager } from "./managers/SystemManager";
 import { SystemContext } from "./core/SystemContext";
 import { GameContext } from "./core/GameContext";
+import { LevelSetupSystem } from "./systems/LevelSetupSystem";
+import { GameOverSystem } from "./systems/GameOverSystem";
+import { TimerSystem } from "./systems/TimerSystem";
 import { gameConfig } from "./config/game-config";
 import { Vector2 } from "./lib/Vector2";
 
@@ -41,6 +44,10 @@ export class Game {
 
   private frameRequest: number;
   private isFrozen = false;
+
+  private levelSetupSystem!: LevelSetupSystem;
+  private gameOverSystem!: GameOverSystem;
+  private timerSystem!: TimerSystem;
 
   constructor() {
     this.canvas = document.getElementById("canvas") as HTMLCanvasElement;
@@ -81,6 +88,40 @@ export class Game {
     await this.loadAssets();
     // The GameContext will be created after assets are loaded
     // so that all managers are initialized.
+    this.levelSetupSystem = new LevelSetupSystem(
+      {
+        canvas: this.canvas,
+        ctx: this.ctx,
+        entityManager: this.entityManager,
+        eventBus: this.eventBus,
+        assetManager: this.assetManager,
+        audioSystem: this.audioSystem,
+        themeSystem: this.themeSystem,
+        scoreSystem: this.scoreSystem,
+      } as any,
+      this
+    );
+    this.gameOverSystem = new GameOverSystem({
+      canvas: this.canvas,
+      ctx: this.ctx,
+      entityManager: this.entityManager,
+      eventBus: this.eventBus,
+      assetManager: this.assetManager,
+      audioSystem: this.audioSystem,
+      themeSystem: this.themeSystem,
+      scoreSystem: this.scoreSystem,
+    } as any);
+    this.timerSystem = new TimerSystem({
+      canvas: this.canvas,
+      ctx: this.ctx,
+      entityManager: this.entityManager,
+      eventBus: this.eventBus,
+      assetManager: this.assetManager,
+      audioSystem: this.audioSystem,
+      themeSystem: this.themeSystem,
+      scoreSystem: this.scoreSystem,
+    } as any);
+
     const gameContext = new GameContext(
       this.canvas,
       this.entityManager,
@@ -88,7 +129,10 @@ export class Game {
       this.assetManager,
       this.audioSystem,
       this.themeSystem,
-      this.scoreSystem
+      this.scoreSystem,
+      this.levelSetupSystem,
+      this.gameOverSystem,
+      this.timerSystem
     );
     this.levelManager = new LevelManager(gameContext);
     this.gameStateManager.initializeStates(this, gameContext);
