@@ -11,14 +11,20 @@ import { SystemContext } from "../core/SystemContext";
 
 export class PlayerMovementSystem extends System {
   private mousePosition: Vector2 = new Vector2(0, 0);
+  private handleMouseMoveBound: (event: MouseMoveEvent) => void;
 
   constructor(context: IGameContext) {
     super(context);
 
-    this.eventBus.subscribe("mouseMove", this.handleMouseMove.bind(this));
+    this.handleMouseMoveBound = this.handleMouseMove.bind(this);
+    this.eventBus.subscribe("mouseMove", this.handleMouseMoveBound);
   }
 
-  handleMouseMove(event: MouseMoveEvent): void {
+  public override dispose(): void {
+    this.eventBus.unsubscribe("mouseMove", this.handleMouseMoveBound);
+  }
+
+  private handleMouseMove(event: MouseMoveEvent): void {
     this.mousePosition.x = event.x;
     this.mousePosition.y = event.y;
   }

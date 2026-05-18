@@ -55,4 +55,13 @@ export class SystemManager {
       }
     }
   }
+
+  public disposeAll(): void {
+    for (const system of [...this.logicSystems, ...this.renderSystems]) {
+      system.dispose();
+    }
+    if (this.collisionSystem) this.collisionSystem.dispose();
+    if (this.debugSystem) this.debugSystem.dispose();
+    if (this.transitionSystem) this.transitionSystem.dispose();
+  }
 }

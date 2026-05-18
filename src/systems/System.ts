@@ -26,4 +26,8 @@ export abstract class System {
   public draw(context: SystemContext): void {
     // Default implementation is to do nothing
   }
+
+  public dispose(): void {
+    // Subclasses override to clean up subscriptions, timers, etc.
+  }
 }

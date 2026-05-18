@@ -7,7 +7,8 @@
 - [x] Phase 3: Move entity creation out of FSM states
 - [x] Phase 4: Fix TransitionState.draw() accessing Game internals — `TransitionState.draw()` was already removed during Phase 3; no `this.game["..."]` bracket notation access patterns remain
 - [x] Phase 5: Clean up console.log statements — created `src/lib/logger.ts` with `debug()`/`info()`/`warn()`/`error()` methods; removed noisy logs ("Pressing space.", "Theme changed", "Cleaning up entities..."); kept flow-tracing logs in `StateMachine`, `LevelManager`, `LevelSetupSystem`, `GoalSystem`
-- [ ] Phase 7: System event subscription cleanup
+- [x] Phase 6: EntityManager stringly-typed component names — all 164+ call sites now use `Component.name`
+- [x] Phase 7: System event subscription cleanup — added `dispose()` to System base class, `PlayerMovementSystem` implements it, `SystemManager.disposeAll()` exists (not wired into cleanup since systems live for entire game lifetime)
 - [ ] Phase 8: createEntityFromConfig switch statement (deferred)
 
 ## Goal
