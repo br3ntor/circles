@@ -31,7 +31,7 @@ export class GameOverState extends State {
   }
 
   public update(deltaTime: number, time: number): void {
-    this.context.gameOverSystem.update();
+    this.context.gameOverSystem.update(deltaTime);
   }
 
   private handleKeyDown = (event: KeyDownEvent) => {

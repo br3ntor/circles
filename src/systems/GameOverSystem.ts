@@ -3,7 +3,6 @@ import { IGameContext } from "../core/GameContext";
 import { gameConfig } from "../config/game-config";
 import { PositionComponent } from "../components/core/PositionComponent";
 import { TextComponent } from "../components/TextComponent";
-import { FadeComponent } from "../components/FadeComponent";
 import { CollisionIndicatorComponent } from "../components/CollisionIndicatorComponent";
 import { Vector2 } from "../lib/Vector2";
 
@@ -13,9 +12,11 @@ export class GameOverSystem {
 
   private gameOverTextEntity: Entity | null = null;
   private restartTextEntity: Entity | null = null;
-  private fadeEntity: Entity | null = null;
   private collidedEntity: Entity | null = null;
   private canRestart = false;
+  private fadeAlpha = 0;
+  private fadeDuration = 3000;
+  private fadeProgress = 0;
 
   constructor(context: IGameContext) {
     this.entityManager = context.entityManager;
@@ -25,6 +26,8 @@ export class GameOverSystem {
   public show(collidedEntity: Entity | null): void {
     this.collidedEntity = collidedEntity;
     this.canRestart = false;
+    this.fadeAlpha = 0;
+    this.fadeProgress = 0;
 
     if (this.collidedEntity) {
       this.entityManager.addComponent(
@@ -54,27 +57,6 @@ export class GameOverSystem {
       this.restartTextEntity,
       new TextComponent("Click to restart", gameConfig.ui.restartFont, `rgba(255, 255, 255, 0)`)
     );
-
-    const fadeEntity = this.entityManager.createEntity();
-    this.entityManager.addComponent(
-      fadeEntity,
-      new FadeComponent(
-        3,
-        "out",
-        () => {
-          this.canRestart = true;
-          const restartTextComponent = this.entityManager.getComponent<TextComponent>(
-            this.restartTextEntity!,
-            "TextComponent"
-          );
-          if (restartTextComponent) {
-            restartTextComponent.color = `rgba(255, 255, 255, 1)`;
-          }
-        },
-        true
-      )
-    );
-    this.fadeEntity = fadeEntity;
   }
 
   public hide(): void {
@@ -93,32 +75,42 @@ export class GameOverSystem {
       this.entityManager.destroyEntity(this.restartTextEntity);
       this.restartTextEntity = null;
     }
-    if (this.fadeEntity) {
-      this.entityManager.destroyEntity(this.fadeEntity);
-      this.fadeEntity = null;
-    }
     this.canRestart = false;
+    this.fadeAlpha = 0;
+    this.fadeProgress = 0;
   }
 
-  public update(): void {
-    if (!this.fadeEntity || !this.gameOverTextEntity) return;
+  public update(deltaTime: number): void {
+    if (!this.gameOverTextEntity) return;
 
-    const fadeComponent = this.entityManager.getComponent<FadeComponent>(
-      this.fadeEntity,
-      "FadeComponent"
-    );
-    if (!fadeComponent) return;
+    this.fadeProgress += deltaTime;
+    this.fadeAlpha = Math.min(this.fadeProgress / this.fadeDuration, 1);
 
     const gameOverTextComponent = this.entityManager.getComponent<TextComponent>(
       this.gameOverTextEntity,
       "TextComponent"
     );
     if (gameOverTextComponent) {
-      gameOverTextComponent.color = `rgba(255, 0, 0, ${fadeComponent.alpha})`;
+      gameOverTextComponent.color = `rgba(255, 0, 0, ${this.fadeAlpha})`;
+    }
+
+    if (this.fadeAlpha >= 1 && !this.canRestart) {
+      this.canRestart = true;
+      const restartTextComponent = this.entityManager.getComponent<TextComponent>(
+        this.restartTextEntity!,
+        "TextComponent"
+      );
+      if (restartTextComponent) {
+        restartTextComponent.color = `rgba(255, 255, 255, 1)`;
+      }
     }
   }
 
   public getCanRestart(): boolean {
     return this.canRestart;
+  }
+
+  public getFadeAlpha(): number {
+    return this.fadeAlpha;
   }
 }

@@ -19,13 +19,14 @@ This is an **Entity-Component-System** game engine, not the legacy FSM architect
 - **Entry**: `src/index.ts` → `new Game().init()`
 - **Game loop**: `Game.animate()` → `Game.update()` (logic systems) → `Game.draw()` (render systems)
 - **Systems**: `src/systems/` — all extend `System` base class, registered in `ALL_SYSTEMS` array in `src/systems/index.ts`
-- **Components**: `src/components/` — plain data classes (no logic)
+- **Components**: `src/components/` — plain data classes (no logic), all have `static get name()`
 - **Managers**: `src/managers/` — EntityManager, AssetManager, LevelManager, SystemManager
-- **Core**: `src/core/` — EventBus (event-driven communication), GameContext, SystemContext
+- **Core**: `src/core/` — EventBus (event-driven communication), GameContext, SystemContext, GameStateManager
 - **FSM**: `src/fsm/` — still used for game state management (mainMenu, playing, paused, gameOver, transition)
 - **Wall subdirs**: `src/systems/wall/` and `src/components/wall/` — wall behavior variants
-- **Config**: `src/config/game-config.ts` — level definitions, UI config, themes
+- **Config**: `src/config/` — game-config.ts, color-schemes.ts, debug-settings.ts, ecs/ (level-configs.ts, types.ts)
 - **Events**: `src/events/` — typed event classes published/subscribed via EventBus
+- **Lib**: `src/lib/` — Logger (debug/info/warn/error), Vector2, Quadtree, resolve-collision, utils
 
 ### System categories
 
@@ -58,8 +59,10 @@ This is an **Entity-Component-System** game engine, not the legacy FSM architect
 
 ## Gotchas
 
-- `CRUSH.md` contains the same style/architecture guidelines — treat `AGENTS.md` as the source of truth going forward
-- `plan_archives/` contains outdated refactoring plans — ignore unless researching historical decisions
+- `plan_archives/` contains outdated refactoring plans — ignored by git, ignore unless researching historical decisions
 - `Notes.md` is ignored by git — scratchpad, not authoritative
 - Resize logic only runs in select FSM states (code in state classes, not centralized)
 - `SystemManager.initSystems()` has name-based special casing for `UIRenderSystem` and `DebugSystem` — don't add more without understanding the pattern
+- No `getInstance()` calls remain (all singletons were removed)
+- All component lookups use `ComponentClass.name` instead of string literals
+- `createEntityFromConfig` has switch cases for all 36 components — adding a new component requires adding a case there

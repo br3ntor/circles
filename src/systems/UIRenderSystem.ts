@@ -4,9 +4,7 @@ import {
   ImageComponent,
   RenderComponent,
   CollisionIndicatorComponent,
-  FadeComponent,
 } from "../components";
-import { FadeComponent as FadeComponentClass } from "../components/FadeComponent";
 import { ThemeSystem } from "./ThemeSystem";
 import { ThemeChangedEvent } from "../events/ThemeEvents";
 import { MuteStateChangedEvent } from "../events/AudioEvents";
@@ -82,7 +80,7 @@ export class UIRenderSystem extends System {
 
   public draw(context: SystemContext): void {
     this.renderCollisionIndicator(context);
-    this.renderFadeEffect(context);
+    this.renderGameOverOverlay(context);
     this.renderTextElements(context);
     this.renderImageElements(context);
   }
@@ -213,24 +211,15 @@ export class UIRenderSystem extends System {
       }
     }
   }
-  private renderFadeEffect(context: SystemContext): void {
+
+  private renderGameOverOverlay(context: SystemContext): void {
     const { ctx } = context;
-    const entities = this.entityManager.queryEntities([
-      FadeComponentClass.name,
-    ]);
-
-    for (const entity of entities) {
-      const fadeComponent = this.entityManager.getComponent<FadeComponent>(
-        entity,
-        FadeComponentClass.name
-      );
-
-      if (fadeComponent) {
-        ctx.save();
-        ctx.fillStyle = `rgba(12, 12, 12, ${fadeComponent.alpha})`;
-        ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
-        ctx.restore();
-      }
+    const fadeAlpha = this.context.gameOverSystem.getFadeAlpha();
+    if (fadeAlpha > 0) {
+      ctx.save();
+      ctx.fillStyle = `rgba(0, 0, 0, ${fadeAlpha * 0.8})`;
+      ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+      ctx.restore();
     }
   }
 }
