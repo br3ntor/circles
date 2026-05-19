@@ -25,6 +25,7 @@ export * from "./GuardianComponent";
 export * from "./GuardianConvergeComponent";
 export * from "./CollisionIndicatorComponent";
 export * from "./FadeComponent";
+export * from "./TransitionComponent";
 
 export * from "./core/PositionComponent";
 export * from "./core/VelocityComponent";
@@ -35,8 +36,5 @@ export * from "./wall/WallSeamlessWrapComponent";
 
 export * from "./PersistentUIComponent";
 
-export * from "./CollisionComponent";
-
-export * from "./GoalComponent";
 export * from "./ParticleComponent";
 export * from "./LightingComponent";

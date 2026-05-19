@@ -1,9 +1,9 @@
 import { IGameContext } from "../core/GameContext";
 import { AssetManager } from "../managers/AssetManager";
-import { AudioSystem } from "../systems/AudioSystem";
+import { AudioManager } from "../systems/AudioManager";
 import { EntityManager, Entity } from "../managers/EntityManager";
 import { EventBus } from "../core/EventBus";
-import { ThemeSystem } from "../systems/ThemeSystem";
+import { ThemeManager } from "../systems/ThemeManager";
 import { Game } from "../game";
 
 export abstract class State {
@@ -11,9 +11,9 @@ export abstract class State {
   protected context: IGameContext;
   protected entityManager: EntityManager;
   protected eventBus: EventBus;
-  protected audioSystem: AudioSystem;
+  protected audioSystem: AudioManager;
   protected assetManager: AssetManager;
-  protected themeManager: ThemeSystem;
+  protected themeManager: ThemeManager;
 
   protected soundIconEntity!: Entity;
   protected themeIconEntity!: Entity;

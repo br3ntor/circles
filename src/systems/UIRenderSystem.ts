@@ -5,17 +5,17 @@ import {
   RenderComponent,
   CollisionIndicatorComponent,
 } from "../components";
-import { ThemeSystem } from "./ThemeSystem";
+import { ThemeManager } from "./ThemeManager";
 import { ThemeChangedEvent } from "../events/ThemeEvents";
 import { MuteStateChangedEvent } from "../events/AudioEvents";
-import { AudioSystem } from "./AudioSystem";
+import { AudioManager } from "./AudioManager";
 import { System } from "./System";
 import { SystemContext } from "../core/SystemContext";
 import { IGameContext } from "../core/GameContext";
 
 export class UIRenderSystem extends System {
-  private themeSystem: ThemeSystem;
-  private audioSystem: AudioSystem;
+  private themeSystem: ThemeManager;
+  private audioSystem: AudioManager;
 
   constructor(context: IGameContext) {
     super(context);
@@ -214,12 +214,15 @@ export class UIRenderSystem extends System {
 
   private renderGameOverOverlay(context: SystemContext): void {
     const { ctx } = context;
-    const fadeAlpha = this.context.gameOverSystem.getFadeAlpha();
-    if (fadeAlpha > 0) {
-      ctx.save();
-      ctx.fillStyle = `rgba(0, 0, 0, ${fadeAlpha * 0.8})`;
-      ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
-      ctx.restore();
+    const currentState = this.context.gameStateManager.currentState;
+    if (currentState && "fadeAlpha" in currentState) {
+      const fadeAlpha = (currentState as any).fadeAlpha;
+      if (fadeAlpha > 0) {
+        ctx.save();
+        ctx.fillStyle = `rgba(0, 0, 0, ${fadeAlpha * 0.8})`;
+        ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+        ctx.restore();
+      }
     }
   }
 }

@@ -7,7 +7,7 @@ import {
 import { KeyDownEvent } from "../events/InputEvents";
 import { AssetManager } from "../managers/AssetManager";
 
-export class AudioSystem {
+export class AudioManager {
   private audioContext: AudioContext;
   private playingSources: Map<string, AudioBufferSourceNode[]> = new Map();
   private gainNode: GainNode;

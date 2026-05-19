@@ -1,4 +1,4 @@
-export class TimeSystem {
+export class TimeManager {
   private lastTime = 0;
   private _deltaTime = 0;
   private _timeScale = 1;

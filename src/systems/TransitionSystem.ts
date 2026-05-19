@@ -1,66 +1,98 @@
 import { IGameContext } from "../core/GameContext";
 import { gameConfig } from "../config/game-config";
 import { SystemContext } from "../core/SystemContext";
-import { Vector2 } from "../lib/Vector2";
+import { TransitionComponent } from "../components/TransitionComponent";
 import { System } from "./System";
 
-type TransitionDirection = "in" | "out";
-
 export class TransitionSystem extends System {
-  private isTransitioning = false;
-  private transitionRadius = 0;
-  private transitionDirection: TransitionDirection = "in";
-  private transitionCenter = new Vector2(0, 0);
-  private maxRadius: number;
-
   constructor(context: IGameContext) {
     super(context);
-    this.maxRadius = Math.max(this.canvas.width, this.canvas.height) * 1.5;
     this.eventBus.subscribe("start-transition-in", this.startIn.bind(this));
     this.eventBus.subscribe("start-transition-out", this.startOut.bind(this));
   }
 
-  private startIn(data: { center: Vector2 }) {
-    this.isTransitioning = true;
-    this.transitionDirection = "in";
-    this.transitionCenter = data.center;
-    this.transitionRadius = this.maxRadius;
+  private startIn(data: { center: { x: number; y: number } }) {
+    const entities = this.entityManager.queryEntities([
+      TransitionComponent.name,
+    ]);
+    for (const entity of entities) {
+      const transition = this.entityManager.getComponent(
+        entity,
+        TransitionComponent.name
+      ) as TransitionComponent;
+      if (transition) {
+        transition.isTransitioning = true;
+        transition.direction = "in";
+        transition.center.x = data.center.x;
+        transition.center.y = data.center.y;
+        transition.transitionRadius = transition.maxRadius;
+      }
+    }
   }
 
-  private startOut(data: { center: Vector2 }) {
-    this.isTransitioning = true;
-    this.transitionDirection = "out";
-    this.transitionCenter = data.center;
-    this.transitionRadius = 0;
+  private startOut(data: { center: { x: number; y: number } }) {
+    const entities = this.entityManager.queryEntities([
+      TransitionComponent.name,
+    ]);
+    for (const entity of entities) {
+      const transition = this.entityManager.getComponent(
+        entity,
+        TransitionComponent.name
+      ) as TransitionComponent;
+      if (transition) {
+        transition.isTransitioning = true;
+        transition.direction = "out";
+        transition.center.x = data.center.x;
+        transition.center.y = data.center.y;
+        transition.transitionRadius = 0;
+      }
+    }
   }
 
   public update(context: SystemContext): void {
-    if (!this.isTransitioning) return;
-
     const { deltaTime } = context;
     const speed = gameConfig.transitions.speed;
 
-    if (this.transitionDirection === "in") {
-      this.transitionRadius -= speed * deltaTime;
-      if (this.transitionRadius <= 0) {
-        this.transitionRadius = 0;
-        this.isTransitioning = false;
-        this.eventBus.publish("transition-complete", { direction: "in" });
-      }
-    } else {
-      // out
-      this.transitionRadius += speed * deltaTime;
-      if (this.transitionRadius >= this.maxRadius) {
-        this.transitionRadius = this.maxRadius;
-        this.isTransitioning = false;
-        this.eventBus.publish("transition-complete", { direction: "out" });
+    const entities = this.entityManager.queryEntities([
+      TransitionComponent.name,
+    ]);
+    for (const entity of entities) {
+      const transition = this.entityManager.getComponent(
+        entity,
+        TransitionComponent.name
+      ) as TransitionComponent;
+      if (!transition || !transition.isTransitioning) continue;
+
+      if (transition.direction === "in") {
+        transition.transitionRadius -= speed * deltaTime;
+        if (transition.transitionRadius <= 0) {
+          transition.transitionRadius = 0;
+          transition.isTransitioning = false;
+          this.eventBus.publish("transition-complete", { direction: "in" });
+        }
+      } else {
+        transition.transitionRadius += speed * deltaTime;
+        if (transition.transitionRadius >= transition.maxRadius) {
+          transition.transitionRadius = transition.maxRadius;
+          transition.isTransitioning = false;
+          this.eventBus.publish("transition-complete", { direction: "out" });
+        }
       }
     }
   }
 
   public draw(context: SystemContext): void {
-    if (this.isTransitioning) {
-      const { ctx } = context;
+    const { ctx } = context;
+    const entities = this.entityManager.queryEntities([
+      TransitionComponent.name,
+    ]);
+    for (const entity of entities) {
+      const transition = this.entityManager.getComponent(
+        entity,
+        TransitionComponent.name
+      ) as TransitionComponent;
+      if (!transition || !transition.isTransitioning) continue;
+
       const colors = this.context.themeSystem.getThemeColors();
       ctx.save();
       ctx.fillStyle = colors.primary;
@@ -68,9 +100,9 @@ export class TransitionSystem extends System {
       ctx.beginPath();
       ctx.rect(0, 0, this.canvas.width, this.canvas.height);
       ctx.arc(
-        this.transitionCenter.x,
-        this.transitionCenter.y,
-        this.transitionRadius,
+        transition.center.x,
+        transition.center.y,
+        transition.transitionRadius,
         0,
         Math.PI * 2,
         true

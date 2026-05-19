@@ -20,8 +20,8 @@ export class ReadyToStartState extends State {
     this.eventBus.subscribe("themeChanged", this.handleThemeChange);
 
     if (previousStateName !== "transition") {
-      this.context.levelSetupSystem.loadLevel(
-        this.context.levelSetupSystem.currentLevel
+      this.context.levelManager.loadLevel(
+        this.context.levelManager.currentLevel
       );
     }
   }
@@ -33,18 +33,18 @@ export class ReadyToStartState extends State {
     this.eventBus.unsubscribe("themeChanged", this.handleThemeChange);
 
     if (nextState === "mainMenu") {
-      this.context.levelSetupSystem.cleanupGameplay();
+      this.context.levelManager.cleanupGameplay();
     }
-    this.context.levelSetupSystem.cleanupPreGame();
+    this.context.levelManager.cleanupPreGame();
   }
 
   public update(deltaTime: number, time: number): void {}
 
   public onResize(width: number, height: number): void {
-    this.context.levelSetupSystem.cleanupPreGame();
-    this.context.levelSetupSystem.cleanupGameplay();
-    this.context.levelSetupSystem.loadLevel(
-      this.context.levelSetupSystem.currentLevel
+    this.context.levelManager.cleanupPreGame();
+    this.context.levelManager.cleanupGameplay();
+    this.context.levelManager.loadLevel(
+      this.context.levelManager.currentLevel
     );
   }
 
@@ -70,7 +70,7 @@ export class ReadyToStartState extends State {
 
   private handleThemeChange = (event: ThemeChangedEvent) => {
     const startMessageEntity =
-      this.context.levelSetupSystem.getStartMessageEntity();
+      this.context.levelManager.getStartMessageEntity();
     if (startMessageEntity) {
       const textComponent = this.entityManager.getComponent<TextComponent>(
         startMessageEntity,

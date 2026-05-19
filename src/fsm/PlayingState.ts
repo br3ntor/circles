@@ -7,6 +7,9 @@ import { CollisionEvent } from "../events/CollisionEvents";
 import { Entity } from "../managers/EntityManager";
 import { Vector2 } from "../lib/Vector2";
 import { Timer } from "../lib/Timer";
+import { gameConfig } from "../config/game-config";
+import { PositionComponent } from "../components/core/PositionComponent";
+import { TextComponent } from "../components/TextComponent";
 
 export class PlayingState extends State {
   private timer!: Timer;
@@ -22,18 +25,53 @@ export class PlayingState extends State {
     this.eventBus.subscribe("collision", this.handleCollision);
 
     this.timer = new Timer();
-    this.timerEntity = this.context.timerSystem.start(this.context.canvas.width);
+    this.timerEntity = this.entityManager.createEntity();
+    this.entityManager.addComponent(
+      this.timerEntity,
+      new PositionComponent(
+        new Vector2(this.context.canvas.width - 20, 60)
+      )
+    );
+    this.entityManager.addComponent(
+      this.timerEntity,
+      new TextComponent(
+        "00:00:00",
+        gameConfig.ui.timerFont,
+        "#FFFFFF",
+        "right"
+      )
+    );
   }
 
   public exit(): void {
     super.exit();
     this.eventBus.unsubscribe("collision", this.handleCollision);
-    this.context.timerSystem.stop(this.timerEntity);
+    this.entityManager.destroyEntity(this.timerEntity);
   }
 
-  public update(deltaTime: number, time: number): void {
+  public update(_deltaTime: number, _time: number): void {
     const elapsedTime = this.timer.getElapsedTime();
-    this.context.timerSystem.update(this.timerEntity, elapsedTime);
+    const formattedTime = this.formatTime(elapsedTime);
+    const textComponent = this.entityManager.getComponent<TextComponent>(
+      this.timerEntity,
+      "TextComponent"
+    );
+    if (textComponent) {
+      textComponent.text = formattedTime;
+    }
+  }
+
+  private formatTime(timeInSeconds: number): string {
+    const minutes = Math.floor(timeInSeconds / 60)
+      .toString()
+      .padStart(2, "0");
+    const seconds = Math.floor(timeInSeconds % 60)
+      .toString()
+      .padStart(2, "0");
+    const milliseconds = Math.floor((timeInSeconds * 100) % 100)
+      .toString()
+      .padStart(2, "0");
+    return `${minutes}:${seconds}:${milliseconds}`;
   }
 
   private handleCollision = (event: CollisionEvent) => {

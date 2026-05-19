@@ -11,7 +11,7 @@ import {
 } from "../events/InputEvents";
 import { debounce } from "../lib/utils";
 
-export class InputSystem {
+export class InputManager {
   constructor(private eventBus: EventBus) {
     this.setupEventListeners();
   }

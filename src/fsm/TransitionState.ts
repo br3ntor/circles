@@ -5,11 +5,14 @@ import { PositionComponent } from "../components";
 import { ChangeStateEvent } from "../events/GameEvents";
 import { GoalComponent } from "../components/GoalComponent";
 import { PlayerTagComponent } from "../components/PlayerTagComponent";
+import { TransitionComponent } from "../components/TransitionComponent";
+import { Entity } from "../managers/EntityManager";
 
 export class TransitionState extends State {
   public transitionPhase: "in" | "out" = "in";
   private isTransitionFinished = false;
   private transitionCompleteHandler: (event: { direction: "in" | "out" }) => void;
+  private transitionEntity: Entity | null = null;
 
   constructor(game: Game, context: IGameContext) {
     super(game, context);
@@ -20,9 +23,15 @@ export class TransitionState extends State {
   // Listens for transition-complete event
   public enter(previousStateName?: string | null): void {
     super.enter(previousStateName);
-    // this.game.freezeSimulation();
     this.transitionPhase = "in";
     this.isTransitionFinished = false;
+
+    // Create transition entity with TransitionComponent
+    this.transitionEntity = this.entityManager.createEntity();
+    this.entityManager.addComponent(
+      this.transitionEntity,
+      new TransitionComponent(this.context.canvas.width, this.context.canvas.height)
+    );
 
     const goal = this.entityManager.queryEntities([GoalComponent.name])[0];
     if (goal !== undefined) {
@@ -48,22 +57,20 @@ export class TransitionState extends State {
       this.isTransitionFinished = false;
 
       // 1. Load the new level data (player position, etc.)
-      this.context.levelSetupSystem.cleanupAll();
-      this.context.levelSetupSystem.currentLevel++;
-      this.context.levelSetupSystem.loadLevel(
-        this.context.levelSetupSystem.currentLevel
+      this.context.levelManager.cleanupAll();
+      this.context.levelManager.currentLevel++;
+      this.context.levelManager.loadLevel(
+        this.context.levelManager.currentLevel
       );
 
       this.game.freezeSimulation();
 
-      // Freeze all entities with a velocity
-      // const entitiesToFreeze = this.entityManager.queryEntities([
-      //   VelocityComponent.name,
-      // ]);
-
-      // for (const entity of entitiesToFreeze) {
-      //   this.entityManager.addComponent(entity, new FrozenComponent());
-      // }
+      // 2. Recreate transition entity (cleanupAll destroyed it)
+      this.transitionEntity = this.entityManager.createEntity();
+      this.entityManager.addComponent(
+        this.transitionEntity,
+        new TransitionComponent(this.context.canvas.width, this.context.canvas.height)
+      );
 
       // 3. Start the "out" transition, centered on the new player position
       const player = this.entityManager.queryEntities([
@@ -105,5 +112,9 @@ export class TransitionState extends State {
       "transition-complete",
       this.transitionCompleteHandler
     );
+    if (this.transitionEntity) {
+      this.entityManager.destroyEntity(this.transitionEntity);
+      this.transitionEntity = null;
+    }
   }
 }

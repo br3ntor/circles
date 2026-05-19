@@ -1,4 +1,4 @@
-export class ScoreSystem {
+export class ScoreCalculator {
   private score = 0;
   private totalTime = 0;
 

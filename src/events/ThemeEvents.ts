@@ -1,4 +1,4 @@
-import { ThemeColors } from "../systems/ThemeSystem";
+import { ThemeColors } from "../systems/ThemeManager";
 
 export class ThemeChangedEvent {
   constructor(public theme: ThemeColors) {}

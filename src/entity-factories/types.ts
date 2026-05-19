@@ -46,7 +46,6 @@ export type CollisionIndicatorComponentConfig = Record<string, never>;
 export type FadeComponentConfig = {
   duration: number;
   fadeDirection: "in" | "out";
-  onComplete?: () => void;
   persist?: boolean;
 };
 export type FrozenComponentConfig = Record<string, never>;
@@ -78,7 +77,6 @@ export type TextComponentConfig = {
 export type TimerComponentConfig = {
   duration: number;
   remaining?: number;
-  onComplete: () => void;
 };
 export type TriggerComponentConfig = Record<string, never>;
 export type UIComponentConfig = Record<string, never>;

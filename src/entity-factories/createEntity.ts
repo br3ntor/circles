@@ -235,13 +235,11 @@ export function createEntityFromConfig(
           const config = componentConfig as {
             duration: number;
             fadeDirection: "in" | "out";
-            onComplete?: () => void;
             persist?: boolean;
           };
           component = new FadeComponent(
             config.duration,
             config.fadeDirection,
-            config.onComplete,
             config.persist ?? false
           );
         }
@@ -335,16 +333,14 @@ export function createEntityFromConfig(
         }
         break;
       case "TimerComponent":
-        if ("duration" in componentConfig && "onComplete" in componentConfig) {
+        if ("duration" in componentConfig) {
           const config = componentConfig as {
             duration: number;
             remaining?: number;
-            onComplete: () => void;
           };
           component = new TimerComponent(
             config.duration,
-            config.remaining ?? config.duration,
-            config.onComplete
+            config.remaining ?? config.duration
           );
         }
         break;

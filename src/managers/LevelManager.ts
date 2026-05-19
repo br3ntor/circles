@@ -1,6 +1,5 @@
 import { IGameContext } from "../core/GameContext";
-import { Entity } from "../managers/EntityManager";
-import { LevelSetup } from "../types/level-setup";
+import { Entity } from "./EntityManager";
 import { levels } from "../config/ecs/level-configs";
 import { createEntityFromConfig } from "../entity-factories/createEntity";
 import { createGuardian } from "../entity-factories/createGuardian";
@@ -8,40 +7,48 @@ import { gameConfig } from "../config/game-config";
 import { WallComponent } from "../components/wall/WallComponent";
 import { PositionComponent } from "../components/core/PositionComponent";
 import { Vector2 } from "../lib/Vector2";
-import { TextComponent } from "../components";
-import { RenderComponent } from "../components";
+import { TextComponent, RenderComponent } from "../components";
+import { Game } from "../game";
 import { logger } from "../lib/logger";
 
 export class LevelManager {
   private context: IGameContext;
+  private game: Game;
   public currentLevel = 0;
 
-  constructor(context: IGameContext) {
+  private wallEntity: Entity | null = null;
+  private startMessageEntity: Entity | null = null;
+  private playerEntity: Entity | null = null;
+  private goalEntity: Entity | null = null;
+  private guardianEntities: Entity[] = [];
+  private particleEntities: Entity[] = [];
+
+  constructor(context: IGameContext, game: Game) {
     this.context = context;
+    this.game = game;
   }
 
   public nextLevel(): void {
     this.currentLevel++;
   }
 
-  public loadLevelSetup(): LevelSetup | null {
+  public loadLevel(levelIndex: number): void {
     logger.info("Loading level setup...");
-    const levelConfig = levels[this.currentLevel];
+    const levelConfig = levels[levelIndex];
     if (!levelConfig) {
-      console.error("Level not found:", this.currentLevel);
-      return null;
+      console.error("Level not found:", levelIndex);
+      return;
     }
 
-    const { entityManager, assetManager, audioSystem, canvas } = this.context;
+    this.cleanupPreGame();
+    this.cleanupGameplay();
 
-    const particleEntities: Entity[] = [];
-    let playerEntity: Entity;
-    let goalEntity: Entity;
-    const guardianEntities: Entity[] = [];
+    const { entityManager, assetManager, audioSystem, canvas, themeSystem } =
+      this.context;
 
     // Create player
     if (levelConfig.player) {
-      playerEntity = createEntityFromConfig(
+      this.playerEntity = createEntityFromConfig(
         entityManager,
         assetManager,
         levelConfig.player,
@@ -50,12 +57,12 @@ export class LevelManager {
       );
     } else {
       console.error("Player config is missing for the current level");
-      return null;
+      return;
     }
 
     // Create goal
     if (levelConfig.goal) {
-      goalEntity = createEntityFromConfig(
+      this.goalEntity = createEntityFromConfig(
         entityManager,
         assetManager,
         levelConfig.goal,
@@ -64,17 +71,17 @@ export class LevelManager {
       );
     } else {
       console.error("Goal config is missing for the current level");
-      return null;
+      return;
     }
 
     // Create guardians
-    if (levelConfig.guardians && goalEntity) {
+    if (levelConfig.guardians && this.goalEntity) {
       const guardianCount = levelConfig.guardians.count;
       const spaceBetween = 1 / guardianCount;
       let angle = 0;
       for (let i = 0; i < guardianCount; i++) {
         const goalRender = entityManager.getComponent(
-          goalEntity,
+          this.goalEntity,
           "RenderComponent"
         ) as RenderComponent;
         const initialDistance = gameConfig.guardians.radius;
@@ -82,13 +89,13 @@ export class LevelManager {
           goalRender.radius + gameConfig.guardians.orbitRadius;
         const guardian = createGuardian(
           entityManager,
-          goalEntity,
+          this.goalEntity,
           initialDistance,
           angle * Math.PI * 2,
           maxDistance,
-          this.context.themeSystem
+          themeSystem
         );
-        guardianEntities.push(guardian);
+        this.guardianEntities.push(guardian);
         angle += spaceBetween;
       }
     }
@@ -103,7 +110,7 @@ export class LevelManager {
           canvas.width,
           canvas.height
         );
-        particleEntities.push(particle);
+        this.particleEntities.push(particle);
       }
     }
 
@@ -112,34 +119,95 @@ export class LevelManager {
       audioSystem.playMusic(levelConfig.music);
     }
 
-    const wallEntity = entityManager.createEntity();
-    entityManager.addComponent(wallEntity, new WallComponent());
+    // Create wall
+    this.wallEntity = entityManager.createEntity();
+    entityManager.addComponent(this.wallEntity, new WallComponent());
     entityManager.addComponent(
-      wallEntity,
+      this.wallEntity,
       new PositionComponent(new Vector2(0, 0))
     );
 
-    const startMessageEntity = entityManager.createEntity();
+    // Create start message
+    this.startMessageEntity = entityManager.createEntity();
     entityManager.addComponent(
-      startMessageEntity,
-      new PositionComponent(new Vector2(canvas.width / 2, canvas.height - 200))
+      this.startMessageEntity,
+      new PositionComponent(
+        new Vector2(canvas.width / 2, canvas.height - 200)
+      )
     );
     entityManager.addComponent(
-      startMessageEntity,
+      this.startMessageEntity,
       new TextComponent(
         gameConfig.ui.startMessage,
         gameConfig.ui.startFont,
-        this.context.themeSystem.getThemeColors().primary
+        themeSystem.getThemeColors().primary
       )
     );
+  }
 
-    return {
-      wallEntity,
-      startMessageEntity,
-      particleEntities,
-      playerEntity,
-      goalEntity,
-      guardianEntities,
-    };
+  public cleanupPreGame(): void {
+    const { entityManager } = this.context;
+    if (this.wallEntity) {
+      entityManager.destroyEntity(this.wallEntity);
+      this.wallEntity = null;
+    }
+    if (this.startMessageEntity) {
+      entityManager.destroyEntity(this.startMessageEntity);
+      this.startMessageEntity = null;
+    }
+  }
+
+  public cleanupGameplay(): void {
+    const { entityManager } = this.context;
+    if (this.playerEntity) {
+      entityManager.destroyEntity(this.playerEntity);
+      this.playerEntity = null;
+    }
+    if (this.goalEntity) {
+      entityManager.destroyEntity(this.goalEntity);
+      this.goalEntity = null;
+    }
+    for (const entity of this.guardianEntities) {
+      entityManager.destroyEntity(entity);
+    }
+    this.guardianEntities = [];
+    for (const entity of this.particleEntities) {
+      entityManager.destroyEntity(entity);
+    }
+    this.particleEntities = [];
+  }
+
+  public cleanupAll(): void {
+    this.game.cleanup();
+    this.wallEntity = null;
+    this.startMessageEntity = null;
+    this.playerEntity = null;
+    this.goalEntity = null;
+    this.guardianEntities = [];
+    this.particleEntities = [];
+  }
+
+  public getPlayerEntity(): Entity | null {
+    return this.playerEntity;
+  }
+
+  public getGoalEntity(): Entity | null {
+    return this.goalEntity;
+  }
+
+  public getAllGuardianEntities(): Entity[] {
+    return this.guardianEntities;
+  }
+
+  public getAllParticleEntities(): Entity[] {
+    return this.particleEntities;
+  }
+
+  public getStartMessageEntity(): Entity | null {
+    return this.startMessageEntity;
+  }
+
+  public getWallEntity(): Entity | null {
+    return this.wallEntity;
   }
 }

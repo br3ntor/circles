@@ -1,12 +1,11 @@
 import { EventBus } from "./EventBus";
 import { EntityManager } from "../managers/EntityManager";
 import { AssetManager } from "../managers/AssetManager";
-import { AudioSystem } from "../systems/AudioSystem";
-import { ThemeSystem } from "../systems/ThemeSystem";
-import { ScoreSystem } from "../systems/ScoreSystem";
-import { LevelSetupSystem } from "../systems/LevelSetupSystem";
-import { GameOverSystem } from "../systems/GameOverSystem";
-import { TimerSystem } from "../systems/TimerSystem";
+import { AudioManager } from "../systems/AudioManager";
+import { ThemeManager } from "../systems/ThemeManager";
+import { ScoreCalculator } from "../systems/ScoreCalculator";
+import { LevelManager } from "../managers/LevelManager";
+import { GameStateManager } from "./GameStateManager";
 
 export interface IGameContext {
   canvas: HTMLCanvasElement;
@@ -14,12 +13,11 @@ export interface IGameContext {
   entityManager: EntityManager;
   eventBus: EventBus;
   assetManager: AssetManager;
-  audioSystem: AudioSystem;
-  themeSystem: ThemeSystem;
-  scoreSystem: ScoreSystem;
-  levelSetupSystem: LevelSetupSystem;
-  gameOverSystem: GameOverSystem;
-  timerSystem: TimerSystem;
+  audioSystem: AudioManager;
+  themeSystem: ThemeManager;
+  scoreSystem: ScoreCalculator;
+  levelManager: LevelManager;
+  gameStateManager: GameStateManager;
 }
 
 export class GameContext implements IGameContext {
@@ -28,24 +26,21 @@ export class GameContext implements IGameContext {
   public entityManager: EntityManager;
   public eventBus: EventBus;
   public assetManager: AssetManager;
-  public audioSystem: AudioSystem;
-  public themeSystem: ThemeSystem;
-  public scoreSystem: ScoreSystem;
-  public levelSetupSystem: LevelSetupSystem;
-  public gameOverSystem: GameOverSystem;
-  public timerSystem: TimerSystem;
+  public audioSystem: AudioManager;
+  public themeSystem: ThemeManager;
+  public scoreSystem: ScoreCalculator;
+  public levelManager!: LevelManager;
+  public gameStateManager: GameStateManager;
 
   constructor(
     canvas: HTMLCanvasElement,
     entityManager: EntityManager,
     eventBus: EventBus,
     assetManager: AssetManager,
-    audioSystem: AudioSystem,
-    themeSystem: ThemeSystem,
-    scoreSystem: ScoreSystem,
-    levelSetupSystem: LevelSetupSystem,
-    gameOverSystem: GameOverSystem,
-    timerSystem: TimerSystem
+    audioSystem: AudioManager,
+    themeSystem: ThemeManager,
+    scoreSystem: ScoreCalculator,
+    gameStateManager: GameStateManager
   ) {
     this.canvas = canvas;
     this.ctx = this.canvas.getContext("2d")!;
@@ -55,8 +50,6 @@ export class GameContext implements IGameContext {
     this.audioSystem = audioSystem;
     this.themeSystem = themeSystem;
     this.scoreSystem = scoreSystem;
-    this.levelSetupSystem = levelSetupSystem;
-    this.gameOverSystem = gameOverSystem;
-    this.timerSystem = timerSystem;
+    this.gameStateManager = gameStateManager;
   }
 }

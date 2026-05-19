@@ -20,7 +20,7 @@ export interface ThemeColors {
   };
 }
 
-export class ThemeSystem {
+export class ThemeManager {
   private currentTheme: Theme = gameConfig.theme.defaultTheme as Theme;
   private canvas: HTMLCanvasElement | null = null;
   private eventBus: EventBus | null = null;
