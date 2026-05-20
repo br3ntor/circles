@@ -176,7 +176,7 @@ export class MainMenuState extends MenuState {
         // Skip title
         const textComponent = this.entityManager.getComponent<TextComponent>(
           entity,
-          "TextComponent"
+          TextComponent.name
         );
         if (textComponent) {
       const theme = this.themeManager.getCurrentTheme();
@@ -192,7 +192,7 @@ export class MainMenuState extends MenuState {
   private updateTitleShadow(): void {
     const titleTextComponent = this.entityManager.getComponent<TextComponent>(
       this.titleEntity,
-      "TextComponent"
+      TextComponent.name
     );
     if (titleTextComponent) {
       const themeColors = this.themeManager.getThemeColors();

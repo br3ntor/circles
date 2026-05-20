@@ -420,15 +420,6 @@ export class CollisionSystem extends System {
   ) {
     for (const key of this.activeCollisions) {
       if (!currentFrameCollisions.has(key)) {
-        const [id1, id2] = key.split("-");
-        const entityA = entities.find((e) => e === parseInt(id1));
-        const entityB = entities.find((e) => e === parseInt(id2));
-        if (entityA && entityB) {
-          this.eventBus.publish(
-            "collision-end",
-            new CollisionEvent(entityA, entityB)
-          );
-        }
         this.activeCollisions.delete(key);
       }
     }

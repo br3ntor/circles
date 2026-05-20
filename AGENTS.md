@@ -21,9 +21,9 @@ This is an **Entity-Component-System** game engine with an FSM for game state ma
 - **Systems**: `src/systems/` — all extend `System` base class, registered in `ALL_SYSTEMS` array in `src/systems/index.ts`
 - **Components**: `src/components/` — plain data classes (no logic), all have `static get name()`
 - **Managers**: `src/managers/` — EntityManager, AssetManager, LevelManager, SystemManager
-- **Services**: `src/systems/` — AudioManager, ThemeManager, InputManager, TimeManager, ScoreCalculator (non-ECS, injected via GameContext)
+- **Services**: `src/managers/` — AudioManager, ThemeManager, InputManager, TimeManager (non-ECS, injected via GameContext); `src/lib/` — ScoreCalculator
 - **Core**: `src/core/` — EventBus (event-driven communication), GameContext, SystemContext, GameStateManager
-- **FSM**: `src/fsm/` — game state management (mainMenu, playing, paused, gameOver, transition, levelComplete, gameComplete, leaderboard, readyToStart, loading)
+- **FSM**: `src/fsm/` — game state management (mainMenu, playing, paused, gameOver, transition, levelComplete, gameComplete, leaderboard, readyToStart)
 - **Wall subdirs**: `src/systems/wall/` and `src/components/wall/` — wall behavior variants
 - **Config**: `src/config/` — game-config.ts, color-schemes.ts, debug-settings.ts, ecs/ (level-configs.ts, types.ts)
 - **Events**: `src/events/` — typed event classes published/subscribed via EventBus
@@ -43,7 +43,7 @@ This is an **Entity-Component-System** game engine with an FSM for game state ma
 - `PersistentUIComponent` entities survive level transitions (sound icon, theme toggle)
 - `Game.freezeSimulation()` / `unfreezeSimulation()` pauses all logic but keeps transitions running
 - Services (AudioManager, ThemeManager, etc.) are non-ECS — they manage infrastructure, not entities
-- Game flow logic lives in FSM states, not ECS systems (e.g., GameOverState owns fade animation, PlayingState owns timer)
+- Game flow logic lives in FSM states, not ECS systems (e.g., GameOverState owns fade animation, PlayingState controls timer lifecycle via TimerSystem)
 
 ## Code conventions
 
@@ -65,7 +65,7 @@ This is an **Entity-Component-System** game engine with an FSM for game state ma
 - `plan_archives/` contains outdated refactoring plans — ignored by git, ignore unless researching historical decisions
 - `Notes.md` is ignored by git — scratchpad, not authoritative
 - Resize logic only runs in select FSM states (code in state classes, not centralized)
-- `SystemManager.initSystems()` has name-based special casing for `UIRenderSystem` and `DebugSystem` — don't add more without understanding the pattern
+- `SystemManager.initSystems()` has name-based special casing for `UIRenderSystem` and `DebugSystem`, and `instanceof` capture for `CollisionSystem`, `TransitionSystem`, `TimerSystem` — don't add more without understanding the pattern
 - No `getInstance()` calls remain (all singletons were removed)
 - All component lookups use `ComponentClass.name` instead of string literals
 - `createEntityFromConfig` has switch cases for all components — adding a new component requires adding a case there

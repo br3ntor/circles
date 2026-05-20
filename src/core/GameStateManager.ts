@@ -10,7 +10,6 @@ import { GameOverState } from "../fsm/GameOverState";
 import { GameCompleteState } from "../fsm/GameCompleteState";
 import { LeaderboardState } from "../fsm/LeaderboardState";
 import { LevelCompleteState } from "../fsm/LevelCompleteState";
-import { LoadingState } from "../fsm/LoadingState";
 import { ReadyToStartState } from "../fsm/ReadyToStartState";
 import { TransitionState } from "../fsm/TransitionState";
 import { Game } from "../game";
@@ -44,7 +43,6 @@ export class GameStateManager {
       gameComplete: new GameCompleteState(game, context),
       leaderboard: new LeaderboardState(game, context),
       levelComplete: new LevelCompleteState(game, context),
-      loading: new LoadingState(game, context),
       readyToStart: new ReadyToStartState(game, context),
       transition: new TransitionState(game, context),
     };
@@ -81,9 +79,9 @@ export class GameStateManager {
       }
     } else if (currentState instanceof ReadyToStartState) {
       if (isVisible) {
-        this.context.audioSystem.resume();
+        this.context.audioManager.resume();
       } else {
-        this.context.audioSystem.suspend();
+        this.context.audioManager.suspend();
       }
     }
   }
@@ -92,19 +90,16 @@ export class GameStateManager {
     this.stateMachine.update(deltaTime, time);
   }
 
+  public draw(ctx: CanvasRenderingContext2D): void {
+    this.stateMachine.draw(ctx);
+  }
+
   private onChangeState(event: ChangeStateEvent): void {
     let newState: State | undefined;
 
-    if (
-      event.newState === "paused" &&
-      event.params &&
-      "previousState" in (event.params as object)
-    ) {
-      newState = new PausedState(
-        this.game,
-        this.context,
-        (event.params as { previousState: State }).previousState
-      );
+    if (event.newState === "paused") {
+      const previousStateName = this.stateMachine.currentStateName ?? "mainMenu";
+      newState = new PausedState(this.game, this.context, previousStateName);
     } else if (
       event.newState === "gameOver" &&
       event.params &&

@@ -1,9 +1,9 @@
 import { EventBus } from "./EventBus";
 import { EntityManager } from "../managers/EntityManager";
 import { AssetManager } from "../managers/AssetManager";
-import { AudioManager } from "../systems/AudioManager";
-import { ThemeManager } from "../systems/ThemeManager";
-import { ScoreCalculator } from "../systems/ScoreCalculator";
+import { AudioManager } from "../managers/AudioManager";
+import { ThemeManager } from "../managers/ThemeManager";
+import { ScoreCalculator } from "../lib/ScoreCalculator";
 import { LevelManager } from "../managers/LevelManager";
 import { GameStateManager } from "./GameStateManager";
 
@@ -13,9 +13,9 @@ export interface IGameContext {
   entityManager: EntityManager;
   eventBus: EventBus;
   assetManager: AssetManager;
-  audioSystem: AudioManager;
-  themeSystem: ThemeManager;
-  scoreSystem: ScoreCalculator;
+  audioManager: AudioManager;
+  themeManager: ThemeManager;
+  scoreCalculator: ScoreCalculator;
   levelManager: LevelManager;
   gameStateManager: GameStateManager;
 }
@@ -26,9 +26,9 @@ export class GameContext implements IGameContext {
   public entityManager: EntityManager;
   public eventBus: EventBus;
   public assetManager: AssetManager;
-  public audioSystem: AudioManager;
-  public themeSystem: ThemeManager;
-  public scoreSystem: ScoreCalculator;
+  public audioManager: AudioManager;
+  public themeManager: ThemeManager;
+  public scoreCalculator: ScoreCalculator;
   public levelManager!: LevelManager;
   public gameStateManager: GameStateManager;
 
@@ -37,9 +37,9 @@ export class GameContext implements IGameContext {
     entityManager: EntityManager,
     eventBus: EventBus,
     assetManager: AssetManager,
-    audioSystem: AudioManager,
-    themeSystem: ThemeManager,
-    scoreSystem: ScoreCalculator,
+    audioManager: AudioManager,
+    themeManager: ThemeManager,
+    scoreCalculator: ScoreCalculator,
     gameStateManager: GameStateManager
   ) {
     this.canvas = canvas;
@@ -47,9 +47,9 @@ export class GameContext implements IGameContext {
     this.entityManager = entityManager;
     this.eventBus = eventBus;
     this.assetManager = assetManager;
-    this.audioSystem = audioSystem;
-    this.themeSystem = themeSystem;
-    this.scoreSystem = scoreSystem;
+    this.audioManager = audioManager;
+    this.themeManager = themeManager;
+    this.scoreCalculator = scoreCalculator;
     this.gameStateManager = gameStateManager;
   }
 }

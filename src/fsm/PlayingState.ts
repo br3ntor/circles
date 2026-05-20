@@ -1,18 +1,16 @@
 import { State } from "./State";
 import { IGameContext } from "../core/GameContext";
 import { Game } from "../game";
-import { ChangeStateEvent } from "../events/GameEvents";
 import { PlayMusicEvent } from "../events/AudioEvents";
-import { CollisionEvent } from "../events/CollisionEvents";
+import { KeyDownEvent } from "../events/InputEvents";
 import { Entity } from "../managers/EntityManager";
 import { Vector2 } from "../lib/Vector2";
-import { Timer } from "../lib/Timer";
+import { formatTime } from "../lib/utils";
 import { gameConfig } from "../config/game-config";
 import { PositionComponent } from "../components/core/PositionComponent";
 import { TextComponent } from "../components/TextComponent";
 
 export class PlayingState extends State {
-  private timer!: Timer;
   private timerEntity!: Entity;
 
   constructor(game: Game, context: IGameContext) {
@@ -22,9 +20,10 @@ export class PlayingState extends State {
   public enter(previousStateName?: string | null): void {
     super.enter(previousStateName);
     this.eventBus.publish("playMusic", new PlayMusicEvent("level1"));
-    this.eventBus.subscribe("collision", this.handleCollision);
+    this.eventBus.subscribe("keyDown", this.handleKeyDown);
 
-    this.timer = new Timer();
+    this.game.getTimerSystem()?.startTimer();
+
     this.timerEntity = this.entityManager.createEntity();
     this.entityManager.addComponent(
       this.timerEntity,
@@ -45,58 +44,28 @@ export class PlayingState extends State {
 
   public exit(): void {
     super.exit();
-    this.eventBus.unsubscribe("collision", this.handleCollision);
+    this.eventBus.unsubscribe("keyDown", this.handleKeyDown);
+    this.context.scoreCalculator.setTotalTime(
+      this.game.getTimerSystem()?.getElapsedTime() ?? 0
+    );
     this.entityManager.destroyEntity(this.timerEntity);
   }
 
+  private handleKeyDown = (event: KeyDownEvent) => {
+    if (event.key === "Escape") {
+      this.game.pause();
+    }
+  };
+
   public update(_deltaTime: number, _time: number): void {
-    const elapsedTime = this.timer.getElapsedTime();
-    const formattedTime = this.formatTime(elapsedTime);
+    const elapsedTime = this.game.getTimerSystem()?.getElapsedTime() ?? 0;
+    const formattedTime = formatTime(elapsedTime);
     const textComponent = this.entityManager.getComponent<TextComponent>(
       this.timerEntity,
-      "TextComponent"
+      TextComponent.name
     );
     if (textComponent) {
       textComponent.text = formattedTime;
     }
   }
-
-  private formatTime(timeInSeconds: number): string {
-    const minutes = Math.floor(timeInSeconds / 60)
-      .toString()
-      .padStart(2, "0");
-    const seconds = Math.floor(timeInSeconds % 60)
-      .toString()
-      .padStart(2, "0");
-    const milliseconds = Math.floor((timeInSeconds * 100) % 100)
-      .toString()
-      .padStart(2, "0");
-    return `${minutes}:${seconds}:${milliseconds}`;
-  }
-
-  private handleCollision = (event: CollisionEvent) => {
-    const { entityA, entityB } = event;
-
-    const isPlayerA = this.entityManager.hasComponent(
-      entityA,
-      "PlayerTagComponent"
-    );
-    const isPlayerB = this.entityManager.hasComponent(
-      entityB,
-      "PlayerTagComponent"
-    );
-
-    if (isPlayerA || isPlayerB) {
-      const other = isPlayerA ? entityB : entityA;
-      this.eventBus.publish("playSound", { name: "player-death" });
-      this.context.scoreSystem.setTotalTime(this.timer.getElapsedTime());
-      this.eventBus.publish(
-        "changeState",
-        new ChangeStateEvent("gameOver", {
-          collidedEntity: other,
-          collisionPosition: new Vector2(),
-        })
-      );
-    }
-  };
 }

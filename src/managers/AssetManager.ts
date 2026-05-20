@@ -3,15 +3,17 @@ const isDev = import.meta.env.DEV;
 export class AssetManager {
   private images: Map<string, HTMLImageElement> = new Map();
   private sounds: Map<string, AudioBuffer> = new Map();
-  private audioContext: AudioContext;
+  private audioContext!: AudioContext;
   private baseAssetPath: string;
 
   constructor() {
-    this.audioContext = new (window.AudioContext ||
-      (window as any).webkitAudioContext)();
     this.baseAssetPath = isDev
       ? "/circles"
       : "https://westcoastnoobs.com/assets";
+  }
+
+  public setAudioContext(audioContext: AudioContext): void {
+    this.audioContext = audioContext;
   }
 
   private getFullPath(src: string): string {

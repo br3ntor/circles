@@ -1,19 +1,10 @@
 import { debugSettings } from "../config/debug-settings";
-import * as Components from "../components/index";
 import { ParticleComponent } from "../components/ParticleComponent";
 
 export type Entity = number;
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Component = any;
-
-const componentMap = new Map<string, new (...args: any[]) => any>();
-for (const componentName in Components) {
-  const component = (Components as any)[componentName];
-  if (typeof component === "function" && component.prototype) {
-    componentMap.set(componentName, component);
-  }
-}
 
 export class EntityManager {
   private entities = new Map<Entity, Map<string, Component>>();

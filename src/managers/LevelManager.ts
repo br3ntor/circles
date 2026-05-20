@@ -43,7 +43,7 @@ export class LevelManager {
     this.cleanupPreGame();
     this.cleanupGameplay();
 
-    const { entityManager, assetManager, audioSystem, canvas, themeSystem } =
+    const { entityManager, assetManager, audioManager, canvas, themeManager } =
       this.context;
 
     // Create player
@@ -93,7 +93,7 @@ export class LevelManager {
           initialDistance,
           angle * Math.PI * 2,
           maxDistance,
-          themeSystem
+          themeManager
         );
         this.guardianEntities.push(guardian);
         angle += spaceBetween;
@@ -116,7 +116,7 @@ export class LevelManager {
 
     // Play music
     if (levelConfig.music) {
-      audioSystem.playMusic(levelConfig.music);
+      audioManager.playMusic(levelConfig.music);
     }
 
     // Create wall
@@ -140,7 +140,7 @@ export class LevelManager {
       new TextComponent(
         gameConfig.ui.startMessage,
         gameConfig.ui.startFont,
-        themeSystem.getThemeColors().primary
+        themeManager.getThemeColors().primary
       )
     );
   }

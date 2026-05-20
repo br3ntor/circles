@@ -10,7 +10,6 @@ import { EmitterComponent } from "../components/EmitterComponent";
 import { LifetimeComponentConfig } from "../entity-factories/types";
 import { Quadtree } from "../lib/Quadtree";
 import { IGameContext } from "../core/GameContext";
-import { EmitterComponent as EmitterComponentClass } from "../components/EmitterComponent";
 
 class DebugSystem extends System {
   private gui: GUI;
@@ -69,13 +68,13 @@ class DebugSystem extends System {
   private setupEmitterControls() {
     const emitterFolder = this.gui.addFolder("Emitters");
     const emitters = this.entityManager.queryEntities([
-      EmitterComponentClass.name,
+      EmitterComponent.name,
     ]);
     emitters.forEach((emitter, i) => {
       const folder = emitterFolder.addFolder(`Emitter ${i + 1}`);
       const emitterComponent = this.entityManager.getComponent(
         emitter,
-        EmitterComponentClass.name
+        EmitterComponent.name
       ) as EmitterComponent;
 
       if (emitterComponent) {

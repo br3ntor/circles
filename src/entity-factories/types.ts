@@ -24,7 +24,7 @@ export type EmitterComponentConfig = {
   particleOptions: EntityConfig;
 };
 export type LifetimeComponentConfig = { duration: number };
-export type WallCollisionComponentConfig = { mode: string };
+export type CollisionComponentConfig = { mode: string };
 export type FollowMouseComponentConfig = Record<string, never>;
 export type ClickableComponentConfig = { onClick: () => void };
 export type BoundingBoxComponentConfig = { width: number; height: number };
@@ -94,7 +94,7 @@ export type ComponentConfig =
   | BehaviorComponentConfig
   | EmitterComponentConfig
   | LifetimeComponentConfig
-  | WallCollisionComponentConfig
+  | CollisionComponentConfig
   | FollowMouseComponentConfig
   | ClickableComponentConfig
   | BoundingBoxComponentConfig

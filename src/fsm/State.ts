@@ -1,9 +1,9 @@
 import { IGameContext } from "../core/GameContext";
 import { AssetManager } from "../managers/AssetManager";
-import { AudioManager } from "../systems/AudioManager";
+import { AudioManager } from "../managers/AudioManager";
 import { EntityManager, Entity } from "../managers/EntityManager";
 import { EventBus } from "../core/EventBus";
-import { ThemeManager } from "../systems/ThemeManager";
+import { ThemeManager } from "../managers/ThemeManager";
 import { Game } from "../game";
 
 export abstract class State {
@@ -11,22 +11,21 @@ export abstract class State {
   protected context: IGameContext;
   protected entityManager: EntityManager;
   protected eventBus: EventBus;
-  protected audioSystem: AudioManager;
+  protected audioManager: AudioManager;
   protected assetManager: AssetManager;
   protected themeManager: ThemeManager;
 
   protected soundIconEntity!: Entity;
   protected themeIconEntity!: Entity;
-  protected uiEntities: Entity[] = [];
 
   constructor(game: Game, context: IGameContext) {
     this.game = game;
     this.context = context;
     this.entityManager = context.entityManager;
     this.eventBus = context.eventBus;
-    this.audioSystem = context.audioSystem;
+    this.audioManager = context.audioManager;
     this.assetManager = context.assetManager;
-    this.themeManager = context.themeSystem;
+    this.themeManager = context.themeManager;
   }
 
   public enter(previousStateName?: string | null): void {}

@@ -15,12 +15,12 @@ import { BoundingBoxComponent } from "../components/BoundingBoxComponent";
 export class PausedState extends State {
   private options = ["Resume", "Quit"];
   private _selectedOption = 0;
-  public previousState: State | null = null;
+  private previousStateName: string;
   private pausedUiEntities: Entity[] = [];
 
-  constructor(game: Game, context: IGameContext, previousState: State) {
+  constructor(game: Game, context: IGameContext, previousStateName: string) {
     super(game, context);
-    this.previousState = previousState;
+    this.previousStateName = previousStateName;
   }
 
   private get selectedOption(): number {
@@ -35,7 +35,7 @@ export class PausedState extends State {
     if (oldOptionEntity) {
       const textComponent = this.entityManager.getComponent<TextComponent>(
         oldOptionEntity,
-        "TextComponent"
+        TextComponent.name
       );
       if (textComponent) {
         textComponent.color = "#FFFFFF";
@@ -48,19 +48,19 @@ export class PausedState extends State {
     if (newOptionEntity) {
       const textComponent = this.entityManager.getComponent<TextComponent>(
         newOptionEntity,
-        "TextComponent"
+        TextComponent.name
       );
       if (textComponent) {
         textComponent.color = "#FFD700";
       }
     }
 
-    this.eventBus.publish("playSound", { name: "menu-select" });
+    this.eventBus.publish("playSound", { name: "menuSelect" });
   }
 
   public enter(previousStateName?: string | null): void {
     super.enter(previousStateName);
-    this.eventBus.publish("playSound", { name: "menu-select" });
+    this.eventBus.publish("playSound", { name: "menuSelect" });
     this.eventBus.subscribe("keyDown", this.handleKeyDown);
 
     const canvas = this.context.canvas;
@@ -117,13 +117,13 @@ export class PausedState extends State {
   }
 
   public update(deltaTime: number, time: number): void {
-    const canvas = this.context.canvas;
-    const ctx = canvas.getContext("2d")!;
-    ctx.fillStyle = gameConfig.theme.dark.pause; // This should come from a theme manager later
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    // No logic needed — selection handled by setter
+  }
 
-    // Update text colors based on selection
-    // This logic is now handled in the selectedOption setter
+  public draw(ctx: CanvasRenderingContext2D): void {
+    const canvas = this.context.canvas;
+    ctx.fillStyle = gameConfig.theme.dark.pause;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
   }
 
   private handleKeyDown = (event: KeyDownEvent) => {
@@ -133,10 +133,10 @@ export class PausedState extends State {
     } else if (event.key === "ArrowDown") {
       this.selectedOption = (this.selectedOption + 1) % this.options.length;
     } else if (event.key === "Enter" || event.key === " ") {
-      this.eventBus.publish("playSound", { name: "menu-select" });
+      this.eventBus.publish("playSound", { name: "menuSelect" });
       this.selectOption(this.options[this.selectedOption]);
     } else if (event.key === "Escape") {
-      this.eventBus.publish("playSound", { name: "menu-select" });
+      this.eventBus.publish("playSound", { name: "menuSelect" });
       this.resumeGame();
     }
   };
@@ -145,17 +145,15 @@ export class PausedState extends State {
     if (option === "Resume") {
       this.resumeGame();
     } else if (option === "Quit") {
-      this.eventBus.publish("playSound", { name: "menu-select" });
+      this.eventBus.publish("playSound", { name: "menuSelect" });
       this.eventBus.publish("changeState", new ChangeStateEvent("mainMenu"));
     }
   }
 
   private resumeGame() {
-    if (this.previousState) {
-      this.eventBus.publish(
-        "changeState",
-        new ChangeStateEvent(this.previousState.constructor.name)
-      );
-    }
+    this.eventBus.publish(
+      "changeState",
+      new ChangeStateEvent(this.previousStateName)
+    );
   }
 }

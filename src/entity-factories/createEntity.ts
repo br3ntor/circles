@@ -1,5 +1,5 @@
 import { EntityManager } from "../managers/EntityManager";
-import { EntityConfig, RenderComponentConfig } from "./types";
+import { EntityConfig, RenderComponentConfig, AnimatedGradientComponentConfig } from "./types";
 import { PositionComponent, VelocityComponent } from "../components";
 import { RenderComponent } from "../components/RenderComponent";
 import { BehaviorComponent } from "../components/BehaviorComponent";
@@ -41,7 +41,6 @@ import {
 import { WallComponent } from "../components/wall/WallComponent";
 import { AssetManager } from "../managers/AssetManager";
 import { LightingComponentConfig } from "./types";
-// Import other components as needed
 
 function resolveValue<T>(
   value: T | ((width: number, height: number) => T) | (() => T),
@@ -212,13 +211,9 @@ export function createEntityFromConfig(
         component = new GoalComponent();
         break;
       case "AnimatedGradientComponent": {
-        const config = componentConfig as {
-          colorSchemeName?: string;
-          gradientSpeed?: number;
-          colorDensity?: number;
-        };
+        const config = componentConfig as AnimatedGradientComponentConfig;
         component = new AnimatedGradientComponent(
-          (config.colorSchemeName ?? "cosmic") as any,
+          config.colorSchemeName ?? "cosmic",
           config.gradientSpeed ?? 0.05,
           config.colorDensity ?? 4
         );

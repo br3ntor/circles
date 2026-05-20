@@ -5,6 +5,45 @@
 
 ---
 
+## Progress Checklist
+
+- [x] Phase 1: Critical Bugs
+  - [x] 1a. Fix PlayingState collision event name
+  - [x] 1b. Fix sound name mismatches
+  - [x] 1c. Remove phantom HoveredComponent check
+- [x] Phase 2: Move Service Files Out of `systems/`
+  - [x] 2a. Move services to `src/managers/`
+  - [x] 2b. Move ScoreCalculator to `src/lib/`
+  - [x] 2c. Remove stale re-exports from `src/systems/index.ts`
+  - [x] 2d. Create `src/managers/index.ts` barrel
+  - [x] 2e. Update all import paths
+- [x] Phase 3: Fix GameContext Naming
+  - [x] 3a. Rename properties in `IGameContext` / `GameContext`
+  - [x] 3b. Update all references
+- [x] Phase 4: Remove `as any` Casts
+  - [x] 4a. Fix `UIRenderSystem` fadeAlpha access
+  - [x] 4b. Fix `createEntity` ColorSchemeName cast
+  - [x] 4c. Leave acceptable casts alone
+- [x] Phase 5: String → Class.name Lookups
+- [x] Phase 6: Dead Code Removal
+  - [x] 6a. Delete dead files
+  - [x] 6b. ~~Delete dead components~~ (skipped — wired into entity factory)
+  - [x] 6c. Remove dead `componentMap` in EntityManager
+  - [x] 6d. Delete stale event classes
+  - [x] 6e. Clean up unused utility functions
+  - [x] 6f. Extract duplicate `formatTime()` to shared utility
+- [x] Phase 7: Duplicate AudioContext Fix
+- [x] Phase 8: Minor Cleanup
+  - [x] 8a. Fix `MenuState.cleanupBackground` typing
+  - [x] 8b. Remove `uiEntities` shadow in `State` base class
+  - [x] 8c. Remove empty if blocks in TransitionState
+  - [x] 8d. Remove stale comment in createEntity
+  - [x] 8e. Fix `UIRenderSystem` double import of EmitterComponent
+- [x] Phase 9: System.dispose() Subscriptions
+- [x] Phase 10: Drawing in update() Methods
+
+---
+
 ## Phase 1: Critical Bugs
 
 ### 1a. Fix PlayingState collision event name
@@ -12,6 +51,8 @@
 - **Bug**: Subscribes to `"collision"` but `CollisionSystem` publishes `"collision-start"` — handler never fires
 - **Fix**: Change `"collision"` → `"collision-start"` (line 25 and line 48 unsubscribe)
 - **Note**: This means `scoreSystem.setTotalTime()` on line 91 is dead code. After fixing the event name, verify the collision handler logic still makes sense — `PlayerCollisionSystem` also subscribes to `"collision-start"` and already transitions to `"gameOver"`. Consider whether `PlayingState` needs its own collision handler at all, or if score tracking should be done in `PlayerCollisionSystem`.
+- **TODO**: Refactor collision handling — `PlayingState` and `PlayerCollisionSystem` both subscribe to `"collision-start"` and both transition to `"gameOver"`. The `PlayingState` handler should likely be removed and score tracking moved to `PlayerCollisionSystem`.
+  - **DONE**: Consolidated into `PlayerCollisionSystem`. It now owns the timer, plays the death sound, records score time, and transitions to gameOver. `PlayingState` reads elapsed time from the system for display.
 
 ### 1b. Fix sound name mismatches
 - **File**: `src/config/game-config.ts:91-98` (config uses camelCase keys)
@@ -189,6 +230,8 @@ These states draw directly to canvas in their `update()` method. Options:
 1. Move drawing to a component-driven approach (add a `FadeOverlayComponent` entity, let `UIRenderSystem` render it)
 2. Keep the current approach but call it from `draw()` instead of `update()`
 3. Accept it as pragmatic since FSM states own their UI lifecycle
+
+**Chosen approach**: Option 2 — moved drawing to `draw()` overrides. Also wired up the FSM `draw()` call chain: `StateMachine.draw()` → `GameStateManager.draw()` → `Game.draw()`, so FSM states can render overlays on top of ECS systems.
 
 ---
 

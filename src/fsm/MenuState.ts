@@ -1,6 +1,6 @@
 import { Game } from "../game";
 import { IGameContext } from "../core/GameContext";
-import { Entity } from "../managers/EntityManager";
+import { Entity, EntityManager } from "../managers/EntityManager";
 import { State } from "./State";
 import { levels } from "../config/ecs/level-configs";
 import { EntityConfig } from "../entity-factories/types";
@@ -65,7 +65,7 @@ export abstract class MenuState extends State {
     });
   }
 
-  public static cleanupBackground(entityManager: any): void {
+  public static cleanupBackground(entityManager: EntityManager): void {
     MenuState.backgroundEntities.forEach((entity) => {
       entityManager.destroyEntity(entity);
     });

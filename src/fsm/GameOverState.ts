@@ -89,7 +89,7 @@ export class GameOverState extends State {
     if (this.collidedEntity) {
       this.entityManager.removeComponent(
         this.collidedEntity,
-        "CollisionIndicatorComponent"
+        CollisionIndicatorComponent.name
       );
       this.collidedEntity = null;
     }
@@ -115,7 +115,7 @@ export class GameOverState extends State {
     const gameOverTextComponent =
       this.entityManager.getComponent<TextComponent>(
         this.gameOverTextEntity,
-        "TextComponent"
+        TextComponent.name
       );
     if (gameOverTextComponent) {
       gameOverTextComponent.color = `rgba(255, 0, 0, ${this._fadeAlpha})`;
@@ -126,7 +126,7 @@ export class GameOverState extends State {
       const restartTextComponent =
         this.entityManager.getComponent<TextComponent>(
           this.restartTextEntity!,
-          "TextComponent"
+          TextComponent.name
         );
       if (restartTextComponent) {
         restartTextComponent.color = `rgba(255, 255, 255, 1)`;

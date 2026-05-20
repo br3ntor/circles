@@ -5,34 +5,42 @@ import {
   RenderComponent,
   CollisionIndicatorComponent,
 } from "../components";
-import { ThemeManager } from "./ThemeManager";
+import { ThemeManager } from "../managers/ThemeManager";
 import { ThemeChangedEvent } from "../events/ThemeEvents";
 import { MuteStateChangedEvent } from "../events/AudioEvents";
-import { AudioManager } from "./AudioManager";
+import { AudioManager } from "../managers/AudioManager";
 import { System } from "./System";
 import { SystemContext } from "../core/SystemContext";
 import { IGameContext } from "../core/GameContext";
 
+interface FadeOverlayProvider {
+  fadeAlpha: number;
+}
+
 export class UIRenderSystem extends System {
-  private themeSystem: ThemeManager;
-  private audioSystem: AudioManager;
+  private themeManager: ThemeManager;
+  private audioManager: AudioManager;
+  private boundThemeChange = this.handleThemeChange.bind(this);
+  private boundMuteStateChanged = this.handleMuteStateChanged.bind(this);
 
   constructor(context: IGameContext) {
     super(context);
-    this.audioSystem = context.audioSystem;
-    this.themeSystem = context.themeSystem;
-    this.eventBus.subscribe("themeChanged", this.handleThemeChange.bind(this));
-    this.eventBus.subscribe(
-      "muteStateChanged",
-      this.handleMuteStateChanged.bind(this)
-    );
+    this.audioManager = context.audioManager;
+    this.themeManager = context.themeManager;
+    this.eventBus.subscribe("themeChanged", this.boundThemeChange);
+    this.eventBus.subscribe("muteStateChanged", this.boundMuteStateChanged);
     this.handleThemeChange(
-      new ThemeChangedEvent(this.themeSystem.getThemeColors())
+      new ThemeChangedEvent(this.themeManager.getThemeColors())
     );
   }
 
+  public dispose(): void {
+    this.eventBus.unsubscribe("themeChanged", this.boundThemeChange);
+    this.eventBus.unsubscribe("muteStateChanged", this.boundMuteStateChanged);
+  }
+
   private updateSoundIcon(isMuted: boolean): void {
-    const theme = this.themeSystem.getCurrentTheme();
+    const theme = this.themeManager.getCurrentTheme();
     const entities = this.entityManager.queryEntities([ImageComponent.name]);
 
     for (const entity of entities) {
@@ -56,7 +64,7 @@ export class UIRenderSystem extends System {
   }
 
   private handleThemeChange(event: ThemeChangedEvent): void {
-    const theme = this.themeSystem.getCurrentTheme();
+    const theme = this.themeManager.getCurrentTheme();
     const entities = this.entityManager.queryEntities([ImageComponent.name]);
 
     for (const entity of entities) {
@@ -66,7 +74,7 @@ export class UIRenderSystem extends System {
       );
       if (imageComponent) {
         if (imageComponent.name === "sound-icon") {
-          this.updateSoundIcon(this.audioSystem.getMuted());
+          this.updateSoundIcon(this.audioManager.getMuted());
         } else if (imageComponent.name === "theme-icon") {
           const iconName = `theme-${theme}`;
           const image = this.assetManager.getImage(iconName);
@@ -104,34 +112,22 @@ export class UIRenderSystem extends System {
       );
 
       if (positionComponent && textComponent) {
-        const isHovered = this.entityManager.hasComponent(
-          entity,
-          "HoveredComponent"
-        );
-
         ctx.save();
-        ctx.fillStyle = isHovered ? "yellow" : textComponent.color;
+        ctx.fillStyle = textComponent.color;
         ctx.font = textComponent.font;
         ctx.textAlign = textComponent.alignment;
 
-        if (isHovered) {
-          ctx.shadowColor = "rgba(255, 255, 0, 0.7)";
-          ctx.shadowBlur = 10;
-          ctx.shadowOffsetX = 0;
-          ctx.shadowOffsetY = 0;
-        } else {
-          if (textComponent.shadowColor) {
-            ctx.shadowColor = textComponent.shadowColor;
-          }
-          if (textComponent.shadowBlur) {
-            ctx.shadowBlur = textComponent.shadowBlur;
-          }
-          if (textComponent.shadowOffsetX) {
-            ctx.shadowOffsetX = textComponent.shadowOffsetX;
-          }
-          if (textComponent.shadowOffsetY) {
-            ctx.shadowOffsetY = textComponent.shadowOffsetY;
-          }
+        if (textComponent.shadowColor) {
+          ctx.shadowColor = textComponent.shadowColor;
+        }
+        if (textComponent.shadowBlur) {
+          ctx.shadowBlur = textComponent.shadowBlur;
+        }
+        if (textComponent.shadowOffsetX) {
+          ctx.shadowOffsetX = textComponent.shadowOffsetX;
+        }
+        if (textComponent.shadowOffsetY) {
+          ctx.shadowOffsetY = textComponent.shadowOffsetY;
         }
 
         ctx.textBaseline = "middle";
@@ -216,7 +212,7 @@ export class UIRenderSystem extends System {
     const { ctx } = context;
     const currentState = this.context.gameStateManager.currentState;
     if (currentState && "fadeAlpha" in currentState) {
-      const fadeAlpha = (currentState as any).fadeAlpha;
+      const fadeAlpha = (currentState as FadeOverlayProvider).fadeAlpha;
       if (fadeAlpha > 0) {
         ctx.save();
         ctx.fillStyle = `rgba(0, 0, 0, ${fadeAlpha * 0.8})`;

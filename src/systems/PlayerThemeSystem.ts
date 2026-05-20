@@ -5,10 +5,16 @@ import { System } from "./System";
 import { SystemContext } from "../core/SystemContext";
 
 export class PlayerThemeSystem extends System {
+  private boundThemeChange = this.handleThemeChange.bind(this);
+
   constructor(context: IGameContext) {
     super(context);
 
-    this.eventBus.subscribe("themeChanged", this.handleThemeChange.bind(this));
+    this.eventBus.subscribe("themeChanged", this.boundThemeChange);
+  }
+
+  public dispose(): void {
+    this.eventBus.unsubscribe("themeChanged", this.boundThemeChange);
   }
 
   private handleThemeChange(event: ThemeChangedEvent): void {

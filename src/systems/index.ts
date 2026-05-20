@@ -1,5 +1,4 @@
 export * from "./AnimatedGradientSystem";
-export * from "./AudioManager";
 export * from "./BehaviorSystem";
 export * from "./CleanupSystem";
 export * from "./ClickableSystem";
@@ -7,19 +6,18 @@ export * from "./CollisionSystem";
 export * from "./EmitterSystem";
 export * from "./FadeSystem";
 export * from "./HoverSystem";
-export * from "./InputManager";
 export * from "./PlayerThemeSystem";
 export * from "./LifetimeSystem";
 export * from "./LightingSystem";
 export * from "./PatternSystem";
 export * from "./PlayerCollisionSystem";
-export * from "./ScoreCalculator";
-export * from "./ThemeManager";
-export * from "./TimeManager";
 export * from "./UIRenderSystem";
 export { default as DebugSystem } from "./DebugSystem";
 export * from "./GuardianSystem";
 export * from "./TransitionSystem";
+export * from "./PlayerMovementSystem";
+export * from "./ConstrainToBoundsSystem";
+export * from "./TimerSystem";
 
 export * from "./core/MovementSystem";
 export * from "./core/RenderSystem";
@@ -55,11 +53,13 @@ import { System } from "./System";
 import DebugSystem from "./DebugSystem";
 import { GuardianSystem } from "./GuardianSystem";
 import { TransitionSystem } from "./TransitionSystem";
+import { TimerSystem } from "./TimerSystem";
 import { GoalSystem } from "./GoalSystem";
 
 export const ALL_SYSTEMS: (new (...args: any[]) => System)[] = [
   GoalSystem,
   TransitionSystem,
+  TimerSystem,
   GuardianSystem,
   PlayerThemeSystem,
   AnimatedGradientSystem,

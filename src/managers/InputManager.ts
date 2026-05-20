@@ -3,10 +3,7 @@ import {
   ClickEvent,
   KeyDownEvent,
   MouseMoveEvent,
-  ResizeEndEvent,
   ResizeEvent,
-  ResizeStartEvent,
-  RightClickEvent,
   VisibilityChangeEvent,
 } from "../events/InputEvents";
 import { debounce } from "../lib/utils";
@@ -37,10 +34,6 @@ export class InputManager {
 
     addEventListener("contextmenu", (event: MouseEvent) => {
       event.preventDefault();
-      this.eventBus.publish(
-        "rightClick",
-        new RightClickEvent(event.clientX, event.clientY)
-      );
     });
 
     document.addEventListener("visibilitychange", () => {
@@ -57,13 +50,11 @@ export class InputManager {
         "resize",
         new ResizeEvent(window.innerWidth, window.innerHeight)
       );
-      this.eventBus.publish("resizeEnd", new ResizeEndEvent());
       isResizing = false; // Reset the flag here
     }, 250);
 
     addEventListener("resize", () => {
       if (!isResizing) {
-        this.eventBus.publish("resizeStart", new ResizeStartEvent());
         isResizing = true;
       }
       debouncedResize();

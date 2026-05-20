@@ -5,7 +5,7 @@ import { GuardianComponent } from "../components/GuardianComponent";
 import { VelocityComponent } from "../components/core/VelocityComponent";
 import { Vector2 } from "../lib/Vector2";
 import { gameConfig } from "../config/game-config";
-import { ThemeManager } from "../systems/ThemeManager";
+import { ThemeManager } from "../managers/ThemeManager";
 
 export function createGuardian(
   entityManager: EntityManager,
@@ -13,14 +13,14 @@ export function createGuardian(
   distance: number,
   angle: number,
   maxDistance?: number,
-  themeSystem?: ThemeManager
+  themeManager?: ThemeManager
 ): Entity {
   const guardian = entityManager.createEntity();
-  const colors = themeSystem!.getThemeColors();
+  const colors = themeManager!.getThemeColors();
 
   const goalPosition = entityManager.getComponent(
     goal,
-    "PositionComponent"
+    PositionComponent.name
   ) as PositionComponent;
 
   const position = new PositionComponent(

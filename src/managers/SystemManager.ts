@@ -7,6 +7,7 @@ import {
   RenderSystem,
   UIRenderSystem,
   TransitionSystem,
+  TimerSystem,
 } from "../systems";
 
 export class SystemManager {
@@ -16,6 +17,7 @@ export class SystemManager {
   public collisionSystem: CollisionSystem | undefined;
   public debugSystem: DebugSystem | undefined;
   public transitionSystem: TransitionSystem | undefined;
+  public timerSystem: TimerSystem | undefined;
 
   constructor(context: IGameContext) {
     this.context = context;
@@ -41,6 +43,8 @@ export class SystemManager {
         this.debugSystem = system;
       } else if (system instanceof TransitionSystem) {
         this.transitionSystem = system;
+      } else if (system instanceof TimerSystem) {
+        this.timerSystem = system;
       } else if (
         system instanceof RenderSystem ||
         system instanceof UIRenderSystem
@@ -60,8 +64,5 @@ export class SystemManager {
     for (const system of [...this.logicSystems, ...this.renderSystems]) {
       system.dispose();
     }
-    if (this.collisionSystem) this.collisionSystem.dispose();
-    if (this.debugSystem) this.debugSystem.dispose();
-    if (this.transitionSystem) this.transitionSystem.dispose();
   }
 }

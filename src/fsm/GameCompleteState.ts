@@ -7,6 +7,7 @@ import { Entity } from "../managers/EntityManager";
 import { PositionComponent } from "../components";
 import { TextComponent } from "../components/TextComponent";
 import { gameConfig } from "../config/game-config";
+import { formatTime } from "../lib/utils";
 import { Vector2 } from "../lib/Vector2";
 
 export class GameCompleteState extends State {
@@ -23,9 +24,9 @@ export class GameCompleteState extends State {
     this.eventBus.subscribe("click", this.handleClick);
 
     const canvas = this.context.canvas;
-    const score = this.context.scoreSystem.calculateScore();
-    const totalTime = this.context.scoreSystem.getTotalTime();
-    const formattedTotalTime = this.formatTime(totalTime);
+    const score = this.context.scoreCalculator.calculateScore();
+    const totalTime = this.context.scoreCalculator.getTotalTime();
+    const formattedTotalTime = formatTime(totalTime);
 
     // "YOU WIN" text
     const winText = this.entityManager.createEntity();
@@ -109,24 +110,18 @@ export class GameCompleteState extends State {
   }
 
   public update(deltaTime: number, time: number): void {
-    const canvas = this.context.canvas;
-    const ctx = canvas.getContext("2d")!;
-    ctx.fillStyle = `rgba(0, 0, 0, ${this.fadeAlpha * 0.5})`; // Fade out the game world
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
     if (this.fadeAlpha < 1) {
-      this.fadeAlpha += 0.01; // A simple fade-in speed
+      this.fadeAlpha += 0.01;
       this.fadeAlpha = Math.min(this.fadeAlpha, 1);
     }
 
     this.gameCompleteUiEntities.forEach((entity, index) => {
       const textComponent = this.entityManager.getComponent<TextComponent>(
         entity,
-        "TextComponent"
+        TextComponent.name
       );
       if (textComponent) {
         if (index === 0) {
-          // "YOU WIN" text
           textComponent.color = `rgba(0, 255, 0, ${this.fadeAlpha})`;
         } else {
           textComponent.color = `rgba(222, 222, 222, ${this.fadeAlpha})`;
@@ -138,7 +133,7 @@ export class GameCompleteState extends State {
       const returnTextComponent =
         this.entityManager.getComponent<TextComponent>(
           this.gameCompleteUiEntities[3],
-          "TextComponent"
+          TextComponent.name
         );
       if (returnTextComponent) {
         returnTextComponent.color = `rgba(255, 255, 255, 1)`;
@@ -146,17 +141,10 @@ export class GameCompleteState extends State {
     }
   }
 
-  private formatTime(timeInSeconds: number): string {
-    const minutes = Math.floor(timeInSeconds / 60)
-      .toString()
-      .padStart(2, "0");
-    const seconds = Math.floor(timeInSeconds % 60)
-      .toString()
-      .padStart(2, "0");
-    const milliseconds = Math.floor((timeInSeconds * 100) % 100)
-      .toString()
-      .padStart(2, "0");
-    return `${minutes}:${seconds}:${milliseconds}`;
+  public draw(ctx: CanvasRenderingContext2D): void {
+    const canvas = this.context.canvas;
+    ctx.fillStyle = `rgba(0, 0, 0, ${this.fadeAlpha * 0.5})`;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
   }
 
   private handleKeyDown = (event: KeyDownEvent) => {

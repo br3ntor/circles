@@ -12,7 +12,7 @@ export class LevelCompleteState extends State {
 
   public enter(previousStateName?: string | null): void {
     super.enter(previousStateName);
-    this.eventBus.publish("playSound", { name: "level-complete" });
+    this.eventBus.publish("playSound", { name: "levelComplete" });
 
     // Set all guardians to closing state
     const guardians = this.entityManager.queryEntities([GuardianComponent.name]);

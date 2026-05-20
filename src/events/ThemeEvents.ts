@@ -1,7 +1,5 @@
-import { ThemeColors } from "../systems/ThemeManager";
+import { ThemeColors } from "../managers/ThemeManager";
 
 export class ThemeChangedEvent {
   constructor(public theme: ThemeColors) {}
 }
-
-export class ToggleThemeEvent {}

@@ -2,7 +2,8 @@ import { IGameContext } from "../core/GameContext";
 import { System } from "./System";
 import { CollisionEvent } from "../events/CollisionEvents";
 import { ChangeStateEvent } from "../events/GameEvents";
-import { SystemContext } from "../core/SystemContext";
+import { PlayerTagComponent } from "../components/PlayerTagComponent";
+import { ParticleComponent } from "../components/ParticleComponent";
 
 export class PlayerCollisionSystem extends System {
   constructor(context: IGameContext) {
@@ -15,24 +16,25 @@ export class PlayerCollisionSystem extends System {
 
     const isPlayerA = this.entityManager.hasComponent(
       entityA,
-      "PlayerTagComponent"
+      PlayerTagComponent.name
     );
     const isParticleA = this.entityManager.hasComponent(
       entityA,
-      "ParticleComponent"
+      ParticleComponent.name
     );
 
     const isPlayerB = this.entityManager.hasComponent(
       entityB,
-      "PlayerTagComponent"
+      PlayerTagComponent.name
     );
     const isParticleB = this.entityManager.hasComponent(
       entityB,
-      "ParticleComponent"
+      ParticleComponent.name
     );
 
     if ((isPlayerA && isParticleB) || (isPlayerB && isParticleA)) {
       const particle = isParticleA ? entityA : entityB;
+      this.eventBus.publish("playSound", { name: "playerDeath" });
       this.eventBus.publish(
         "changeState",
         new ChangeStateEvent("gameOver", { collidedEntity: particle })
@@ -40,7 +42,7 @@ export class PlayerCollisionSystem extends System {
     }
   };
 
-  public update(context: SystemContext): void {
-    // This system only listens for events, so no update logic is needed.
+  public dispose(): void {
+    this.eventBus.unsubscribe("collision-start", this.handleCollisionStart);
   }
 }

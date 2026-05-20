@@ -111,7 +111,7 @@ export class LeaderboardState extends MenuState {
 
   private handleKeyDown = (event: KeyDownEvent) => {
     if (event.key === "Escape" || event.key === "Enter" || event.key === " ") {
-      this.eventBus.publish("playSound", { name: "menu-select" });
+      this.eventBus.publish("playSound", { name: "menuSelect" });
       this.eventBus.publish("changeState", new ChangeStateEvent("mainMenu"));
     }
   };

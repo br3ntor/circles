@@ -27,7 +27,7 @@ export class ReadyToStartState extends State {
   }
 
   public exit(nextState?: string): void {
-    super.exit();
+    super.exit(nextState);
     this.game.unfreezeSimulation();
     this.eventBus.unsubscribe("keyDown", this.handleKeyDown);
     this.eventBus.unsubscribe("themeChanged", this.handleThemeChange);

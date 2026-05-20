@@ -5,9 +5,15 @@ import { System } from "./System";
 import { SystemContext } from "../core/SystemContext";
 
 export class LightingSystem extends System {
+  private boundCollision = this.handleCollision.bind(this);
+
   constructor(context: IGameContext) {
     super(context);
-    this.eventBus.subscribe("collision-start", this.handleCollision.bind(this));
+    this.eventBus.subscribe("collision-start", this.boundCollision);
+  }
+
+  public dispose(): void {
+    this.eventBus.unsubscribe("collision-start", this.boundCollision);
   }
 
   private handleCollision(event: CollisionEvent): void {

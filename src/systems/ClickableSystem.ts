@@ -8,9 +8,15 @@ import { ClickEvent } from "../events/InputEvents";
 import { System } from "./System";
 
 export class ClickableSystem extends System {
+  private boundClick = this.handleMouseClick.bind(this);
+
   constructor(context: IGameContext) {
     super(context);
-    this.eventBus.subscribe("click", this.handleMouseClick.bind(this));
+    this.eventBus.subscribe("click", this.boundClick);
+  }
+
+  public dispose(): void {
+    this.eventBus.unsubscribe("click", this.boundClick);
   }
 
   private handleMouseClick(event: ClickEvent) {

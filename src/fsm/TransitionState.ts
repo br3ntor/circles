@@ -99,10 +99,6 @@ export class TransitionState extends State {
   private handleTransitionComplete(event: { direction: "in" | "out" }) {
     if (event.direction === this.transitionPhase) {
       this.isTransitionFinished = true;
-      if (event.direction === "in") {
-      }
-      if (event.direction === "out") {
-      }
     }
   }
 

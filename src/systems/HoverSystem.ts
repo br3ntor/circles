@@ -12,10 +12,15 @@ import { System } from "./System";
 
 export class HoverSystem extends System {
   private lastHoveredEntity: Entity | null = null;
+  private boundMouseMove = this.handleMouseMove.bind(this);
 
   constructor(context: IGameContext) {
     super(context);
-    this.eventBus.subscribe("mouseMove", this.handleMouseMove.bind(this));
+    this.eventBus.subscribe("mouseMove", this.boundMouseMove);
+  }
+
+  public dispose(): void {
+    this.eventBus.unsubscribe("mouseMove", this.boundMouseMove);
   }
 
   private handleMouseMove(event: MouseMoveEvent): void {

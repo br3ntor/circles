@@ -10,15 +10,15 @@ import {
 import { EntityManager } from "./managers/EntityManager";
 import { AssetManager } from "./managers/AssetManager";
 import { LevelManager } from "./managers/LevelManager";
-import { TimeManager } from "./systems/TimeManager";
-import { ThemeManager } from "./systems/ThemeManager";
-import { ScoreCalculator } from "./systems/ScoreCalculator";
-import { InputManager } from "./systems/InputManager";
+import { TimeManager } from "./managers/TimeManager";
+import { ThemeManager } from "./managers/ThemeManager";
+import { ScoreCalculator } from "./lib/ScoreCalculator";
+import { InputManager } from "./managers/InputManager";
 import { GameStateManager } from "./core/GameStateManager";
-import { AudioManager } from "./systems/AudioManager";
+import { AudioManager } from "./managers/AudioManager";
 import { ChangeStateEvent } from "./events/GameEvents";
 import { ResizeEvent } from "./events/InputEvents";
-import { TransitionSystem } from "./systems";
+import { TransitionSystem, TimerSystem } from "./systems";
 import { SystemManager } from "./managers/SystemManager";
 import { SystemContext } from "./core/SystemContext";
 import { GameContext } from "./core/GameContext";
@@ -31,10 +31,10 @@ export class Game {
   private eventBus = new EventBus();
   private entityManager = new EntityManager();
   private assetManager = new AssetManager();
-  private timeSystem = new TimeManager();
-  private themeSystem = new ThemeManager();
-  private scoreSystem = new ScoreCalculator();
-  private audioSystem = new AudioManager(this.eventBus, this.assetManager);
+  private timeManager = new TimeManager();
+  private themeManager = new ThemeManager();
+  private scoreCalculator = new ScoreCalculator();
+  private audioManager = new AudioManager(this.eventBus, this.assetManager);
   private levelManager!: LevelManager;
   private gameStateManager!: GameStateManager;
   private systemManager: SystemManager | undefined;
@@ -47,8 +47,8 @@ export class Game {
     this.ctx = this.canvas.getContext("2d")!;
     this.canvas.width = window.innerWidth;
     this.canvas.height = window.innerHeight;
-    this.themeSystem.setCanvas(this.canvas);
-    this.themeSystem.setEventBus(this.eventBus);
+    this.themeManager.setCanvas(this.canvas);
+    this.themeManager.setEventBus(this.eventBus);
 
     // Event listeners for input setup here
     new InputManager(this.eventBus);
@@ -77,6 +77,10 @@ export class Game {
     return this.levelManager!;
   }
 
+  public getTimerSystem(): TimerSystem | undefined {
+    return this.systemManager?.timerSystem;
+  }
+
   public async init() {
     await this.loadAssets();
 
@@ -85,9 +89,9 @@ export class Game {
       this.entityManager,
       this.eventBus,
       this.assetManager,
-      this.audioSystem,
-      this.themeSystem,
-      this.scoreSystem,
+      this.audioManager,
+      this.themeManager,
+      this.scoreCalculator,
       this.gameStateManager
     );
     this.levelManager = new LevelManager(gameContext, this);
@@ -136,37 +140,32 @@ export class Game {
   }
 
   public pause() {
-    this.audioSystem.pauseMusic();
+    this.audioManager.pauseMusic();
     this.eventBus.publish("changeState", new ChangeStateEvent("paused"));
-  }
-
-  public resume() {
-    this.audioSystem.resumeMusic();
-    this.eventBus.publish("changeState", new ChangeStateEvent("playing"));
   }
 
   // Freeze all systems except the transition system
   public freezeSimulation(stopAudio = false) {
     this.isFrozen = true;
     if (stopAudio) {
-      this.audioSystem.suspend();
+      this.audioManager.suspend();
     }
   }
 
   public unfreezeSimulation(resumeAudio = false) {
     this.isFrozen = false;
     if (resumeAudio) {
-      this.audioSystem.resume();
+      this.audioManager.resume();
     }
-    this.timeSystem.reset();
+    this.timeManager.reset();
   }
 
   private createPersistentEntities() {
     // Sound Icon
     const soundIcon = this.entityManager.createEntity();
     const soundIconConfig = gameConfig.ui.soundIcon;
-    const initialTheme = this.themeSystem.getCurrentTheme();
-    const initialMuteState = this.audioSystem.getMuted();
+    const initialTheme = this.themeManager.getCurrentTheme();
+    const initialMuteState = this.audioManager.getMuted();
     const initialIconName = `sound-${
       initialMuteState ? "off" : "on"
     }-${initialTheme}`;
@@ -237,19 +236,19 @@ export class Game {
     cancelAnimationFrame(this.frameRequest);
     this.frameRequest = requestAnimationFrame(() => this.animate());
     const now = performance.now();
-    this.timeSystem.update(now);
-    const deltaTime = this.timeSystem.deltaTime;
+    this.timeManager.update(now);
+    const deltaTime = this.timeManager.deltaTime;
 
     const context: SystemContext = {
       deltaTime,
-      unscaledDeltaTime: this.timeSystem.unscaledDeltaTime,
+      unscaledDeltaTime: this.timeManager.unscaledDeltaTime,
       ctx: this.ctx,
     };
 
     // The transition system should update even when the game is frozen
     this.systemManager?.transitionSystem?.update(context);
 
-    this.gameStateManager.update(deltaTime, this.timeSystem.unscaledDeltaTime);
+    this.gameStateManager.update(deltaTime, this.timeManager.unscaledDeltaTime);
 
     if (!this.isFrozen) {
       this.update(deltaTime);
@@ -260,7 +259,7 @@ export class Game {
   private update(deltaTime: number) {
     const context: SystemContext = {
       deltaTime,
-      unscaledDeltaTime: this.timeSystem.unscaledDeltaTime,
+      unscaledDeltaTime: this.timeManager.unscaledDeltaTime,
       ctx: this.ctx,
     };
     // Filter out systems that are updated elsewhere
@@ -275,8 +274,8 @@ export class Game {
   private draw() {
     this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
     const context: SystemContext = {
-      deltaTime: this.timeSystem.deltaTime,
-      unscaledDeltaTime: this.timeSystem.unscaledDeltaTime,
+      deltaTime: this.timeManager.deltaTime,
+      unscaledDeltaTime: this.timeManager.unscaledDeltaTime,
       ctx: this.ctx,
     };
     for (const system of this.systemManager?.renderSystems ?? []) {
@@ -284,5 +283,6 @@ export class Game {
     }
     this.systemManager?.transitionSystem?.draw(context);
     this.systemManager?.debugSystem?.draw(context);
+    this.gameStateManager.draw(this.ctx);
   }
 }

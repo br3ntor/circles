@@ -22,16 +22,14 @@ export class AudioManager {
     this.gainNode.connect(this.audioContext.destination);
     this.gainNode.gain.value = this.isMuted ? 0 : 1;
 
+    this.assetManager.setAudioContext(this.audioContext);
+
     this.eventBus.subscribe("playSound", (event: PlaySoundEvent) =>
       this.playSound(event.name, event.loop)
     );
     this.eventBus.subscribe("playMusic", (event: PlayMusicEvent) =>
       this.playMusic(event.name)
     );
-    this.eventBus.subscribe("stopMusic", () => this.stopMusic());
-    this.eventBus.subscribe("pauseMusic", () => this.pauseMusic());
-    this.eventBus.subscribe("resumeMusic", () => this.resumeMusic());
-    this.eventBus.subscribe("stopAllSounds", () => this.stopAllSounds());
     this.eventBus.subscribe("keyDown", (event: KeyDownEvent) => {
       if (event.key === "m") {
         this.toggleMute();
@@ -108,14 +106,6 @@ export class AudioManager {
       sources.forEach((source: AudioBufferSourceNode) => source.stop());
       this.playingSources.set(name, []);
     }
-  }
-
-  private stopAllSounds(): void {
-    for (const sources of this.playingSources.values()) {
-      sources.forEach((source: AudioBufferSourceNode) => source.stop());
-    }
-    this.playingSources.clear();
-    this.stopMusic();
   }
 
   private toggleMute(): void {

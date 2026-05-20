@@ -5,10 +5,18 @@ import { TransitionComponent } from "../components/TransitionComponent";
 import { System } from "./System";
 
 export class TransitionSystem extends System {
+  private boundStartIn = this.startIn.bind(this);
+  private boundStartOut = this.startOut.bind(this);
+
   constructor(context: IGameContext) {
     super(context);
-    this.eventBus.subscribe("start-transition-in", this.startIn.bind(this));
-    this.eventBus.subscribe("start-transition-out", this.startOut.bind(this));
+    this.eventBus.subscribe("start-transition-in", this.boundStartIn);
+    this.eventBus.subscribe("start-transition-out", this.boundStartOut);
+  }
+
+  public dispose(): void {
+    this.eventBus.unsubscribe("start-transition-in", this.boundStartIn);
+    this.eventBus.unsubscribe("start-transition-out", this.boundStartOut);
   }
 
   private startIn(data: { center: { x: number; y: number } }) {
@@ -93,7 +101,7 @@ export class TransitionSystem extends System {
       ) as TransitionComponent;
       if (!transition || !transition.isTransitioning) continue;
 
-      const colors = this.context.themeSystem.getThemeColors();
+      const colors = this.context.themeManager.getThemeColors();
       ctx.save();
       ctx.fillStyle = colors.primary;
 
