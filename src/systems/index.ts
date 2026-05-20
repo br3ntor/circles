@@ -8,7 +8,7 @@ export * from "./FadeSystem";
 export * from "./HoverSystem";
 export * from "./PlayerThemeSystem";
 export * from "./LifetimeSystem";
-export * from "./LightingSystem";
+export * from "./ParticleCollisionSystem";
 export * from "./PatternSystem";
 export * from "./PlayerCollisionSystem";
 export * from "./UIRenderSystem";
@@ -36,7 +36,7 @@ import { EmitterSystem } from "./EmitterSystem";
 import { FadeSystem } from "./FadeSystem";
 import { HoverSystem } from "./HoverSystem";
 import { LifetimeSystem } from "./LifetimeSystem";
-import { LightingSystem } from "./LightingSystem";
+import { ParticleCollisionSystem } from "./ParticleCollisionSystem";
 import { PatternSystem } from "./PatternSystem";
 import { PlayerCollisionSystem } from "./PlayerCollisionSystem";
 import { UIRenderSystem } from "./UIRenderSystem";
@@ -71,7 +71,7 @@ export const ALL_SYSTEMS: (new (...args: any[]) => System)[] = [
   FadeSystem,
   HoverSystem,
   LifetimeSystem,
-  LightingSystem,
+  ParticleCollisionSystem,
   PlayerCollisionSystem,
   PlayerMovementSystem,
   MovementSystem,

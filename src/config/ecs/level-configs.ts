@@ -145,4 +145,4 @@ const levelThree: LevelConfig = {
   ],
 };
 
-export const levels: LevelConfig[] = [levelOne, levelThree, levelTwo];
+export const levels: LevelConfig[] = [levelOne, levelTwo, levelThree];

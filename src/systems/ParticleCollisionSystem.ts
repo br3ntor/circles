@@ -4,7 +4,7 @@ import { RenderComponent, LightingComponent } from "../components";
 import { System } from "./System";
 import { SystemContext } from "../core/SystemContext";
 
-export class LightingSystem extends System {
+export class ParticleCollisionSystem extends System {
   private boundCollision = this.handleCollision.bind(this);
 
   constructor(context: IGameContext) {
@@ -18,6 +18,8 @@ export class LightingSystem extends System {
 
   private handleCollision(event: CollisionEvent): void {
     const { entityA, entityB } = event;
+
+    this.eventBus.publish("playSound", { name: "particleCollision" });
 
     this.processEntity(entityA);
     this.processEntity(entityB);
