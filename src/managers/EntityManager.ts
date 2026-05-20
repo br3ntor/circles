@@ -1,6 +1,3 @@
-import { debugSettings } from "../config/debug-settings";
-import { ParticleComponent } from "../components/ParticleComponent";
-
 export type Entity = number;
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -17,17 +14,11 @@ export class EntityManager {
   }
 
   public destroyEntity(entity: Entity): void {
-    if (this.hasComponent(entity, ParticleComponent.name)) {
-      debugSettings.metrics.particleCount--;
-    }
     this.entities.delete(entity);
   }
 
   public addComponent(entity: Entity, component: Component): void {
     const componentName = component.constructor.name;
-    if (componentName === "ParticleComponent") {
-      debugSettings.metrics.particleCount++;
-    }
     this.entities.get(entity)?.set(componentName, component);
   }
 

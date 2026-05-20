@@ -25,7 +25,6 @@ export class GameStateManager {
   constructor(
     eventBus: EventBus,
     game: Game,
-    entityManager: unknown
   ) {
     this.eventBus = eventBus;
     this.game = game;

@@ -5,6 +5,7 @@ import { System } from "./System";
 import { SystemContext } from "../core/SystemContext";
 import { PositionComponent } from "../components/core/PositionComponent";
 import { VelocityComponent } from "../components/core/VelocityComponent";
+import { ParticleComponent } from "../components/ParticleComponent";
 import { CollisionSystem } from "./CollisionSystem";
 import { EmitterComponent } from "../components/EmitterComponent";
 import { LifetimeComponentConfig } from "../entity-factories/types";
@@ -103,7 +104,9 @@ class DebugSystem extends System {
 
   update(context: SystemContext): void {
     this.stats.begin();
-    // The main update logic will go here
+    debugSettings.metrics.particleCount = this.entityManager.queryEntities([
+      ParticleComponent.name,
+    ]).length;
   }
 
   draw(context: SystemContext): void {

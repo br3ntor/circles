@@ -38,7 +38,7 @@ export class BehaviorSystem extends System {
           Math.cos(wander.wanderAngle),
           Math.sin(wander.wanderAngle)
         ).multiply(wander.wanderRate);
-        velocity.velocity.add(wanderForce);
+        velocity.velocity = velocity.velocity.add(wanderForce);
       }
     }
   }

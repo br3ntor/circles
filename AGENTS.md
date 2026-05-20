@@ -27,23 +27,27 @@ This is an **Entity-Component-System** game engine with an FSM for game state ma
 - **Wall subdirs**: `src/systems/wall/` and `src/components/wall/` — wall behavior variants
 - **Config**: `src/config/` — game-config.ts, color-schemes.ts, debug-settings.ts, ecs/ (level-configs.ts, types.ts)
 - **Events**: `src/events/` — typed event classes published/subscribed via EventBus
-- **Lib**: `src/lib/` — Logger (debug/info/warn/error), Vector2, Quadtree, resolve-collision, utils
+- **Lib**: `src/lib/` — Logger (debug/info/warn/error), Vector2, Quadtree, resolve-collision, utils, Timer
 
 ### System categories
 
-- **Logic systems** (updated in `Game.update()`): all systems minus render systems and transition system
-- **Render systems** (drawn in `Game.draw()`): `RenderSystem`, `UIRenderSystem`
-- **Transition system**: updates even when game is frozen (level transitions)
-- **Debug system**: separate update/draw path, reads collision system for visualizations
+`SystemManager.initSystems()` sorts systems into these categories:
+
+- **Logic systems** (`logicSystems`, updated in `Game.update()`): all systems with meaningful `update()` logic — excludes render systems, TransitionSystem, DebugSystem, and TimerSystem
+- **Render systems** (`renderSystems`, drawn in `Game.draw()`): `RenderSystem`, `UIRenderSystem` — only have `draw()`, no `update()`
+- **Transition system**: stored separately, updates even when game is frozen (level transitions)
+- **Debug system**: stored separately, has its own update/draw path, reads collision system for visualizations
+- **Timer system**: stored separately, service-like (no entity processing), accessed via `game.getTimerSystem()`
 
 ### Key patterns
 
-- ECS systems are **stateless** — they query entities via EntityManager, don't hold game state
+- ECS systems are **mostly stateless** — they query entities via EntityManager. Some systems hold justified state: `CollisionSystem` (quadtree workspace), `HoverSystem` (hover tracking), `PlayerMovementSystem` (input cache). `TimerSystem` is a service wrapped in a system class.
 - EventBus decouples systems (e.g., `ChangeStateEvent`, `ResizeEvent`, `toggleMute`)
 - `PersistentUIComponent` entities survive level transitions (sound icon, theme toggle)
 - `Game.freezeSimulation()` / `unfreezeSimulation()` pauses all logic but keeps transitions running
 - Services (AudioManager, ThemeManager, etc.) are non-ECS — they manage infrastructure, not entities
 - Game flow logic lives in FSM states, not ECS systems (e.g., GameOverState owns fade animation, PlayingState controls timer lifecycle via TimerSystem)
+- Components are pure data — `ClickableComponent` stores callbacks as a pragmatic exception
 
 ## Code conventions
 
@@ -67,7 +71,9 @@ This is an **Entity-Component-System** game engine with an FSM for game state ma
 - Resize logic only runs in select FSM states (code in state classes, not centralized)
 - `SystemManager.initSystems()` has name-based special casing for `UIRenderSystem` and `DebugSystem`, and `instanceof` capture for `CollisionSystem`, `TransitionSystem`, `TimerSystem` — don't add more without understanding the pattern
 - No `getInstance()` calls remain (all singletons were removed)
-- All component lookups use `ComponentClass.name` instead of string literals
+- All component lookups use `ComponentClass.name` (static getter) instead of string literals
+- `EntityManager.addComponent` derives the component name from `component.constructor.name` — this matches the static getter in practice but is a different mechanism
 - `createEntityFromConfig` has switch cases for all components — adding a new component requires adding a case there
 - `ClickableComponent` stores callbacks (pragmatic choice for UI actions) — other components are pure data
 - `GameContext.levelManager` is set after construction (chicken-and-egg with Game reference)
+- FSM states sometimes contain ECS gameplay logic (e.g., `ReadyToStartState` unfreezes entities, `LevelCompleteState` queries guardians) — this is a known boundary blur

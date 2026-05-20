@@ -39,6 +39,8 @@ export class SystemManager {
         system = new SystemClass(this.context);
       }
 
+      if (!system) continue;
+
       if (system instanceof DebugSystem) {
         this.debugSystem = system;
       } else if (system instanceof TransitionSystem) {
@@ -50,8 +52,7 @@ export class SystemManager {
         system instanceof UIRenderSystem
       ) {
         this.renderSystems.push(system);
-      }
-      if (system) {
+      } else {
         if (system instanceof CollisionSystem) {
           this.collisionSystem = system;
         }
@@ -61,8 +62,13 @@ export class SystemManager {
   }
 
   public disposeAll(): void {
-    for (const system of [...this.logicSystems, ...this.renderSystems]) {
+    for (const system of [
+      ...this.logicSystems,
+      ...this.renderSystems,
+    ]) {
       system.dispose();
     }
+    this.transitionSystem?.dispose();
+    this.debugSystem?.dispose();
   }
 }

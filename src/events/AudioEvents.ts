@@ -1,5 +1,6 @@
-export class PlaySoundEvent {
-  constructor(public name: string, public loop = false) {}
+export interface PlaySoundEvent {
+  name: string;
+  loop?: boolean;
 }
 
 export class PlayMusicEvent {

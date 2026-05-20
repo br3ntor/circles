@@ -18,7 +18,7 @@ import { GameStateManager } from "./core/GameStateManager";
 import { AudioManager } from "./managers/AudioManager";
 import { ChangeStateEvent } from "./events/GameEvents";
 import { ResizeEvent } from "./events/InputEvents";
-import { TransitionSystem, TimerSystem } from "./systems";
+import { TimerSystem } from "./systems";
 import { SystemManager } from "./managers/SystemManager";
 import { SystemContext } from "./core/SystemContext";
 import { GameContext } from "./core/GameContext";
@@ -66,11 +66,7 @@ export class Game {
     });
 
     this.frameRequest = 0;
-    this.gameStateManager = new GameStateManager(
-      this.eventBus,
-      this,
-      this.entityManager
-    );
+    this.gameStateManager = new GameStateManager(this.eventBus, this);
   }
 
   public getLevelManager(): LevelManager {
@@ -237,10 +233,9 @@ export class Game {
     this.frameRequest = requestAnimationFrame(() => this.animate());
     const now = performance.now();
     this.timeManager.update(now);
-    const deltaTime = this.timeManager.deltaTime;
 
     const context: SystemContext = {
-      deltaTime,
+      deltaTime: this.timeManager.deltaTime,
       unscaledDeltaTime: this.timeManager.unscaledDeltaTime,
       ctx: this.ctx,
     };
@@ -248,36 +243,23 @@ export class Game {
     // The transition system should update even when the game is frozen
     this.systemManager?.transitionSystem?.update(context);
 
-    this.gameStateManager.update(deltaTime, this.timeManager.unscaledDeltaTime);
+    this.gameStateManager.update(context.deltaTime, context.unscaledDeltaTime);
 
     if (!this.isFrozen) {
-      this.update(deltaTime);
+      this.update(context);
     }
-    this.draw();
+    this.draw(context);
   }
 
-  private update(deltaTime: number) {
-    const context: SystemContext = {
-      deltaTime,
-      unscaledDeltaTime: this.timeManager.unscaledDeltaTime,
-      ctx: this.ctx,
-    };
-    // Filter out systems that are updated elsewhere
-    for (const system of this.systemManager?.logicSystems.filter(
-      (s) => !(s instanceof TransitionSystem)
-    ) ?? []) {
+  private update(context: SystemContext) {
+    for (const system of this.systemManager?.logicSystems ?? []) {
       system.update(context);
     }
     this.systemManager?.debugSystem?.update(context);
   }
 
-  private draw() {
+  private draw(context: SystemContext) {
     this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-    const context: SystemContext = {
-      deltaTime: this.timeManager.deltaTime,
-      unscaledDeltaTime: this.timeManager.unscaledDeltaTime,
-      ctx: this.ctx,
-    };
     for (const system of this.systemManager?.renderSystems ?? []) {
       system.draw(context);
     }
